@@ -1,5 +1,5 @@
 import React from "react";
-import "./gig.scss"; 
+import "./Gig.scss"
 
 const Gig = () => {
     return (

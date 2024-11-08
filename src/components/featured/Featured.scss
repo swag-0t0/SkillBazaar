@@ -1,0 +1,111 @@
+@import "@fortawesome/fontawesome-free/css/all.css";
+
+.featured {
+    height: 500px;
+    display: flex;
+    justify-content: center;
+    background-color: #013914;
+    color: white;
+
+    .container {
+        width: 1200px;
+        display: flex;
+        align-items: center;
+
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+
+            h1 {
+                font-size: 40px;
+
+                span {
+                    font-style: italic;
+                    font-weight: 300;
+                }
+            }
+
+            .search {
+                width: 100%;
+                max-width: 450px;
+                background-color: white;
+                border-radius: 5px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                overflow: hidden;
+
+                .searchInput {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    flex-grow: 1;
+
+                    img {
+                        width: 18px;
+                        height: 18px;
+                        margin: 8px;
+                    }
+
+                    input {
+                        flex-grow: 1;
+                        border: none;
+                        outline: none;
+                        padding: 5px;
+                        font-family: sans-serif;
+                        color: gray;
+                        font-size: 0.9rem;
+
+                        &::placeholder {
+                            color: gray;
+                        }
+                    }
+                }
+
+                button {
+                    width: 100px;
+                    height: 45px;
+                    border: none;
+                    background-color: #1dbf73;
+                    color: white;
+                    cursor: pointer;
+                }
+            }
+
+            .popular {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+
+                span {
+                    width: max-content;
+                }
+
+                button {
+                    width: max-content;
+                    color: white;
+                    border: 1px solid white;
+                    padding: 4px 8px;
+                    border-radius: 18px;
+                    background-color: transparent;
+                    font-size: 12px;
+                }
+            }
+        }
+
+        .right {
+            height: 90%;
+            img {
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+    }
+}
+
+.searchInput .fa-search {
+    color: rgb(142, 134, 134);
+    margin-left: 4px;
+    font-size: 0.8rem;
+}

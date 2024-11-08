@@ -1,5 +1,5 @@
 import React from "react";
-import "./add.scss"; // Make sure this path is correct
+import "./Add.scss"; // Make sure this path is correct
 
 const Add = () => {
     return (
