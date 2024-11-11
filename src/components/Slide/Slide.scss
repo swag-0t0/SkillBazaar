@@ -1,0 +1,36 @@
+.slide {
+    display: flex;
+    justify-content: center;
+    padding: 100px 0px;
+    
+    .container {
+      width: 1400px;
+      position: relative;
+    }
+  
+    .carousel-initialized {
+      position: static;
+    }
+  
+    .carousel-prev,
+    .carousel-next {
+      width: 40px;
+      height: 40px;
+      background-color: rgb(243, 243, 243);
+      border-radius: 50%;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      margin: auto;
+    }
+  
+    .carousel-prev {
+      left: -25px;
+    }
+    // .carousel-item img {
+    //     width: 100%; 
+    //     height: auto; 
+    //     max-height: 80%;
+    //     object-fit: cover; 
+    // }
+  }
