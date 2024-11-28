@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "./Home.scss";
 import Featured from "../../components/featured/Featured";
 import Slide from "../../components/Slide/Slide";
@@ -8,16 +8,35 @@ import { cards } from "../../data";
 import { projects } from "../../data";
 
 const Home = () => {
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    handleResize(); 
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <>
       <div className="home">
         <Featured></Featured>
 
-        <Slide slidesToShow={5} arrowsScroll={5}>
-          {cards.map((card) => (
-            <CatagoryCard item={card} key={card.id} />
-          ))}
-        </Slide>
+        {/* Slider */}
+        {isMobile ? (
+          <div className="cards-container">
+            {cards.map((card) => (
+              <CatagoryCard item={card} key={card.id} />
+            ))}
+          </div>
+        ) : (
+          <Slide slidesToShow={5} arrowsScroll={5}>
+            {cards.map((card) => (
+              <CatagoryCard item={card} key={card.id} />
+            ))}
+          </Slide>
+        )}
 
         <div className="features">
           <div className="container">
@@ -66,11 +85,17 @@ const Home = () => {
         </div>
 
         {/* Areta slider antechi */}
-        <Slide slidesToShow={4} arrowsScroll={5}>
-          {projects.map((card) => (
-            <ProjectCard item={card} key={card.id} />
-          ))}
-        </Slide>
+        {/* Projects Slider */}
+      <Slide
+        slidesToShow={isMobile ? 2 : 4} // Adjusting slidesToShow based on screen size
+        arrowsScroll={isMobile ? 1 : 3}
+        autoplay={true}
+        autoplaySpeed={3000}
+      >
+        {projects.map((card) => (
+          <ProjectCard item={card} key={card.id} />
+        ))}
+      </Slide>
       </div>
     </>
   );

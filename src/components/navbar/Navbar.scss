@@ -13,20 +13,33 @@
     background-color: white;
     color: black;
   }
+
   .menu {
     width: 90%;
     gap: 1%;
   }
+
   .container {
     width: 1400px;
     display: flex;
     justify-content: space-between;
     padding: 20px 0px;
+
     .logo {
       .text {
         font-size: 25px;
         font-weight: bold;
       }
+    }
+    .hamburger {
+      display: none; /* Make the hamburger icon visible */
+      font-size: 24px; /* Adjust the font size for visibility */
+      cursor: pointer;
+      padding: 8px;
+      position: absolute; /* Position it absolutely within the container */
+      top: 20px; /* Adjust the top position */
+      right: 10px; /* Adjust the right position */
+      color: rgb(229, 137, 56);
     }
 
     .logo img {
@@ -34,7 +47,6 @@
       height: auto;
       max-height: 100px;
     }
-   
 
     .links {
       position: relative;
@@ -43,6 +55,7 @@
       align-items: center;
       font-weight: 500;
       cursor: pointer;
+
       .user {
         display: flex;
         align-items: center;
@@ -71,14 +84,15 @@
           box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
           z-index: 10;
           width: auto;
+
           .link {
-            
             &:hover {
               color: #2e3533;
             }
           }
         }
       }
+
       button {
         color: white;
         padding: 10px 20px;
@@ -94,6 +108,7 @@
       }
     }
   }
+
   hr {
     width: 100%;
     height: 0px;
@@ -108,5 +123,183 @@
     font-weight: 300;
     color: gray;
     font-family: sans-serif;
+  }
+
+  // Responsive Styles
+
+  // For iPad Pro (1024px by 1366px)
+  @media (max-width: 1024px) {
+    .container {
+      width: 100%;
+      padding: 10px;
+    }
+
+    .logo img {
+      width: 150px;
+    }
+
+    .links {
+      gap: 16px; // Adjust gap between links
+    }
+
+    .user img {
+      width: 28px;
+      height: 28px;
+    }
+
+    button {
+      padding: 8px 16px;
+    }
+  }
+
+  // For iPhone SE (375px by 667px)
+
+  @media (max-width: 500px) {
+    .container {
+      width: 100%;
+      padding: 10px;
+      flex-direction: column; // Stack logo and links vertically
+      align-items: center;
+      position: relative; // Ensure that the container is positioned for the hamburger
+
+      .links {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex; /* Make the hamburger icon visible */
+        font-size: 24px; /* Adjust the font size for visibility */
+        cursor: pointer;
+        padding: 8px;
+        position: absolute; /* Position it absolutely within the container */
+        top: 20px; /* Adjust the top position */
+        right: 10px; /* Adjust the right position */
+      }
+      .links {
+        display: none;
+        flex-direction: column;
+      }
+    }
+    .menu {
+      display: none;
+    }
+    .logo img {
+      width: 120px; // Adjust logo size
+      margin-bottom: 10px;
+    }
+
+    // .links {
+    //   flex-direction: column; // Stack links vertically
+    //   align-items: center;
+    //   gap: 12px; // Adjust gap between links
+    // }
+
+    .user img {
+      width: 28px;
+      height: 28px;
+    }
+
+    button {
+      padding: 8px 14px;
+    }
+
+    .menu {
+      flex-direction: column; // Stack menu items
+    }
+  }
+}
+@media (min-width: 501px) {
+  .sidebar {
+    display: none; /* Hide sidebar by default on desktop */
+  }
+  .sidebar.open {
+    display: none;
+  }
+}
+
+/* Responsive Styling for Mobile */
+@media (max-width: 500px) {
+  .sidebar {
+    margin-top: 75px;
+    position: fixed;
+    top: 0;
+    right: -300px;
+    width: 250px;
+    height: 100%;
+    background-color: rgba(31, 110, 90, 0.8);
+    color: white;
+    padding: 20px;
+    transition: transform 0.3s ease-in-out;
+    z-index: 999;
+    
+    hr {
+      // margin-top: 60%;
+      width: 80%;
+      margin: 10px;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+      z-index: 10; /* Ensure it's above other elements if overlapping occurs */
+
+      img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+      }
+    }
+
+    span {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .options {
+      display: none;
+      position: relative; /* Position it relative to the .user */
+      top: 100%; /* Place it right below the .user */
+      left: 0;
+      //background-color: rgba(31, 110, 90, 0.95);
+      padding: 10px;
+      border-radius: 5px;
+      z-index: 1000;
+      flex-direction: column;
+
+      .link {
+        position: relative;
+        color: white;
+        text-decoration: none;
+        font-family: sans-serif;
+        margin-bottom: 10px;
+      }
+
+      &.open {
+        display: flex;
+      }
+    }
+  }
+
+  .sidebar.open {
+    transform: translateX(-250px);
+  }
+
+  .sidebar .links {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sidebar .link,
+  .sidebar span,
+  .sidebar button {
+    color: white;
+    text-decoration: none;
   }
 }

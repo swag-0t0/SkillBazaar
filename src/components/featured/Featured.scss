@@ -116,3 +116,72 @@
     margin-left: 4px;
     font-size: 0.8rem;
 }
+
+@media (max-width: 768px) {
+    .featured {
+        height: auto;
+        padding: 20px 0;
+    }
+
+    .container {
+        flex-direction: column;
+        padding: 0;
+        gap: 20px;
+    }
+
+    .right {
+        display: none;
+    }
+
+    .left {
+        align-items: center;
+        text-align: center;
+
+        h1 {
+            font-size: 10px; 
+        }
+    }
+
+    .search {
+        width: 50%; 
+        flex-direction: row;
+        justify-content: space-between;
+
+        .searchInput {
+            width: 70%;
+        }
+
+        button {
+            width: 25%; 
+            margin-top: 0;
+        }
+    }
+
+    .popular {
+        flex-direction: row;
+        gap: 5px;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 500px) {
+    .left h1 {
+        font-size: 16px; 
+    }
+
+    .search {
+        max-width: 80%;
+        width: 50%;
+        button {
+            height: 35px; 
+        }
+    }
+
+    .popular {
+        button {
+            width: 80%;
+            font-size: 5px; 
+            padding: 2px 4px;
+        }
+    }
+}
