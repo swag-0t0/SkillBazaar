@@ -3,6 +3,10 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import userRoute from "./routes/user.route.js"
 import authRoute from "./routes/auth.route.js"
+
+import cookieParser from "cookie-parser"
+import cors from "cors"
+
 const app = express()
 dotenv.config()
 
@@ -15,10 +19,20 @@ const connect = async () => {
     }
 
 }
-app.use(express.json())
-app.use("/api/auth",authRoute);
-app.use("/api/users",userRoute)
 
+app.use(express.json())
+app.use(cookieParser());
+app.use(cors({origin: "http://locahost:5173",Credentials:true}))
+
+app.use("/api/auth", authRoute);
+app.use("/api/users", userRoute)
+app.use((err, req, res, next) =>{
+    const errorStatus = err.status || 500
+    const errorMessage = err.message || "Something went Wrong"
+
+    return res.status(errorStatus).send(errorMessage)
+}
+)
 app.listen(8800, () => {
     connect()
     console.log("Running Backend yoo")
