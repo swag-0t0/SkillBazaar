@@ -1,24 +1,30 @@
 import React, { useState } from 'react'
+import axios from "axios";
 import "./Login.scss"
+import newRequst from '../utils/newRequst';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
 
   const [username,setUsername]=useState("")
   const [password,setPassword] = useState("")
-  const [Error,setPError] =useState(null)
+  const [Error,setError] =useState(null)
+
+  const navigate = useNavigate();
 
   const handleSubmit = async(e)=>
   {
+    e.preventDefault()
    try {
-     e.preventDefault()
-     const res = await axios.post("http://locahost:8800/api/auth/login",{
-       username,
-       password,
-     })
-     console.log(res.data)
+    
+    const res = await newRequst.post("/auth/login",{username,password})
+
+    localStorage.setItem('currentUser',JSON.stringify(res.data))
+    navigate("/")
+
+
    } catch (error) {
-    setPError(err);
-    console.log(err)
+    setError(error.response.data);
    }
   }
  
@@ -41,7 +47,7 @@ const Login = () => {
         onChange={(e) => setPassword(e.target.value)}
       />
       <button type="submit">Login</button>
-      {Error && Error}
+      {Error && Error.message}
     </form>
   </div>
   )

@@ -9,9 +9,13 @@ import Orders from "./pages/orders/Orders";
 import Messages from "./pages/messages/Messages";
 import Message from "./pages/message/Message";
 import MyGigs from "./pages/mygigs/MyGigs.jsx";
+import Login from "./pages/login/Login.jsx";
+import Register from "./pages/register/Register.jsx";
+
 import "./App.scss"
 
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+
 
 const App = () => {
   const Layout = () => {
@@ -60,6 +64,14 @@ const App = () => {
         {
             path:"/messages",
             element:<Messages/>        
+        },
+        {
+            path:"/login",
+            element:<Login/>        
+        },
+        {
+            path:"/register",
+            element:<Register/>        
         },
       ]
     },
