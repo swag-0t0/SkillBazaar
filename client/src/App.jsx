@@ -11,19 +11,27 @@ import Message from "./pages/message/Message";
 import MyGigs from "./pages/mygigs/MyGigs.jsx";
 import Login from "./pages/login/Login.jsx";
 import Register from "./pages/register/Register.jsx";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 
-import "./App.scss"
+import "./App.scss";
 
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 
-
 const App = () => {
+  const queryClient = new QueryClient();
+
   const Layout = () => {
     return (
       <div className="app">
-        <Navbar />
-        <Outlet />
-        <Footer />
+        <QueryClientProvider client={queryClient}>
+          <Navbar />
+          <Outlet />
+          <Footer />
+        </QueryClientProvider>
       </div>
     );
   };
@@ -32,48 +40,48 @@ const App = () => {
     {
       path: "/",
       element: <Layout />,
-      children:[
+      children: [
         {
-            path:"/",
-            element:<Home />
+          path: "/",
+          element: <Home />,
         },
         {
-            path:"/gigs",
-            element:<Gigs/>
+          path: "/gigs",
+          element: <Gigs />,
         },
         {
-            path:"/gig/:id",
-            element:<Gig />
+          path: "/gig/:id",
+          element: <Gig />,
         },
         {
-            path:"/orders",
-            element:<Orders />
+          path: "/orders",
+          element: <Orders />,
         },
         {
-            path:"/mygigs",
-            element:<MyGigs />
+          path: "/mygigs",
+          element: <MyGigs />,
         },
         {
-            path:"/add",
-            element:<Add/>
+          path: "/add",
+          element: <Add />,
         },
         {
-            path:"/message/:id",
-            element:<Message/>
+          path: "/message/:id",
+          element: <Message />,
         },
         {
-            path:"/messages",
-            element:<Messages/>        
+          path: "/messages",
+          element: <Messages />,
         },
         {
-            path:"/login",
-            element:<Login/>        
+          path: "/login",
+          element: <Login />,
         },
         {
-            path:"/register",
-            element:<Register/>        
+          path: "/register",
+          element: <Register />,
         },
-      ]
+      ],
     },
   ]);
 

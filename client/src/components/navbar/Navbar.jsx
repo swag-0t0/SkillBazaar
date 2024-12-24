@@ -137,7 +137,7 @@ const Navbar = () => {
         <div className={`sidebar ${menuOpen ? "open" : ""}`}>
           {currentUser && (
             <div className="user" onClick={() => setOpen(!open)}>
-              <img src="/img/person.jpg" alt="User" />
+              <img src={currentUser.img || "/img/person.jpg"} alt="User" />
               <span className="username">{currentUser?.username}</span>
               <span>&#9662;</span>
               <div className={`options ${open ? "open" : ""}`}>

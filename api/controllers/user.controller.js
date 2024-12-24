@@ -2,9 +2,10 @@ import User from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import createError from "../utils/createError.js";
 
+
+//Function to delete a user
 export const deleteUser = async (req, res,next) => {
     
-
     jwt.verify(token, process.env.JWT_KEY, async (err, payload) => {
         if (err) return res.status(403).send("Token is not valid!");
 
@@ -24,8 +25,15 @@ export const deleteUser = async (req, res,next) => {
             // Delete the user
             await User.findByIdAndDelete(req.params.id);
             res.status(200).send("Account Deleted!");
-        } catch (error) {
+        } catch (err) {
             next(createError(500,"Something went wrong"));
         }
     });
 };
+
+export const getUser = async(req,res,next)=>{
+
+    const user =await User.findById(req.params.id);
+
+    res.status(200).send(user)
+}

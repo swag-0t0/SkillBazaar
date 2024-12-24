@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.6.0",
+    "@tanstack/react-query": "^5.62.8",
     "axios": "^1.7.9",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
