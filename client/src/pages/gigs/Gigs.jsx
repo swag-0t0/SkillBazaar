@@ -20,7 +20,7 @@ const Gigs = () => {
         .get(
           `/gigs${search}&min=${minRef.current.value}&max=${maxRef.current.value}&sort=${sort}`
         )
-        .then((res) => {  
+        .then((res) => {
           return res.data;
         }),
   });
@@ -31,15 +31,17 @@ const Gigs = () => {
     setSort(type);
     setOpen(false);
   };
-useEffect(() =>
-{
-  refetch();
-},[sort]);
+  useEffect(() => {
+    refetch();
+  }, [sort]);
 
   const apply = () => {
     console.log("Apply Clicked!");
     refetch();
   };
+
+
+  
   return (
     <div className="gigs">
       <div className="container">
