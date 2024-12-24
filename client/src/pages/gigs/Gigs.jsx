@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./Gigs.scss";
 
 import GigCard from "../../components/gigCard/GigCard.jsx";
@@ -14,13 +14,13 @@ const Gigs = () => {
   const maxRef = useRef();
 
   const { isPending, error, data, refetch } = useQuery({
-    queryKey: ["repoData"],
+    queryKey: ["gigs"],
     queryFn: () =>
       newRequst
         .get(
-          `/gigs${search}&min=${minRef.current.value}&max=${maxRef.current.value}`
+          `/gigs${search}&min=${minRef.current.value}&max=${maxRef.current.value}&sort=${sort}`
         )
-        .then((res) => {
+        .then((res) => {  
           return res.data;
         }),
   });
@@ -31,6 +31,11 @@ const Gigs = () => {
     setSort(type);
     setOpen(false);
   };
+useEffect(() =>
+{
+  refetch();
+},[sort]);
+
   const apply = () => {
     console.log("Apply Clicked!");
     refetch();
@@ -41,7 +46,7 @@ const Gigs = () => {
         <span className="breadcrumbs">
           SkillBazzaar &gt; Graphics & Design &gt;{" "}
         </span>
-        <h1>AI Artistt</h1>
+        <h1>AI Artist</h1>
         <p> Explore the boundaries of art and technology</p>
         <div className="menu">
           <div className="left">

@@ -2,20 +2,22 @@ import React from "react";
 import "./GigCard.scss";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import newRequst from "../../pages/utils/newRequst";
 
 const GigCard = ({ item }) => {
   const { isPending, error, data } = useQuery({
     queryKey: ["gigUser"],
     queryFn: () =>
-      newRequst.get(`/user/${item.userId}`).then((res) => {
+      newRequst.get(`/users/${item.userId}`).then((res) => {      //Vaai ekhane user er jaygay users er jonno eto kahini korchii
         return res.data;
       }),
   });
 
   return (
-    <Link to="/gig/123" className="link">
+    <Link to={`/gig/${item._id}`} className="link">
       <div className="gigCard">
         <img src={item.cover} alt="" />
+
         <div className="info">
           {isPending ? (
             "Loading.."
@@ -27,10 +29,11 @@ const GigCard = ({ item }) => {
               <span>{data.username}</span>
             </div>
           )}
+
           <p>{item.desc}</p>
           <div className="star">
             <span>&#9733;</span>
-            <span>{item.star}</span>
+            <span>{Math.round(item.totalStars/item.starNumber)}</span>
           </div>
         </div>
         <div className="details">

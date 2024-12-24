@@ -43,24 +43,20 @@ try {
 }
 
 }
-
-
 export const getGigs = async (req, res, next) => {
     const q = req.query;
 
-
-
     const filters = {
         ...(q.userId && { userId: q.userId }),
-        ...(q.category && { catagory: q.category }), // Correct spelling of 'category'
+        ...(q.catagory && { catagory: q.catagory }), //  'catagory' database e ache
         ...((q.min || q.max) && {
             price: {
-                ...(q.min && { $gte: (q.min) }),  // Use parseFloat for better precision
+                ...(q.min && { $gte: (q.min) }),  
                 ...(q.max && { $lte: (q.max) })
             }
         }),
         ...(q.search && { title: { $regex: q.search, $options: "i" } }) // Case-insensitive search
-    }
+    };
 
     //Only the data of exact string will be shown
     // const filters = {
@@ -71,7 +67,7 @@ export const getGigs = async (req, res, next) => {
 
     try {
         console.log("getting gigs")
-        const gigs = await Gig.find(filters).sort({price: -1});
+        const gigs = await Gig.find(filters).sort({[q.sort]: -1});
         res.status(200).json(gigs);
     } catch (error) {
         next(error);
