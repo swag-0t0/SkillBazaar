@@ -4,7 +4,7 @@ import { Slider } from "infinite-react-carousel";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
-
+import Reviews from "../../components/reviews/Reviews.jsx";
 const Gig = () => {
   const { id } = useParams();
 
@@ -23,12 +23,18 @@ const Gig = () => {
     error: errorUser,
     data: dataUser,
   } = useQuery({
-    queryKey: ["user"],
+    queryKey: ["user", data?.userId],
     queryFn: () =>
-      newRequst.get(`/users/${data.userId}`).then((res) => {
-        return res.data;
-      }),
+      newRequst.get(`/users/${data.userId}`).then((res) => res.data),
+    enabled: !!data?.userId, // Prevent the query from running if `userId` is not available
   });
+
+  console.log("Data:", data);
+  console.log("Images:", data?.images);
+
+  if (!data) {
+    return <p>Loading...</p>;
+  }
 
   return (
     <div className="gig">
@@ -36,7 +42,7 @@ const Gig = () => {
         "Loading.."
       ) : error ? (
         "Something Went Wrong"
-      ) : (
+      ) : data ? (
         <div className="container">
           <div className="left">
             <span className="breadCrumbs">
@@ -50,9 +56,13 @@ const Gig = () => {
               "Something Went Wring"
             ) : (
               <div className="user">
-                <img className="pp" src={dataUser.img || "../img/person.jpg"} alt="" />
-                <span>{dataUser.username}</span>
-                {!isNaN(data.totalStars / data.starNumber) && (
+                <img
+                  className="pp"
+                  src={dataUser?.img || "../img/person.jpg"}
+                  alt=""
+                />
+                <span>{dataUser?.username}</span>
+                {!isNaN(data?.totalStars / data?.starNumber) && (
                   <div className="stars">
                     {Array(Math.round(data.totalStars / data.starNumber))
                       .fill()
@@ -65,11 +75,17 @@ const Gig = () => {
               </div>
             )}
 
-            <Slider className="slider" slidesToShow={1} arrowScroll={1}>
-              {data?.images.map((img) => (
-                <img key={img} src={img} alt="" />
-              ))}
-            </Slider>
+            {data?.images &&                                                 //Eivabe age check na korle Ui age render hoy  data fetch er 
+            Array.isArray(data?.images) &&                                    //tokhon Cannot Read Properties of undefined (Reading map) dekhay
+            data?.images.length > 0 ? (
+              <Slider className="slider" slidesToShow={1} arrowScroll={1}>
+                {data.images.map((img, index) => (
+                  <img key={index} src={img} alt={`Image ${index + 1}`} />
+                ))}
+              </Slider>
+            ) : (
+              <p>No images available</p>
+            )}
 
             <h2>About the Gig</h2>
             <p>{data?.desc}</p>
@@ -83,9 +99,13 @@ const Gig = () => {
                 <h2>About the Seller</h2>
 
                 <div className="user">
-                  <img className="pp" src={dataUser.img || "../img/person.jpg"} alt="" />
+                  <img
+                    className="pp"
+                    src={dataUser?.img || "../img/person.jpg"}
+                    alt=""
+                  />
                   <div className="info">
-                    <span>{dataUser.username}</span>
+                    <span>{dataUser?.username}</span>
                     {!isNaN(data.totalStars / data.starNumber) && (
                       <div className="stars">
                         {Array(Math.round(data.totalStars / data.starNumber))
@@ -104,7 +124,7 @@ const Gig = () => {
                     <div className="items">
                       <div className="item">
                         <span className="title">From</span>
-                        <span className="desc">{dataUser.country}</span>
+                        <span className="desc">{dataUser?.country}</span>
                       </div>
                       <div className="item">
                         <span className="title">Response time</span>
@@ -120,131 +140,13 @@ const Gig = () => {
                       </div>
                     </div>
                     <hr />
-                    <p>
-                    {dataUser.desc}
-                    </p>
+                    <p>{dataUser?.desc}</p>
                   </div>
                 </div>
               </div>
             )}
 
-            <div className="reviews">
-              <h2>REviews</h2>
-
-              <div className="item">
-                <div className="user">
-                  <img src="../img/person.jpg" alt="" />
-                  <div className="info">
-                    <span>Swagoto</span>
-                    <div className="country">
-                      <span>Bangladesh</span>
-                      <img src="../img/flag.png" alt="" />
-                    </div>
-                  </div>
-                </div>
-                <div className="stars">
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>5</span>
-                </div>
-                <p>
-                  Lorem ipsum dolor sit amet consectetur adipisicing elit. Unde,
-                  nobis? Libero perferendis maiores, adipisci impedit numquam
-                  sint, qui voluptates optio quos explicabo deserunt quis ex
-                  laborum esse quasi harum sapiente? Lorem ipsum dolor sit amet
-                  consectetur adipisicing elit. Unde, nobis? Libero perferendis
-                  maiores, adipisci impedit numquam sint, qui voluptates optio
-                  quos explicabo deserunt quis ex laborum esse quasi harum
-                  sapiente?
-                </p>
-                <div className="helpful">
-                  <span>Helpful?</span>
-                  <span>&#128077;</span>
-                  <span>yes</span>
-                  <span>&#128078;</span>
-                  <span>No</span>
-                </div>
-              </div>
-              <hr />
-              <div className="item">
-                <div className="user">
-                  <img src="" alt="" />
-                  <div className="info">
-                    <span>Swagoto</span>
-                    <div className="country">
-                      <img src="" alt="" />
-                      <span>Bangladesh</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="stars">
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>5</span>
-                </div>
-                <p>
-                  Lorem ipsum dolor sit amet consectetur adipisicing elit. Unde,
-                  nobis? Libero perferendis maiores, adipisci impedit numquam
-                  sint, qui voluptates optio quos explicabo deserunt quis ex
-                  laborum esse quasi harum sapiente? Lorem ipsum dolor sit amet
-                  consectetur adipisicing elit. Unde, nobis? Libero perferendis
-                  maiores, adipisci impedit numquam sint, qui voluptates optio
-                  quos explicabo deserunt quis ex laborum esse quasi harum
-                  sapiente?
-                </p>
-                <div className="helpful">
-                  <span>Helpful?</span>
-                  <span>&#128077;</span>
-                  <span>yes</span>
-                  <span>&#128078;</span>
-                  <span>No</span>
-                </div>
-              </div>
-              <hr />
-              <div className="item">
-                <div className="user">
-                  <img src="" alt="" />
-                  <div className="info">
-                    <span>Swagoto</span>
-                    <div className="country">
-                      <img src="" alt="" />
-                      <span>Bangladesh</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="stars">
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>&#9733;</span>
-                  <span>5</span>
-                </div>
-                <p>
-                  Lorem ipsum dolor sit amet consectetur adipisicing elit. Unde,
-                  nobis? Libero perferendis maiores, adipisci impedit numquam
-                  sint, qui voluptates optio quos explicabo deserunt quis ex
-                  laborum esse quasi harum sapiente? Lorem ipsum dolor sit amet
-                  consectetur adipisicing elit. Unde, nobis? Libero perferendis
-                  maiores, adipisci impedit numquam sint, qui voluptates optio
-                  quos explicabo deserunt quis ex laborum esse quasi harum
-                  sapiente?
-                </p>
-                <div className="helpful">
-                  <span>Helpful?</span>
-                  <span>&#128077;</span>
-                  <span>yes</span>
-                  <span>&#128078;</span>
-                  <span>No</span>
-                </div>
-              </div>
-            </div>
+            <Reviews></Reviews>
           </div>
           <div className="right">
             <div className="price">
@@ -265,17 +167,27 @@ const Gig = () => {
                 <span>{data.revisionNumber} Revisions</span>
               </div>
             </div>
-            <div className="features">
-              {data.features.map((feature) => (
-                <div className="item" key={feature}>
-                  <img src="/img/greencheck.png" alt="" />
-                  <span>{feature}</span>
-                </div>
-              ))}
-            </div>
+
+            {data?.features &&                                 //Eivabe age check na korle Ui age render hoy  data fetch er 
+            Array.isArray(data.features) &&                   //tokhon Cannot Read Properties of undefined (Reading map) dekhay
+            data.features.length > 0 ? (
+              <div className="features">
+                {data.features.map((feature, index) => (
+                  <div className="item" key={index}>
+                    <img src="/img/greencheck.png" alt="" />
+                    <span>{feature}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p>No features available</p>
+            )}
+
             <button>Continue</button>
           </div>
         </div>
+      ) : (
+        "Data Loading.."
       )}
     </div>
   );

@@ -13,7 +13,7 @@ const Gigs = () => {
   const minRef = useRef();
   const maxRef = useRef();
 
-  const { isPending, error, data, refetch } = useQuery({
+  const { isLoading, error, data, refetch } = useQuery({
     queryKey: ["gigs"],
     queryFn: () =>
       newRequst
@@ -32,14 +32,22 @@ const Gigs = () => {
     setOpen(false);
   };
   useEffect(() => {
-    refetch();
-  }, [sort]);
+    if (minRef.current && maxRef.current) {
+      refetch();
+    }
+  }, [sort, minRef.current?.value, maxRef.current?.value]);
 
   const apply = () => {
-    console.log("Apply Clicked!");
+    const min = minRef.current.value || 0;
+    const max = maxRef.current.value || Infinity;
+  
+    if (isNaN(min) || isNaN(max)) {
+      alert("Please enter valid numbers for min and max.");
+      return;
+    }
+  
     refetch();
   };
-
 
   
   return (
@@ -85,14 +93,21 @@ const Gigs = () => {
               </div>
             )}
           </div>
+
+          
         </div>
 
         <div className="cards">
-          {isPending
+          {isLoading
             ? "Loading.."
             : error
             ? "Something Went Wrong"
-            : data.map((gig) => <GigCard key={gig._id} item={gig}></GigCard>)}
+            :  Array.isArray(data) ? (
+              data.map((gig) => <GigCard key={gig._id} item={gig} />)
+            ) : (
+              "No data available"
+            )}
+
         </div>
       </div>
     </div>
