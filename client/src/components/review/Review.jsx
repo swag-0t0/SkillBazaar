@@ -1,51 +1,54 @@
-import React from 'react'
-import "./Review.scss"
+import React from "react";
+import "./Review.scss";
+import { useQuery } from "@tanstack/react-query";
+import newRequst from "../../pages/utils/newRequst.js";
 
-const Review = () => {
+const Review = ({ review }) => {
+  const { isLoading, error, data } = useQuery({
+    queryKey: ["reviewUser", review.userId], // Include userId in the queryKey
+    queryFn: () =>
+      newRequst.get(`/users/${review.userId}`).then((res) => {
+        return res.data;
+      }),
+  });
+
   return (
     <div className="review">
-    <h2>REviews</h2>
-
-    <div className="review">
-      <div className="user">
-        <img src="../img/person.jpg" alt="" />
-        <div className="info">
-          <span>Swagoto</span>
-          <div className="country">
-            <span>Bangladesh</span>
-            <img src="../img/flag.png" alt="" />
+      {isLoading ? (
+        "Loading"
+      ) : error ? (
+        "Error Here!"
+      ) : (
+        <div className="user">
+          <img src={data.img || "../img/person.jpg"} alt="" />
+          <div className="info">
+            <span>{data.username}</span>
+            <div className="country">
+              <span>{data.country}</span>
+              <img src="../img/flag.png" alt="" />
+            </div>
           </div>
         </div>
-      </div>
+      )}
       <div className="stars">
-        <span>&#9733;</span>
-        <span>&#9733;</span>
-        <span>&#9733;</span>
-        <span>&#9733;</span>
-        <span>&#9733;</span>
-        <span>5</span>
+        {Array(review.star)
+          .fill()
+          .map((_, i) => (
+            <span key={i}>&#9733;</span>
+          ))}
+        <span>{review.star}</span>
       </div>
-      <p>
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Unde,
-        nobis? Libero perferendis maiores, adipisci impedit numquam
-        sint, qui voluptates optio quos explicabo deserunt quis ex
-        laborum esse quasi harum sapiente? Lorem ipsum dolor sit amet
-        consectetur adipisicing elit. Unde, nobis? Libero perferendis
-        maiores, adipisci impedit numquam sint, qui voluptates optio
-        quos explicabo deserunt quis ex laborum esse quasi harum
-        sapiente?
-      </p>
+      <p>{review.desc}</p>
       <div className="helpful">
         <span>Helpful?</span>
         <span>&#128077;</span>
-        <span>yes</span>
+        <span>Yes</span>
         <span>&#128078;</span>
         <span>No</span>
       </div>
+      <hr />
     </div>
-    <hr />
-  </div>
-  )
-}
+  );
+};
 
-export default Review
+export default Review;

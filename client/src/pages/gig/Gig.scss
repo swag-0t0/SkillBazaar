@@ -166,54 +166,58 @@
     }
 
     .right {
-      flex: 1;
+      flex: 0.8; /* Make it smaller compared to the left section */
+      max-width: 350px; /* Restrict the width further */
       border: 1px solid lightgray;
-      padding: 20px;
+      padding: 15px; /* Reduce padding */
       border-radius: 5px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 15px;
       height: max-content;
-      max-height: 500px;
+      max-height: 450px; /* Adjust the max height */
       position: sticky;
       top: 150px;
-
+    
       .price {
         display: flex;
         align-items: center;
         justify-content: space-between;
-
+    
         h2 {
-          font-weight: 300;
+          font-size: 20px; /* Adjust font size for smaller width */
+          font-weight: 400;
         }
-
+    
         h3 {
+          font-size: 18px; /* Adjust font size */
           font-weight: 500;
         }
       }
-
+    
       p {
         color: gray;
-        margin: 10px 0px;
+        font-size: 14px; /* Reduce font size */
+        margin: 8px 0px;
       }
-
+    
       .details {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 14px;
-
+        font-size: 13px; /* Reduce font size */
+    
         .item {
           display: flex;
           align-items: center;
           gap: 10px;
-
+    
           img {
-            width: 20px;
+            width: 16px; /* Smaller icon size */
           }
         }
       }
-
+    
       .features {
         .item {
           display: flex;
@@ -221,21 +225,22 @@
           gap: 10px;
           font-weight: 300;
           color: gray;
+          font-size: 13px; /* Adjust font size */
           margin-bottom: 5px;
-
+    
           img {
-            width: 14px;
+            width: 12px; /* Adjust icon size */
           }
         }
       }
-
+    
       button {
         background-color: #1dbf73;
-        padding: 10px;
+        padding: 8px; /* Adjust padding */
         color: white;
         font-weight: 500;
         border: none;
-        font-size: 18px;
+        font-size: 16px; /* Reduce font size */
         cursor: pointer;
       }
     }
@@ -260,8 +265,11 @@
       }
 
       .right {
-        max-height: none;
-        position: static;
+        flex: 1; /* Adjust to take more space on larger tablets */
+        max-width: 100%; /* Allow the right section to expand */
+        max-height: none; /* Remove height restriction */
+        position: static; /* Remove sticky positioning */
+        padding: 20px; /* Slightly larger padding for medium screens */
       }
     }
   }
@@ -274,10 +282,10 @@
     }
 
     .left {
-      text-align: left; 
-      width: 100%; 
-      order: 1; 
-      
+      text-align: left;
+      width: 100%;
+      order: 1;
+
       .slider {
         display: block; /* Ensure the slider is displayed */
         img {
@@ -287,28 +295,55 @@
     }
 
     .right {
-      width: 100%;
-      order: 2; 
+      margin-left: 2%;
+      width: 85%; /* Full width for smaller screens */
+      order: 2; /* Place below the left section */
+      max-height: none; /* Remove height restriction */
+      position: static; /* No sticky behavior */
+      padding: 15px; /* Reduce padding for smaller devices */
+      gap: 10px; /* Adjust gap between elements */
+
+      .price h2,
+      .price h3 {
+        font-size: 18px; /* Adjust font size */
+      }
+
+      p {
+        font-size: 14px; /* Adjust paragraph font size */
+      }
+
+      .details .item img {
+        width: 14px; /* Adjust icon size */
+      }
+
+      .features .item img {
+        width: 12px; /* Adjust icon size */
+      }
+
+      button {
+        font-size: 14px; /* Reduce button font size */
+        padding: 10px;
+      }
     }
 
     .seller {
       .user {
-        flex-direction: column; 
-        align-items: flex-start; 
+        flex-direction: column;
+        align-items: flex-start;
         gap: 10px;
 
         img {
-          margin-bottom: 10px; 
+          margin-bottom: 10px;
         }
       }
 
       .box {
-        margin-top: 20px; 
+        margin-top: 20px;
       }
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 500px) {
     p {
       margin-left: 2%;
       font-size: 12px;
@@ -316,9 +351,32 @@
 
     .reviews {
       margin-left: 2%;
-      
+
       .item {
         font-size: 11px;
+      }
+    }
+
+    .right {
+      gap: 8px; /* Reduce gap between elements further */
+      padding: 10px; /* Compact padding for very small screens */
+
+      .price h2,
+      .price h3 {
+        font-size: 16px; /* Smaller font sizes */
+      }
+
+      .details .item img {
+        width: 12px; /* Tiny icons for mobile screens */
+      }
+
+      .features .item img {
+        width: 10px;
+      }
+
+      button {
+        font-size: 12px; /* Smaller button text */
+        padding: 8px;
       }
     }
   }

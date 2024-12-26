@@ -146,7 +146,8 @@ const Gig = () => {
               </div>
             )}
 
-            <Reviews></Reviews>
+            <Reviews gigId={id}></Reviews>   
+               {/*Eita pass korchilam na jonno jhamela hocchilo vaii*/}
           </div>
           <div className="right">
             <div className="price">
@@ -159,11 +160,11 @@ const Gig = () => {
             </p>
             <div className="details">
               <div className="item">
-                <img src="/img/clock.png" alt="" />
+                <img src="../../../img/clock.png" alt="" />
                 <span>{data.deliveryDate} Days Delivery</span>
               </div>
               <div className="item">
-                <img src="/img/recycle.png" alt="" />
+                <img src="../../../img/recycle.png" alt="" />
                 <span>{data.revisionNumber} Revisions</span>
               </div>
             </div>
@@ -174,7 +175,7 @@ const Gig = () => {
               <div className="features">
                 {data.features.map((feature, index) => (
                   <div className="item" key={index}>
-                    <img src="/img/greencheck.png" alt="" />
+                    <img src="../../../img/greencheck.png" alt="" />
                     <span>{feature}</span>
                   </div>
                 ))}
@@ -185,6 +186,7 @@ const Gig = () => {
 
             <button>Continue</button>
           </div>
+          
         </div>
       ) : (
         "Data Loading.."
