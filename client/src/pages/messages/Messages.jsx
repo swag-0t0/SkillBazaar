@@ -1,63 +1,88 @@
 import React from "react";
 import "./Messages.scss";
 import { Link } from "react-router-dom";
+import newRequst from "../utils/newRequst";
+import moment from "moment"
+import { useQuery,useMutation,useQueryClient } from "@tanstack/react-query";
 
 const Messages = () => {
-  const currentUser = {
-    id: 1,
-    username: "Jodu",
-    isSeller: true,
-  };
-  const message = `Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed et a, assumenda eveniet voluptatem, eum perspiciatis hic laboriosam distinctio soluta repellat consequatur aut totam in ullam mollitia obcaecati repellendus! Asperiores!`;
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+  const { isLoading, error, data } = useQuery({
+    queryKey: ["conversations"],
+    queryFn: () =>
+      newRequst.get(`/conversations`).then((res) => {
+        return res.data;
+      }),
+  });
+
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: (review) => {
+      return newRequst.put(`/conversations/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["conversations"]);
+    },
+  });
+  
+  const handleRead= (id) =>
+  {
+    mutation.mutate(id)
+  }
 
   return (
     <div className="messages">
-      <div className="container">
-        <div className="title">
-          <h1>Messages</h1>
+      {isLoading ? (
+        "Loading..."
+      ) : error ? (
+        "Something Went Wrong!"
+      ) : (
+        <div className="container">
+          <div className="title">
+            <h1>Messages</h1>
+          </div>
+          
+          <table>
+            <thead>
+              <tr>
+                <th>{currentUser.isSeller ? "Buyer" : "Seller"}</th>
+                <th>Last Message</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+            { data?.map((c) =>(
+
+              <tr className={
+                ((currentUser.isSeller && !c.readBySeller) ||
+                  (!currentUser.isSeller && !c.readByBuyer)) &&
+                "active"
+              }>
+                <td>{currentUser.isSeller ? c.buyerId : c.sellerId}</td>
+                <td>
+                  <Link to={`/message/${c.id}`} className="link">
+                    {c?.lastmessage?.substring(0, 100)}...
+                  </Link>
+                </td>
+                <td>{moment(c.updatedAt).fromNow()}</td>
+                <td>
+                  {((currentUser.isSeller && !c.readBySeller) ||
+                    (!currentUser.isSeller && !c.readByBuyer)) && (
+                    <button onClick={() => handleRead(c.id)}>
+                      Mark as Read
+                    </button>
+                  )}
+                </td>
+              </tr>
+              ))}
+
+            </tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Buyer</th>
-              <th>Last Message</th>
-              <th>Date</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="active">
-              <td>JoduModu</td>
-              <td><Link to='/message/124' className="link">{message.substring(0, 100)}...</Link></td>
-              <td>1 day ago</td>
-              <td>
-                <button>Mark As Read</button>
-              </td>
-            </tr>
-
-            <tr className="active">
-              <td>JoduModu</td>
-              <td><Link to='/message/124' className="link">{message.substring(0, 100)}...</Link></td>
-              <td>1 day ago</td>
-              <td>
-                <button>Mark As Read</button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>JoduModu</td>
-              <td><Link to='/message/124' className="link">{message.substring(0, 100)}...</Link></td>
-              <td>1 day ago</td>
-            </tr>
-
-            <tr>
-              <td>JoduModu</td>
-              <td><Link to='/message/124' className="link">{message.substring(0, 100)}...</Link></td>
-              <td>1 day ago</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      )}
     </div>
   );
 };
