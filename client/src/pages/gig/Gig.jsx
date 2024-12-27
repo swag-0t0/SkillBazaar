@@ -5,9 +5,11 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import Reviews from "../../components/reviews/Reviews.jsx";
-const Gig = () => {
-  const { id } = useParams();
 
+
+const Gig = () => {
+
+  const { id } = useParams();
   console.log({ id });
 
   const { isLoading, error, data } = useQuery({
