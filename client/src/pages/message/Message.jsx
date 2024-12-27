@@ -1,87 +1,88 @@
 import React from "react";
 import "./Message.scss";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import moment from "moment";
+import newRequst from "../utils/newRequst";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const Message = () => {
+  const { id } = useParams();
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"))
+  const { isLoading, error, data } = useQuery({
+    queryKey: ["messages"],
+    queryFn: () =>
+      newRequst.get(`/messages/${id}`).then((res) => {
+        console.log(res.data);
+        return res.data;
+      }),
+  });
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: (message) => {
+      return newRequst.post(`/messages`, message);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["messages"]);
+    },
+    onError: (error) => {
+      console.error("Error in mutation:", error);
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const message = e.target.message.value.trim();
+    if (!message) {
+      console.error("Message cannot be empty!");
+      return;
+    }
+    mutation.mutate({
+      conversationId: id,
+      desc: message,
+    });
+    e.target.message.value = "";
+  };
+
   return (
     <div className="message">
       <div className="container">
         <span className="breadcrumbs">
           <Link to="/messages">MESSAGE</Link> &#8250; MOSABBIR &#8250;
         </span>
-        <div className="messages">
-          <div className="item">
-            <img src="../img/person.jpg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint vero
-              officiis exercitationem iusto odit quo aperiam natus explicabo ad,
-              debitis deleniti nisi quae voluptas dicta maiores nam, accusantium
-              autem voluptate!
-            </p>
+        {isLoading ? (
+          "Loading..."
+        ) : error ? (
+          "Something Went wrong"
+        ) : (
+          <div className="messages">
+            {data?.map((m) => (
+              <div className={m.userId === currentUser._id ? "owner item":"item"} key={m._id}>
+                <img src="../img/person.jpg" alt="" />
+                <p>{m.desc}</p>
+              </div>
+            ))}
           </div>
-          <div className="item owner">
-            <img src="../img/person.jpg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint vero
-              officiis exercitationem iusto odit quo aperiam natus explicabo ad,
-              debitis deleniti nisi quae voluptas dicta maiores nam, accusantium
-              autem voluptate!
-            </p>
-          </div>
-          <div className="item">
-            <img src="../img/person.jpg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint vero
-              officiis exercitationem iusto odit quo aperiam natus explicabo ad,
-              debitis deleniti nisi quae voluptas dicta maiores nam, accusantium
-              autem voluptate!
-            </p>
-          </div>
-          <div className="item owner">
-            <img src="../img/person.jpg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint vero
-              officiis exercitationem iusto odit quo aperiam natus explicabo ad,
-              debitis deleniti nisi quae voluptas dicta maiores nam, accusantium
-              autem voluptate!
-            </p>
-          </div>
-          <div className="item">
-            <img src="../img/person.jpg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint vero
-              officiis exercitationem iusto odit quo aperiam natus explicabo ad,
-              debitis deleniti nisi quae voluptas dicta maiores nam, accusantium
-              autem voluptate!
-            </p>
-          </div>
-          <div className="item owner">
-            <img src="../img/person.jpg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint vero
-              officiis exercitationem iusto odit quo aperiam natus explicabo ad,
-              debitis deleniti nisi quae voluptas dicta maiores nam, accusantium
-              autem voluptate!
-            </p>
-          </div>
-        </div>
+        )}
 
-        <div className="write">
+        <form className="write" onSubmit={handleSubmit}>
           <textarea
-            name=""
+            name="message"
             placeholder="write something"
             id=""
             cols={30}
             rows={10}
+            required
           ></textarea>
 
-          <img
-            src="../img/send.png"
-            alt="Send"
-            className="send-icon"
-            onClick={() => console.log("Message sent")}
-          />
-        </div>
+          <button type="submit" className="send-button">
+            <img     
+              src="../img/send.png"
+              alt="Send"
+              className="send-icon"
+            />
+          </button>
+        </form>
       </div>
     </div>
   );

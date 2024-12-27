@@ -64,7 +64,7 @@ const Messages = () => {
                 <td>{currentUser.isSeller ? c.buyerId : c.sellerId}</td>
                 <td>
                   <Link to={`/message/${c.id}`} className="link">
-                    {c?.lastmessage?.substring(0, 100)}...
+                    {c?.lastMessage?.substring(0, 100)}...
                   </Link>
                 </td>
                 <td>{moment(c.updatedAt).fromNow()}</td>

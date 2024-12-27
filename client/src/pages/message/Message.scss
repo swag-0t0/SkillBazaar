@@ -61,6 +61,10 @@
       align-items: center;
 
       //justify-content: space-between;
+      .send-button{
+        background: none;
+        border: none;
+      }
       textarea {
         width: 70%;
         height: 30px;
