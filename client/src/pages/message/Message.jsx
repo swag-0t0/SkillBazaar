@@ -9,7 +9,7 @@ const Message = () => {
   const { id } = useParams();
   const currentUser = JSON.parse(localStorage.getItem("currentUser"))
   const { isLoading, error, data } = useQuery({
-    queryKey: ["messages"],
+    queryKey: ["messages",id],
     queryFn: () =>
       newRequst.get(`/messages/${id}`).then((res) => {
         console.log(res.data);
@@ -44,11 +44,15 @@ const Message = () => {
     e.target.message.value = "";
   };
 
+  const otherUser = data?.find((m) => m.userId._id !== currentUser._id); 
+  const userName = otherUser?.userId || "Unknown User"; 
+  
+  
   return (
     <div className="message">
       <div className="container">
         <span className="breadcrumbs">
-          <Link to="/messages">MESSAGE</Link> &#8250; MOSABBIR &#8250;
+          <Link to="/messages">MESSAGE</Link> &#8250; {userName} &#8250;
         </span>
         {isLoading ? (
           "Loading..."

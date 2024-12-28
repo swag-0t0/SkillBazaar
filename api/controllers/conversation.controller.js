@@ -51,7 +51,7 @@ export const updateConversation = async (req, res, next) => {
                     ...(req.isSeller ?
                         { readBySeller: true } :
                         { readByBuyer: true }
-                    ),
+                    )
                 },
             },
             { new: true }
