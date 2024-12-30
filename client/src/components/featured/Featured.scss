@@ -1,187 +1,222 @@
 @import "@fortawesome/fontawesome-free/css/all.css";
 
 .featured {
-    height: 500px;
-    display: flex;
-    justify-content: center;
-    //background-color: #013914;  
-   background-color: #014448;
-    color: white;
+  height: 500px;
+  display: flex;
+  justify-content: center;
+  //background-color: #013914;
+  background-color: #014448;
+  color: white;
 
-    .container {
-        width: 1200px;
+  .container {
+    width: 1200px;
+    display: flex;
+    align-items: center;
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+
+      h1 {
+        font-size: 40px;
+
+        span {
+          font-size: 0.7em;
+          font-style: italic;
+          font-weight: 300;
+        }
+      }
+
+      .search {
+        width: 100%;
+        max-width: 450px;
+        background-color: white;
+        border-radius: 5px;
         display: flex;
         align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
 
-        .left {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        .searchInput {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-grow: 1;
 
-            h1 {
-                font-size: 40px;
+          img {
+            width: 18px;
+            height: 18px;
+            margin: 8px;
+          }
 
-                span {
-                    font-size: .7em;
-                    font-style: italic;
-                    font-weight: 300;
-                }
+          input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            padding: 5px;
+            font-family: sans-serif;
+            color: gray;
+            font-size: 0.9rem;
+
+            &::placeholder {
+              color: gray;
             }
-
-            .search {
-                width: 100%;
-                max-width: 450px;
-                background-color: white;
-                border-radius: 5px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                overflow: hidden;
-
-                .searchInput {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    flex-grow: 1;
-
-                    img {
-                        width: 18px;
-                        height: 18px;
-                        margin: 8px;
-                    }
-
-                    input {
-                        flex-grow: 1;
-                        border: none;
-                        outline: none;
-                        padding: 5px;
-                        font-family: sans-serif;
-                        color: gray;
-                        font-size: 0.9rem;
-
-                        &::placeholder {
-                            color: gray;
-                        }
-                    }
-                }
-
-                button {
-                    width: 100px;
-                    height: 45px;
-                    border: none;
-                    background-color: #1dbf73;
-                    color: white;
-                    cursor: pointer;
-
-                    &:hover{
-                        background-color: #178954;
-                    }
-                }
-                
-            }
-
-            .popular {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-
-                span {
-                    width: max-content;
-                }
-
-                button {
-                    width: max-content;
-                    color: white;
-                    border: 1px solid white;
-                    padding: 4px 8px;
-                    border-radius: 18px;
-                    background-color: transparent;
-                    font-size: 12px;
-                }
-            }
+          }
         }
 
-        .right {
-            height: 90%;
-            img {
-                height: 100%;
-                object-fit: contain;
-            }
+        button {
+          width: 100px;
+          height: 45px;
+          border: none;
+          background-color: #1dbf73;
+          color: white;
+          cursor: pointer;
+
+          &:hover {
+            background-color: #178954;
+          }
         }
-    }
-}
+      }
+      .suggestions {
+        display: none;
+        opacity: 0;
+        margin-top: 11%;
+        position: absolute;
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        max-height: 200px;
+        overflow-y: auto;
+        width: 23%;
+        z-index: 10;
+        transform: translateY(-10px);
+        transition: opacity 0.3s, transform 0.3s;
+      }
+      .suggestions.show {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+      }
 
-.searchInput .fa-search {
-    color: rgb(142, 134, 134);
-    margin-left: 4px;
-    font-size: 0.8rem;
-}
+      .suggestion {
+        color: #014448;
+        padding: 10px;
+        cursor: pointer;
+        transition: background-color 0.3s;
 
-@media (max-width: 768px) {
-    .featured {
-        height: auto;
-        padding: 20px 0;
-    }
+        &:hover {
+          background-color: #f0f0f0;
+        }
+      }
+      .searchInput:focus + .suggestions {
+        display: block;
+      }
 
-    .container {
-        flex-direction: column;
-        padding: 0;
-        gap: 20px;
+      .popular {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        span {
+          width: max-content;
+        }
+
+        button {
+          width: max-content;
+          color: white;
+          border: 1px solid white;
+          padding: 4px 8px;
+          border-radius: 18px;
+          background-color: transparent;
+          font-size: 12px;
+        }
+      }
     }
 
     .right {
-        display: none;
+      height: 90%;
+      img {
+        height: 100%;
+        object-fit: contain;
+      }
     }
+  }
+}
 
-    .left {
-        align-items: center;
-        text-align: center;
+.searchInput .fa-search {
+  color: rgb(142, 134, 134);
+  margin-left: 4px;
+  font-size: 0.8rem;
+}
 
-        h1 {
-            font-size: 10px; 
-        }
+@media (max-width: 768px) {
+  .featured {
+    height: auto;
+    padding: 20px 0;
+  }
+
+  .container {
+    flex-direction: column;
+    padding: 0;
+    gap: 20px;
+  }
+
+  .right {
+    display: none;
+  }
+
+  .left {
+    align-items: center;
+    text-align: center;
+
+    h1 {
+      font-size: 10px;
     }
 
     .search {
-        width: 50%; 
-        flex-direction: row;
-        justify-content: space-between;
+      width: 100%;
+      flex-direction: row;
+      justify-content: space-between;
 
-        .searchInput {
-            width: 70%;
-        }
+      .searchInput {
+        width: 70%;
+      }
 
-        button {
-            width: 25%; 
-            margin-top: 0;
-        }
+      button {
+        width: 25%;
+        margin-top: 0;
+      }
     }
+  }
 
-    .popular {
-        flex-direction: row;
-        gap: 5px;
-        justify-content: center;
-    }
+  .popular {
+    flex-direction: row;
+    gap: 5px;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 500px) {
-    .left h1 {
-        font-size: 16px; 
+  .left {
+    h1 {
+      font-size: 16px;
     }
-
     .search {
-        max-width: 80%;
-        width: 50%;
-        button {
-            height: 35px; 
-        }
+      max-width: 80%;
+      width: 50%;
+      button {
+        height: 35px;
+      }
     }
+  }
 
-    .popular {
-        button {
-            width: 80%;
-            font-size: 5px; 
-            padding: 2px 4px;
-        }
+  .popular {
+    button {
+      width: 50%;
+      font-size: 5px;
+      padding: 2px 4px;
     }
+  }
 }

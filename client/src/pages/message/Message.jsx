@@ -1,13 +1,17 @@
 import React from "react";
 import "./Message.scss";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import moment from "moment";
 import newRequst from "../utils/newRequst";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const Message = () => {
   const { id } = useParams();
+  const location = useLocation(); const { otherUserName } = location.state || {}; // Get the other user's name from state
+
   const currentUser = JSON.parse(localStorage.getItem("currentUser"))
+
+
   const { isLoading, error, data } = useQuery({
     queryKey: ["messages",id],
     queryFn: () =>
@@ -45,14 +49,14 @@ const Message = () => {
   };
 
   const otherUser = data?.find((m) => m.userId._id !== currentUser._id); 
-  const userName = otherUser?.userId || "Unknown User"; 
+  const otheruserId = otherUser?.userId || "Unknown User"; 
   
   
   return (
     <div className="message">
       <div className="container">
         <span className="breadcrumbs">
-          <Link to="/messages">MESSAGE</Link> &#8250; {userName} &#8250;
+          <Link to="/messages">MESSAGE</Link> &#8250; {otherUserName || otheruserId || "Unkonown"} &#8250;
         </span>
         {isLoading ? (
           "Loading..."

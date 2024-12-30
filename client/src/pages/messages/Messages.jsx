@@ -1,10 +1,15 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./Messages.scss";
 import { Link } from "react-router-dom";
 import newRequst from "../utils/newRequst";
 import moment from "moment";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+// Function to fetch user details by ID
+const fetchUser = async (id) => {
+  const response = await newRequst.get(`/users/${id}`);
+  return response.data.username;
+};
 const Messages = () => {
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   console.log(currentUser);
@@ -15,6 +20,19 @@ const Messages = () => {
         return res.data;
       }),
   });
+
+  const [usernames, setUsernames] = useState({});
+  useEffect(() => {
+    if (data) {
+      const userIds = new Set(
+        data.map((c) => (currentUser.isSeller ? c.buyerId : c.sellerId))
+      );
+      userIds.forEach(async (id) => {
+        const username = await fetchUser(id);
+        setUsernames((prev) => ({ ...prev, [id]: username }));
+      });
+    }
+  }, [data, currentUser.isSeller]);
 
   const queryClient = useQueryClient();
 
@@ -67,9 +85,11 @@ const Messages = () => {
                     "active"
                   }
                 >
-                  <td>{currentUser.isSeller ? c.buyerId : c.sellerId}</td>
                   <td>
-                    <Link to={`/message/${c.id}`} className="link">
+                    {usernames[currentUser.isSeller ? c.buyerId : c.sellerId]}
+                  </td>
+                  <td>
+                    <Link to={`/message/${c.id}`} className="link" state={{ otherUserName: usernames[currentUser.isSeller ? c.buyerId : c.sellerId] }}>
                       {c?.lastMessage?.substring(0, 100)}...
                     </Link>
                   </td>

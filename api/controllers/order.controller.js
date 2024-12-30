@@ -29,17 +29,13 @@ export const createOrder = async (req, res, next) => {
 }
 export const getOrder = async (req, res, next) => {
     try {
-        const filters = req.isSeller
-            ? { sellerId: req.userId }
-            : { buyerId: req.userId };
-
-        const orders = await Order.find({
-            ...filters,
-            isCompleted: true,
-        });
-
-        res.status(200).send(orders);
-    } catch (error) {
-        next(error);
+      const orders = await Order.find({
+        ...(req.isSeller ? { sellerId: req.userId } : { buyerId: req.userId }),
+        isCompleted: true,
+      });
+  
+      res.status(200).send(orders);
+    } catch (err) {
+      next(err);
     }
-};
+  };
