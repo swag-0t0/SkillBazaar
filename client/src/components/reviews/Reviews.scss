@@ -1,5 +1,10 @@
 .reviews {
-  margin-top: 50px;
+  margin-top: 50px; // Create a gap from the previous section
+  max-width: 800px; 
+  background-color: white;
+  border-radius: 10px;
+ // box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Add a box-shadow for a card-like effect
+  padding: 20px;
 
   h2 {
     font-size: 24px;
@@ -72,8 +77,6 @@
   @media (max-width: 768px) {
     .add {
       form {
-       // flex-direction: column;
-
         input {
           width: 90%;
         }
@@ -101,7 +104,6 @@
         }
 
         .controls {
-          //flex-direction: column;
           gap: 10px;
 
           select,

@@ -38,7 +38,7 @@ const Reviews = ({ gigId }) => {
         ? "Loading.."
         : error
         ? "Something Went Wrong"
-        : data.map((review) => <Review key={review._id} review={review} />)}
+        : data.map((review) => <Review key={review._id} review={review}/>)}
       <div className="add">
         <h3>Add a review here:</h3>
         <form action="" onSubmit={handleSubmit}>

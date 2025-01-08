@@ -1,16 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
 import "./Review.scss";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../../pages/utils/newRequst.js";
 
 const Review = ({ review }) => {
   const { isLoading, error, data } = useQuery({
-    queryKey: ["reviewUser", review.userId], // Include userId in the queryKey
+    queryKey: ["reviewUser", review.userId],
     queryFn: () =>
       newRequst.get(`/users/${review.userId}`).then((res) => {
-        return res.data;
+        console.log(res.data)
+        return res.data; // Ensure this data contains `isSeller`
+        
       }),
   });
+
+  const [replyVisible, setReplyVisible] = useState(false);
+
+  const handleReplyClick = () => {
+    setReplyVisible((prev) => !prev);
+  };
 
   return (
     <div className="review">
@@ -20,12 +28,11 @@ const Review = ({ review }) => {
         "Error Here!"
       ) : (
         <div className="user">
-          <img src={data.img || "../img/person.jpg"} alt="" />
+          <img src={data?.img || "../img/person.jpg"} alt="User" />
           <div className="info">
-            <span>{data.username}</span>
+            <span>{data?.username}</span>
             <div className="country">
-              <span>{data.country}</span>
-              <img src="../img/flag.png" alt="" />
+              <span>{data?.country}</span>
             </div>
           </div>
         </div>
@@ -39,13 +46,31 @@ const Review = ({ review }) => {
         <span>{review.star}</span>
       </div>
       <p>{review.desc}</p>
-      <div className="helpful">
-        <span>Helpful?</span>
-        <span>&#128077;</span>
-        <span>Yes</span>
-        <span>&#128078;</span>
-        <span>No</span>
+      <div className="actions">
+        <span className="like">
+          <img
+            src="https://img.icons8.com/forma-light/24/facebook-like.png"
+            alt="Like"
+          />
+        </span>
+        <span className="dislike">
+          <img
+            src="https://img.icons8.com/material-outlined/24/thumbs-down.png"
+            alt="Dislike"
+          />
+        </span>
+        {data?.isSeller && (
+          <span className="reply" onClick={handleReplyClick}>
+            Reply
+          </span>
+        )}
       </div>
+      {replyVisible && (
+        <div className="reply-box">
+          <input type="text" placeholder="Write a reply..." />
+          <button>Send</button>
+        </div>
+      )}
       <hr />
     </div>
   );

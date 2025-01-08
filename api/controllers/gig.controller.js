@@ -3,24 +3,31 @@ import jwt from "jsonwebtoken"
 import createError from "../utils/createError.js"
 
 
-export const createGig = async(req,res, next)=>{
-
-    if(!req.isSeller) return next(createError(403,"Only Sellers are able to create a Gig"))
-       
-    const newGig = new Gig({
-        userId:req.userId,      //this userId is comming from JWT
-        ...req.body,
-    })    
-
-    try{
-        const savedGig = await newGig.save();
-        res.status(201).json(savedGig);
-
-    }catch(err)
-    {
-        next(err)
+export const createGig = async (req, res, next) => {
+    console.log("createGig function triggered"); // Log when the function is called
+  
+    if (!req.isSeller) {
+      console.log("Unauthorized attempt: User is not a seller");
+      return next(createError(403, "Only Sellers are able to create a Gig"));
     }
-}
+  
+    const newGig = new Gig({
+      userId: req.userId, // coming from JWT
+      ...req.body,
+    });
+  
+    try {
+      console.log("Saving gig to database:", newGig); // Log the gig details before saving
+      const savedGig = await newGig.save();
+      console.log("Gig successfully saved:", savedGig); // Log the saved gig
+      res.status(201).json(savedGig);
+    } catch (err) {
+      console.error("Error while saving gig:", err); // Log any error that occurs
+      next(err);
+    }
+  };
+
+  
 export const deleteGig = async(req,res, next)=>{
 
    try {

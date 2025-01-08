@@ -1,208 +1,219 @@
 .gigs {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background-color: #f5f5dc; // Light brown background
+  padding: 20px;
+
+  .container {
     width: 100%;
+    max-width: 1200px; // Smaller maximum width
+    padding: 40px 20px;
+    background-color: white;
+    border-radius: 10px; // Rounded corners for the card
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Light shadow for the card
     display: flex;
-    justify-content: center;
-  
-    .container {
-      width: 1400px;
-      padding: 30px 0px;
+    flex-direction: column;
+    gap: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease; // Add transition for smooth effect
+
+    &:hover {
+      transform: translateY(-10px); // Lift the card up
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); // Enhance shadow on hover
+    }
+
+    .breadcrumbs {
+      font-weight: 300;
+      text-transform: uppercase;
+      font-size: 13px;
+      color: #555;
+    }
+
+    p {
+      color: #999;
+      font-weight: 300;
+    }
+
+    .menu {
       display: flex;
-      flex-direction: column;
-      gap: 15px;
-  
-      .breadcrumbs {
-        font-weight: 300;
-        text-transform: uppercase;
-        font-size: 13px;
-        color: #555;
-      }
-  
-      p {
-        color: #999;
-        font-weight: 300;
-      }
-  
-      .menu {
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+
+      .left {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-  
-        .left {
-          display: flex;
-          align-items: center;
-          gap: 10px;
+        gap: 10px;
+        color: #555;
+        font-weight: 300;
+
+        input {
+          padding: 10px; // Adjusted padding
+          border: 1px solid lightgrey;
+          border-radius: 5px;
+          outline: none;
+
+          &::placeholder {
+            color: #999;
+          }
+        }
+
+        button {
+          padding: 10px 20px; // Adjusted padding
+          background-color: #000000; // Black color
+          color: white;
+          border: none;
+          font-weight: 500;
+          border-radius: 5px;
+          cursor: pointer;
+
+          &:hover {
+            background-color: #333333; // Slightly lighter shade of black on hover
+          }
+        }
+      }
+
+      .right {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .sortBy {
           color: #555;
           font-weight: 300;
-  
-          input {
-            padding: 5px;
-            border: 1px solid lightgrey;
-            border-radius: 5px;
-            outline: none;
-  
-            &::placeholder {
-              color: #999;
-            }
-          }
-  
-          button {
-            padding: 5px 10px;
-            background-color: #18975c;
-            color: white;
-            border: none;
-            font-weight: 500;
-            border-radius: 5px;
-            cursor: pointer;
-  
-            &:hover {
-              background-color: #16804e;
-            }
-          }
         }
-  
-        .right {
-          position: relative;
+
+        .sortType {
+          font-weight: 500;
+        }
+
+        img {
+          width: 15px;
+          cursor: pointer;
+        }
+
+        .rightMenu {
+          padding: 10px;
+          background-color: rgb(255, 255, 255);
+          box-shadow: 0px 0px 5px gray;
+          border-radius: 5px;
+          position: absolute;
+          top: 30px;
+          right: 0;
+          z-index: 9;
           display: flex;
-          align-items: center;
-          gap: 10px;
-  
-          .sortBy {
-            color: #555;
-            font-weight: 300;
-          }
-  
-          .sortType {
-            font-weight: 500;
-          }
-  
-          img {
-            width: 15px;
+          flex-direction: column;
+          gap: 15px;
+          color: #868282;
+
+          span {
+            &:hover {
+              color: rgb(50, 50, 50);
+            }
             cursor: pointer;
-          }
-  
-          .rightMenu {
-            padding: 10px;
-            background-color: rgb(255, 255, 255);
-            box-shadow: 0px 0px 5px gray;
-            border-radius: 5px;
-            position: absolute;
-            top: 30px;
-            right: 0;
-            z-index: 9;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            color: #868282;
-  
-            span {
-              &:hover {
-                color: rgb(50, 50, 50);
-              }
-            }
-            span {
-              cursor: pointer;
-            }
           }
         }
       }
-  
-      .cards {
-        display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
-      }
-    }
-  
-    // Responsive Styles
-  @media (max-width: 1200px) {
-    .container {
-      width: 1000px;
     }
 
-  
+    .cards {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      .gigCard {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        &:hover {
+          transform: translateY(-10px);
+          box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+      }
+    }
+  }
+}
+
+// Responsive Styles
+@media (max-width: 1200px) {
+  .container {
+    width: 700px;
+  }
+}
+
+@media (max-width: 992px) {
+  .container {
+    width: 600px;
   }
 
-  @media (max-width: 992px) {
-    .container {
-      width: 800px;
-    }
+  .menu {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
 
-    .menu {
+    .left,
+    .right {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .cards {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    width: 100%;
+    padding: 20px;
+  }
+
+  .menu {
+    .left,
+    .right {
       flex-direction: column;
       align-items: flex-start;
-      gap: 15px;
-
-      .left,
-      .right {
-        width: 100%;
-        justify-content: space-between;
-      }
+      gap: 10px;
     }
 
-    .cards {
-      justify-content: center;
+    .right {
+      align-items: flex-start;
     }
-
-    
+    .rightMenu {
+      margin-right: 35%;
+      margin-top: 5%;
+      width: 30%;
+    }
   }
 
-  @media (max-width: 768px) {
-    .container {
+  .cards {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .menu {
+    .left,
+    .right {
+      gap: 5px;
+    }
+
+    input {
       width: 100%;
-      padding: 20px;
     }
 
-    .menu {
-      .left,
-      .right {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-      }
-
-      .right {
-        align-items: flex-start;
-      }
-      .rightMenu {
-        margin-right: 35%;
-         margin-top: 5%; 
-         width: 30%;
-       }
+    button {
+      width: 100%;
     }
 
-    .cards {
-      justify-content: center;
-    }
-
-   
-  }
-
-  @media (max-width: 576px) {
-    .menu {
-      .left,
-      .right {
-        gap: 5px;
-      }
-
-      input {
-        width: 100%;
-      }
-
-      button {
-        width: 100%;
-      }
-
-      .rightMenu {
-       margin-right: 35%;
-        margin-top: 10%; 
-        width: 30%;
-      }
-    }
-
-    .cards {
-      flex-direction: column;
-      align-items: center;
+    .rightMenu {
+      margin-right: 35%;
+      margin-top: 10%;
+      width: 30%;
     }
   }
+
+  .cards {
+    flex-direction: column;
+    align-items: center;
   }
+}

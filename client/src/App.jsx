@@ -8,7 +8,7 @@ import Add from "./pages/add/Add";
 import Orders from "./pages/orders/Orders";
 import Messages from "./pages/messages/Messages";
 import Message from "./pages/message/Message";
-import MyGigs from "./pages/mygigs/MyGigs.jsx";
+import MyGigs from "./pages/mygigs/myGigs";
 import Login from "./pages/login/Login.jsx";
 import Register from "./pages/register/Register.jsx";
 import {

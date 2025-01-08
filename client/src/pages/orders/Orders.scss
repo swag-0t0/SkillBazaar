@@ -1,59 +1,147 @@
 .orders {
-    display: flex;
-    justify-content: center;
-    color: #555;
-  
-    .container {
-      width: 1400px;
-      padding: 50px 0px;
-  
-      .title {
-        display: flex;
-        justify-content: space-between;
-  
-        button {
-          background-color: #1dbf73;
-          color: white;
-          font-weight: 500;
-          border: none;
-          padding: 10px;
-          cursor: pointer;
-  
-          &:hover{
-              background-color: #157e4d;
-          }
+  display: flex;
+  justify-content: center;
+  color: #555;
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 50px 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+
+    .title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+
+      button {
+        background-color: #1dbf73;
+        color: white;
+        font-weight: 500;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+
+        &:hover {
+          background-color: #157e4d;
         }
       }
-  
-      table {
-        width: 100%;
-  
-        tr {
-          height: 50px;
-          th {
-            text-align: left;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+
+      th,
+      td {
+        padding: 15px;
+        transition: background-color 0.3s;
+      }
+
+      tr {
+        height: 50px;
+
+        th {
+          text-align: left;
+          background-color: #f8f8f8;
+          font-weight: 600;
+        }
+
+        td {
+          sup {
+            font-size: 12px;
           }
-          td {
-            sup {
-              font-size: 12px;
-            }
-  
-            .image {
-              width: 50px;
-              height: 25px;
-              object-fit: cover;
-            }
-  
-            .delete {
-              width: 20px;
-              cursor: pointer;
+
+          .image {
+            width: 50px;
+            height: 25px;
+            object-fit: cover;
+            border-radius: 5px;
+          }
+
+          .delete {
+            width: 20px;
+            cursor: pointer;
+            transition: transform 0.3s;
+
+            &:hover {
+              transform: scale(1.2);
             }
           }
-          &:nth-child(even) {
-            background-color: #1dbf730f;
-          }
+        }
+
+        &:nth-child(even) {
+          background-color: #1dbf730f;
+        }
+
+        &:hover {
+          background-color: #1dbf731f;
         }
       }
     }
   }
-  
+}
+
+@media (max-width: 768px) {
+  .orders {
+    .container {
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+      .title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+
+        button {
+          padding: 10px 15px;
+        }
+      }
+
+      table {
+        th,
+        td {
+          padding: 10px;
+        }
+
+        .image {
+          width: 40px;
+          height: 20px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .orders {
+    .container {
+      padding: 10px;
+
+      .title {
+        button {
+          padding: 8px 12px;
+        }
+      }
+
+      table {
+        th,
+        td {
+          padding: 8px;
+          font-size: 12px;
+        }
+
+        .image {
+          width: 30px;
+          height: 15px;
+        }
+      }
+    }
+  }
+}

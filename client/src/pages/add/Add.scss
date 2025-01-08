@@ -1,55 +1,190 @@
 .add {
-    display: flex;
-    justify-content: center;
-  
-    .container {
-      width: 1200px;
-      padding: 50px 0px;
-  
-      h1 {
-        width: max-content;
-        margin-bottom: 30px;
+  display: flex;
+  justify-content: center;
+  background-color: #f5f5dc; // Light brown background
+  padding: 20px;
+
+  .container {
+    width: 100%;
+    max-width: 800px; // Smaller maximum width
+    padding: 50px 20px;
+    background-color: white;
+    border-radius: 10px; // Rounded corners for the card
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Light shadow for the card
+
+    h1 {
+      width: max-content;
+      margin-bottom: 20px;
+      color: gray;
+      font-weight: 300;
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 20px;
+
+      label {
         color: gray;
-        font-weight: 300;
+        font-size: 18px;
       }
-  
-      .sections {
+
+      .info,
+      .details {
+        flex: 1;
         display: flex;
-        justify-content: space-between;
-        gap: 100px;
-  
-        label {
-          color: gray;
-          font-size: 18px;
+        flex-direction: column;
+        gap: 20px;
+
+        input,
+        select,
+        textarea {
+          padding: 10px; // Smaller padding
+          border: 1px solid #ccc;
+          border-radius: 5px;
+          background-color: white; // White background for input forms
         }
-  
-        .info,
-        .details {
-          flex: 1;
+
+        .images {
           display: flex;
           flex-direction: column;
           gap: 10px;
-          justify-content: space-between;
-  
-          input,
-          select,
-          textarea {
-            padding: 20px;
+
+          .imagesInputs {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
           }
-  
-          button {
-            margin-left: 40%;
-            width: 15%;
-            border: none;
-            border-radius: 5%;
-            padding: 10px;
-            color: white;
-            font-weight: 500;
-            font-size: 15px;
-            background-color: #1dbf73;
-            cursor: pointer;
+        }
+
+        button {
+          align-self: flex-start;
+          margin-left: 0; // Align button with input forms
+          width: auto; // Auto width
+          padding: 10px 20px; // Increased padding for better appearance
+          border: none;
+          border-radius: 5px;
+          color: white; // Text color remains white for contrast
+          font-weight: 500;
+          font-size: 15px;
+          background-color: #000000; // Black color
+          cursor: pointer;
+        
+          &:hover {
+            background-color: #333333; // Slightly lighter shade of black on hover
+          }
+        }
+        
+        
+
+        .add-item {
+          display: flex;
+          justify-content: space-between;
+
+          input {
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+          }
+        }
+
+        .addedFeatures {
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap; // Make features wrap to a new line
+          
+          .featureButton {
+            padding: 5px 10px;
+            background: #f0f0f0; // Light gray background
+            color: rgb(177, 18, 18);
+            font-weight: 300;
+            font-size: 0.8rem;
+            border: 1px solid lightgray;
+            border-radius: 5px;
+            position: relative;
+
+            span {
+              font-weight: 500;
+              position: absolute;
+              right: 5px;
+              top: 50%;
+              transform: translateY(-50%);
+            }
           }
         }
       }
     }
   }
+}
+
+// Media Queries for responsiveness
+@media (max-width: 768px) {
+  .add {
+    padding: 10px;
+    
+    .container {
+      padding: 20px;
+      
+      .sections {
+        flex-direction: column;
+        gap: 30px;
+      }
+      
+      .info,
+      .details {
+        input,
+        select,
+        textarea {
+          padding: 8px;
+        }
+
+        button {
+          padding: 8px 16px;
+          font-size: 14px;
+        }
+
+        .add-item {
+          input {
+            padding: 8px;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .add {
+    padding: 5px;
+    
+    .container {
+      padding: 10px;
+
+      .sections {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .info,
+      .details {
+        input,
+        select,
+        textarea {
+          padding: 6px;
+        }
+
+        button {
+          padding: 6px 12px;
+          font-size: 13px;
+        }
+
+        .add-item {
+          input {
+            padding: 6px;
+          }
+        }
+      }
+    }
+  }
+}

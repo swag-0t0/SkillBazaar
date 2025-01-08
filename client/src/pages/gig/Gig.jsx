@@ -6,9 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import Reviews from "../../components/reviews/Reviews.jsx";
 
-
 const Gig = () => {
-
   const { id } = useParams();
   console.log({ id });
 
@@ -55,7 +53,7 @@ const Gig = () => {
             {isLoadingUser ? (
               "Loading.."
             ) : errorUser ? (
-              "Something Went Wring"
+              "Something Went Wrong"
             ) : (
               <div className="user">
                 <img
@@ -77,8 +75,8 @@ const Gig = () => {
               </div>
             )}
 
-            {data?.images &&                                                 //Eivabe age check na korle Ui age render hoy  data fetch er 
-            Array.isArray(data?.images) &&                                    //tokhon Cannot Read Properties of undefined (Reading map) dekhay
+            {data?.images && //Eivabe age check na korle Ui age render hoy  data fetch er
+            Array.isArray(data?.images) && //tokhon Cannot Read Properties of undefined (Reading map) dekhay
             data?.images.length > 0 ? (
               <Slider className="slider" slidesToShow={1} arrowScroll={1}>
                 {data.images.map((img, index) => (
@@ -144,12 +142,13 @@ const Gig = () => {
                     <hr />
                     <p>{dataUser?.desc}</p>
                   </div>
+                  
                 </div>
               </div>
             )}
 
-            <Reviews gigId={id}></Reviews>   
-               {/*Eita pass korchilam na jonno jhamela hocchilo vaii*/}
+            <Reviews gigId={id}></Reviews>
+            {/*Eita pass korchilam na jonno jhamela hocchilo vaii*/}
           </div>
           <div className="right">
             <div className="price">
@@ -171,8 +170,8 @@ const Gig = () => {
               </div>
             </div>
 
-            {data?.features &&                                 //Eivabe age check na korle Ui age render hoy  data fetch er 
-            Array.isArray(data.features) &&                   //tokhon Cannot Read Properties of undefined (Reading map) dekhay
+            {data?.features && //Eivabe age check na korle Ui age render hoy  data fetch er
+            Array.isArray(data.features) && //tokhon Cannot Read Properties of undefined (Reading map) dekhay
             data.features.length > 0 ? (
               <div className="features">
                 {data.features.map((feature, index) => (
@@ -188,7 +187,6 @@ const Gig = () => {
 
             <button>Continue</button>
           </div>
-          
         </div>
       ) : (
         "Data Loading.."

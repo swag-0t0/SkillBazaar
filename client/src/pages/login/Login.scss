@@ -1,44 +1,132 @@
 .login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f5f5dc; // Light brown background
+  padding: 20px;
+
+  form {
+    width: 100%;
+    max-width: 400px; // Smaller maximum width for the form
+    padding: 40px 20px;
+    background-color: white;
+    border-radius: 10px; // Rounded corners for the card
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Light shadow for the card
     display: flex;
-    align-items: center;
-    justify-content: center;
-  
-    form {
-      width: 360px;
-      padding: 100px 0px;
+    flex-direction: column;
+    gap: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease; // Add transition for smooth effect
+
+    &:hover {
+      transform: translateY(-10px); // Lift the card up
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); // Enhance shadow on hover
+    }
+
+    h1 {
+      color: gray;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    label {
+      color: gray;
+      font-size: 18px;
+    }
+
+    input {
+      padding: 10px; // Smaller padding
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background-color: white; // White background for input forms
+    }
+
+    button {
+      border: none;
+      padding: 10px 20px; // Increased padding for better appearance
+      color: white;
+      font-weight: 500;
+      font-size: 15px;
+      background-color: #000000; // Black color
+      cursor: pointer;
+      border-radius: 5px;
+
+      &:hover {
+        background-color: #333333; // Slightly lighter shade of black on hover
+      }
+    }
+
+    .social-login {
       display: flex;
       flex-direction: column;
-      gap: 20px;
-  
-      h1 {
-        color: gray;
-        margin-bottom: 20px;
-      }
-  
-      label {
-        color: gray;
-        font-size: 18px;
-      }
-  
-      input,
-      textarea {
-        padding: 20px;
-        border: 1px solid rgb(216, 214, 214);
-      }
-  
+      gap: 10px;
+
       button {
+        background-color: #4285F4; // Google blue
         border: none;
-        padding: 20px;
         color: white;
-        font-weight: 500;
-        font-size: 18px;
-        background-color: #1dbf73;
+        padding: 10px 20px;
+        font-size: 15px;
+        border-radius: 5px;
         cursor: pointer;
+        text-align: center;
+
+        &:hover {
+          background-color: #357ae8; // Darker Google blue
+        }
+
+        &.facebook {
+          background-color: #3b5998; // Facebook blue
+
+          &:hover {
+            background-color: #2d4373; // Darker Facebook blue
+          }
+        }
       }
-  
-      span{
-        color: red;
-        font-size: 12px;
+    }
+
+    span {
+      color: red;
+      font-size: 12px;
+      text-align: center;
+    }
+  }
+}
+
+// Media Queries for responsiveness
+@media (max-width: 768px) {
+  .login {
+    padding: 10px;
+    
+    form {
+      padding: 20px;
+      
+      input {
+        padding: 8px;
+      }
+
+      button {
+        padding: 8px 16px;
+        font-size: 14px;
       }
     }
   }
+}
+
+@media (max-width: 480px) {
+  .login {
+    padding: 5px;
+    
+    form {
+      padding: 10px;
+
+      input {
+        padding: 6px;
+      }
+
+      button {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+    }
+  }
+}

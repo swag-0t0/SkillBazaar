@@ -1,22 +1,26 @@
 .gig {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap; /* Allow elements to wrap for smaller screens */
+  flex-wrap: wrap;
+  background-color: #f5f5dc;
+  padding: 20px;
 
   .container {
     width: 100%;
-    max-width: 1400px;
-    padding: 30px 0px;
+    max-width: 1200px;
+    padding: 40px 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     display: flex;
     gap: 50px;
-    flex-wrap: wrap; /* Allow elements to wrap for smaller screens */
+    flex-wrap: wrap;
 
     .left {
       flex: 2;
       display: flex;
       flex-direction: column;
       gap: 20px;
-      flex-wrap: wrap;
 
       .breadcrumbs {
         font-weight: 300;
@@ -35,6 +39,7 @@
           height: 32px;
           border-radius: 50%;
           object-fit: cover;
+          border: 2px solid white; // To make the image perfectly round
         }
 
         span {
@@ -61,14 +66,92 @@
       }
 
       .slider {
+        position: relative;
+        max-width: 100%;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         background-color: #f5f5f5;
-
+      
+        .slick-track {
+          display: flex;
+          align-items: center;
+        }
+      
+        .slick-slide {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          transition: transform 0.3s ease-in-out;
+        }
+      
         img {
-          max-height: 400px; /* Reduce the image size */
-          object-fit: contain;
-          width: 100%; /* Ensure the images scale properly */
+          max-height: 400px;
+          object-fit: cover;
+          width: 100%;
+          border-radius: 10px;
+        }
+      
+        .slick-prev,
+        .slick-next {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background-color: rgba(0, 0, 0, 0.5);
+          color: white;
+          border-radius: 50%;
+          width: 30px;
+          height: 30px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          cursor: pointer;
+          z-index: 1;
+          transition: background-color 0.3s;
+      
+          &:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+          }
+        }
+      
+        .slick-prev {
+          left: 10px;
+        }
+      
+        .slick-next {
+          right: 10px;
+        }
+      
+        .slick-dots {
+          position: absolute;
+          bottom: 10px;
+          display: flex;
+          justify-content: center;
+          width: 100%;
+          list-style: none;
+          padding: 0;
+          margin: 0;
+      
+          li {
+            margin: 0 5px;
+            button {
+              width: 10px;
+              height: 10px;
+              border-radius: 50%;
+              background-color: rgba(0, 0, 0, 0.5);
+              border: none;
+              cursor: pointer;
+              transition: background-color 0.3s;
+      
+              &:hover,
+              &.slick-active {
+                background-color: rgba(0, 0, 0, 0.8);
+              }
+            }
+          }
         }
       }
+      
 
       h2 {
         font-weight: 400;
@@ -96,6 +179,7 @@
             height: 100px;
             border-radius: 50%;
             object-fit: cover;
+            border: 2px solid white; // To make the image perfectly round
           }
 
           .info {
@@ -125,99 +209,116 @@
               border-radius: 5px;
               border: 1px solid gray;
               padding: 10px;
+              cursor: pointer;
+
+              &:hover {
+                border-color: #000;
+              }
             }
           }
         }
 
         .box {
           border: 1px solid lightgray;
-          border-radius: 5px;
+          border-radius: 10px;
           padding: 20px;
           margin-top: 20px;
-          p{
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Constant box-shadow for uplifted effect
+          background-color: white;
+        
+          p {
             font-size: 1rem;
           }
+        
           .items {
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
-
+        
             .item {
               width: 300px;
               display: flex;
               flex-direction: column;
               gap: 10px;
               margin-bottom: 20px;
-
+        
               .title {
                 font-weight: 300;
               }
             }
           }
-
+        
           hr {
             height: 0;
             border: 0.3px solid lightgray;
             margin-bottom: 10px;
           }
         }
+        
       }
 
+      
     }
 
     .right {
-      flex: 0.8; /* Make it smaller compared to the left section */
-      max-width: 350px; /* Restrict the width further */
+      flex: 0.8;
+      max-width: 350px;
       border: 1px solid lightgray;
-      padding: 15px; /* Reduce padding */
+      padding: 15px;
       border-radius: 5px;
       display: flex;
       flex-direction: column;
       gap: 15px;
       height: max-content;
-      max-height: 450px; /* Adjust the max height */
+      max-height: 450px;
       position: sticky;
       top: 150px;
-    
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+      &:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+
       .price {
         display: flex;
         align-items: center;
         justify-content: space-between;
-    
+
         h2 {
-          font-size: 20px; /* Adjust font size for smaller width */
+          font-size: 20px;
           font-weight: 400;
         }
-    
+
         h3 {
-          font-size: 18px; /* Adjust font size */
+          font-size: 18px;
           font-weight: 500;
         }
       }
-    
+
       p {
         color: gray;
-        font-size: 14px; /* Reduce font size */
+        font-size: 14px;
         margin: 8px 0px;
       }
-    
+
       .details {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 13px; /* Reduce font size */
-    
+        font-size: 13px;
+
         .item {
           display: flex;
           align-items: center;
           gap: 10px;
-    
+
           img {
-            width: 16px; /* Smaller icon size */
+            width: 16px;
           }
         }
       }
-    
+
       .features {
         .item {
           display: flex;
@@ -225,23 +326,89 @@
           gap: 10px;
           font-weight: 300;
           color: gray;
-          font-size: 13px; /* Adjust font size */
+          font-size: 13px;
           margin-bottom: 5px;
-    
+
           img {
-            width: 12px; /* Adjust icon size */
+            width: 12px;
           }
         }
       }
-    
+
       button {
-        background-color: #1dbf73;
-        padding: 8px; /* Adjust padding */
+        background-color: #000;
+        padding: 8px;
         color: white;
         font-weight: 500;
         border: none;
-        font-size: 16px; /* Reduce font size */
+        font-size: 16px;
         cursor: pointer;
+      }
+    }
+
+    .reviews {
+      border: 1px solid lightgray;
+      border-radius: 5px;
+      padding: 10px;
+      margin-top: 20% 0;
+      font-size: 14px;
+
+      .review {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 15px;
+
+        .actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+
+          .like,
+          .dislike {
+            cursor: pointer;
+            color: transparent;
+            text-decoration: underline;
+
+            &:hover {
+              color: #000;
+            }
+          }
+
+          .reply {
+            cursor: pointer;
+            text-decoration: underline;
+
+            &:hover {
+              color: #000;
+            }
+          }
+        }
+
+        .reply-box {
+          margin-top: 10px;
+
+          input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid lightgray;
+            border-radius: 5px;
+            margin-bottom: 5px;
+          }
+
+          button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #000;
+            color: white;
+            cursor: pointer;
+
+            &:hover {
+              background-color: #333;
+            }
+          }
+        }
       }
     }
   }
@@ -255,7 +422,7 @@
 
       .left {
         .slider img {
-          max-height: 300px; /* Adjust image height */
+          max-height: 300px;
         }
 
         .seller .user img {
@@ -265,11 +432,11 @@
       }
 
       .right {
-        flex: 1; /* Adjust to take more space on larger tablets */
-        max-width: 100%; /* Allow the right section to expand */
-        max-height: none; /* Remove height restriction */
-        position: static; /* Remove sticky positioning */
-        padding: 20px; /* Slightly larger padding for medium screens */
+        flex: 1;
+        max-width: 100%;
+        max-height: none;
+        position: static;
+        padding: 20px;
       }
     }
   }
@@ -278,7 +445,7 @@
 @media (max-width: 768px) {
   .gig {
     .container {
-      flex-direction: column; /* Stack elements vertically */
+      flex-direction: column;
     }
 
     .left {
@@ -287,41 +454,42 @@
       order: 1;
 
       .slider {
-        display: block; /* Ensure the slider is displayed */
+        display: block;
+
         img {
-          max-height: 250px; /* Adjust for smaller screens */
+          max-height: 250px;
         }
       }
     }
 
     .right {
       margin-left: 2%;
-      width: 85%; /* Full width for smaller screens */
-      order: 2; /* Place below the left section */
-      max-height: none; /* Remove height restriction */
-      position: static; /* No sticky behavior */
-      padding: 15px; /* Reduce padding for smaller devices */
-      gap: 10px; /* Adjust gap between elements */
+      width: 85%;
+      order: 2;
+      max-height: none;
+      position: static;
+      padding: 15px;
+      gap: 10px;
 
       .price h2,
       .price h3 {
-        font-size: 18px; /* Adjust font size */
+        font-size: 18px;
       }
 
       p {
-        font-size: 14px; /* Adjust paragraph font size */
+        font-size: 14px;
       }
 
       .details .item img {
-        width: 14px; /* Adjust icon size */
+        width: 14px;
       }
 
       .features .item img {
-        width: 12px; /* Adjust icon size */
+        width: 12px;
       }
 
       button {
-        font-size: 14px; /* Reduce button font size */
+        font-size: 14px;
         padding: 10px;
       }
     }
@@ -342,42 +510,43 @@
       }
     }
   }
+}
 
-  @media (max-width: 500px) {
-    p {
-      margin-left: 2%;
+
+@media (max-width: 500px) {
+  p {
+    margin-left: 2%;
+    font-size: 12px;
+  }
+
+  .reviews {
+    margin-left: 2%;
+
+    .item {
+      font-size: 11px;
+    }
+  }
+
+  .right {
+    gap: 8px;
+    padding: 10px;
+
+    .price h2,
+    .price h3 {
+      font-size: 16px;
+    }
+
+    .details .item img {
+      width: 12px;
+    }
+
+    .features .item img {
+      width: 10px;
+    }
+
+    button {
       font-size: 12px;
-    }
-
-    .reviews {
-      margin-left: 2%;
-
-      .item {
-        font-size: 11px;
-      }
-    }
-
-    .right {
-      gap: 8px; /* Reduce gap between elements further */
-      padding: 10px; /* Compact padding for very small screens */
-
-      .price h2,
-      .price h3 {
-        font-size: 16px; /* Smaller font sizes */
-      }
-
-      .details .item img {
-        width: 12px; /* Tiny icons for mobile screens */
-      }
-
-      .features .item img {
-        width: 10px;
-      }
-
-      button {
-        font-size: 12px; /* Smaller button text */
-        padding: 8px;
-      }
+      padding: 8px;
     }
   }
 }
