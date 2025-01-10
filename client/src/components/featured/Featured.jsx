@@ -7,6 +7,7 @@ import debounce from "lodash.debounce";
 const Featured = () => {
   const [input, setInput] = useState("");
   const [suggestions, setSuggestions] = useState([]);
+  const [popularCategories, setPopularCategories] = useState([]); // State for popular categories
   const [isFocused, setIsFocused] = useState(false); // For toggling suggestions visibility
   const suggestionsRef = useRef(null);
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ const Featured = () => {
   const fetchSuggestions = useCallback(
     debounce(async (query) => {
       if (query.length > 0) {
-        const response = await axios.get(`/api/search/suggestions?q=${query}`);
+        const response = await axios.get(`http://localhost:8800/api/suggestions?q=${query}`);
         setSuggestions(response.data);
       } else {
         setSuggestions([]);
@@ -35,11 +36,32 @@ const Featured = () => {
     setInput(suggestion);
     navigate(`/gigs?search=${suggestion}`);
   };
+  const handleCategoryClick = (catagory) => {
+    setInput(catagory);
+    navigate(`/gigs?search=${catagory}`);
+  };
+
+  useEffect(() => {
+    const fetchPopularCategories = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:8800/api/orders/popular-categories"
+        );
+        setPopularCategories(response.data);
+      } catch (error) {
+        console.error("Error fetching popular categories:", error);
+      }
+    };
+    fetchPopularCategories();
+  }, []);
 
   // Hide suggestions when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (suggestionsRef.current && !suggestionsRef.current.contains(event.target)) {
+      if (
+        suggestionsRef.current &&
+        !suggestionsRef.current.contains(event.target)
+      ) {
         setIsFocused(false);
       }
     };
@@ -54,7 +76,8 @@ const Featured = () => {
       <div className="container">
         <div className="left">
           <h1>
-            Find the perfect free-<span>ল্যান্স</span> services for your business
+            Find the perfect free-<span>ল্যান্স</span> services for your
+            business
           </h1>
           <div className="search" ref={suggestionsRef}>
             <div className="searchInput">
@@ -65,7 +88,7 @@ const Featured = () => {
                 onChange={(e) => setInput(e.target.value)}
                 value={input}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)} // Optional, but handled by `handleClickOutside`
+                onBlur={() => setIsFocused(false)} // Optional, but handled by handleClickOutside
               />
             </div>
             <button onClick={handleSubmit}>Search</button>
@@ -84,11 +107,19 @@ const Featured = () => {
             )}
           </div>
           <div className="popular">
-            <span>popular:</span>
-            <button>Web Design</button>
-            <button>WordPress</button>
-            <button>Logo Design</button>
-            <button>AI Services</button>
+            <span>Popular:</span>
+            {popularCategories.length > 0 ? (
+              popularCategories.map((category, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleCategoryClick(category)}
+                >
+                  {category}
+                </button>
+              ))
+            ) : (
+              <span>Loading...</span>
+            )}
           </div>
         </div>
         <div className="right">

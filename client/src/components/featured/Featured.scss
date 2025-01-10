@@ -7,11 +7,13 @@
   //background-color: #013914;
   background-color: #014448;
   color: white;
+  animation: fadeIn 1s ease-in-out;
 
   .container {
     width: 1200px;
     display: flex;
     align-items: center;
+    animation: fadeIn 1.5s ease-in-out;
 
     .left {
       display: flex;
@@ -20,6 +22,7 @@
 
       h1 {
         font-size: 40px;
+        animation: slideInLeft 1s ease-in-out 0.5s backwards;
 
         span {
           font-size: 0.7em;
@@ -37,6 +40,7 @@
         align-items: center;
         justify-content: space-between;
         overflow: hidden;
+        //animation: growIn 1s ease-in-out 1s backwards;
 
         .searchInput {
           display: flex;
@@ -69,15 +73,17 @@
           width: 100px;
           height: 45px;
           border: none;
-          background-color: #1dbf73;
+          background-color: #000000;
           color: white;
           cursor: pointer;
+          //animation: fadeIn 1s ease-in-out 1.5s backwards;
 
           &:hover {
-            background-color: #178954;
+            background-color: #1e1f1f;
           }
         }
       }
+
       .suggestions {
         display: none;
         opacity: 0;
@@ -94,6 +100,7 @@
         transform: translateY(-10px);
         transition: opacity 0.3s, transform 0.3s;
       }
+
       .suggestions.show {
         display: block;
         opacity: 1;
@@ -110,6 +117,7 @@
           background-color: #f0f0f0;
         }
       }
+
       .searchInput:focus + .suggestions {
         display: block;
       }
@@ -131,6 +139,7 @@
           border-radius: 18px;
           background-color: transparent;
           font-size: 12px;
+          //animation: fadeIn 1s ease-in-out 2s backwards;
         }
       }
     }
@@ -140,6 +149,7 @@
       img {
         height: 100%;
         object-fit: contain;
+        animation: fadeIn 1s ease-in-out 2.5s backwards;
       }
     }
   }
@@ -155,6 +165,7 @@
   .featured {
     height: auto;
     padding: 20px 0;
+    animation: fadeIn 1s ease-in-out;
   }
 
   .container {
@@ -173,12 +184,14 @@
 
     h1 {
       font-size: 10px;
+      animation: slideInLeft 1s ease-in-out 0.5s backwards;
     }
 
     .search {
       width: 100%;
       flex-direction: row;
       justify-content: space-between;
+      //animation: growIn 1s ease-in-out 1s backwards;
 
       .searchInput {
         width: 70%;
@@ -187,6 +200,7 @@
       button {
         width: 25%;
         margin-top: 0;
+        //animation: fadeIn 1s ease-in-out 1.5s backwards;
       }
     }
   }
@@ -202,12 +216,17 @@
   .left {
     h1 {
       font-size: 16px;
+      animation: slideInLeft 1s ease-in-out 0.5s backwards;
     }
+
     .search {
       max-width: 80%;
       width: 50%;
+      //animation: growIn 1s ease-in-out 1s backwards;
+
       button {
         height: 35px;
+        //animation: fadeIn 1s ease-in-out 1.5s backwards;
       }
     }
   }
@@ -217,6 +236,37 @@
       width: 50%;
       font-size: 5px;
       padding: 2px 4px;
+      //animation: fadeIn 1s ease-in-out 2s backwards;
     }
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes growIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
   }
 }

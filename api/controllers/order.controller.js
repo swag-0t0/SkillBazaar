@@ -39,3 +39,26 @@ export const getOrder = async (req, res, next) => {
       next(err);
     }
   };
+  export const getPopularCategories = async (req, res, next) => {
+    try {
+      // Aggregating to find the most ordered gigs
+      const mostOrderedGigs = await Order.aggregate([
+        { $group: { _id: "$gigId", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 4 }
+      ]).exec();
+  
+      const gigIds = mostOrderedGigs.map(order => order._id);
+      const gigs = await Gig.find({ _id: { $in: gigIds } });
+  
+      const categories = gigs.map(gig => gig.catagory);
+  
+      // Ensure the categories are unique
+      const uniqueCategories = [...new Set(categories)];
+  
+      res.status(200).json(uniqueCategories);
+    } catch (err) {
+      next(err);
+    }
+  };
+  
