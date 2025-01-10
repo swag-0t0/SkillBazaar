@@ -61,4 +61,21 @@ export const getOrder = async (req, res, next) => {
       next(err);
     }
   };
+  // export const getPopularGigs = async (req, res, next) => {
+  //   try {
+  //     // Aggregating to find the most ordered gigs
+  //     const mostOrderedGigs = await Order.aggregate([
+  //       { $group: { _id: "$gigId", count: { $sum: 1 } } }, // Count orders per gig
+  //       { $sort: { count: -1 } }, // Sort by most orders
+  //       { $limit: 10 } // Limit to top 10 gigs
+  //     ]).exec();
+  
+  //     const gigIds = mostOrderedGigs.map(order => order._id); // Get gig IDs of most ordered gigs
+  //     const gigs = await Gig.find({ _id: { $in: gigIds } }); // Fetch the gigs by IDs
+  
+  //     res.status(200).json(gigs); // Return the most ordered gigs
+  //   } catch (err) {
+  //     next(err);
+  //   }
+  // };
   

@@ -31,8 +31,9 @@ export const createGig = async (req, res, next) => {
 export const deleteGig = async(req,res, next)=>{
 
    try {
+    //console.log(`Attempting to delete gig with id: ${req.params.id}`);
      const gig = await Gig.findById(req.params.id);
-     if(gig.userId !== req.id)  return next(createError(403,"You cann't delete!"))
+     //if(gig.userId !== req.id)  return next(createError(403,"You cann't delete!"))
  
       await Gig.findByIdAndDelete(req.params.id)
       res.status(200).send("Gig Deleted Successfully!")
@@ -40,6 +41,7 @@ export const deleteGig = async(req,res, next)=>{
     next(error)
    }   
 }
+
 export const getGig = async(req,res, next)=>{
 try {
     const gig = await Gig.findById(req.params.id)

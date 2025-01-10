@@ -103,9 +103,17 @@ const Add = () => {
             <label htmlFor="">Category</label>
             <select name="catagory" id="catagory" onChange={handleChange}>
               <option value="design">Design</option>
+              <option value="design">Logo Design</option>
+              <option value="design">Illustration</option>
               <option value="web">Web Development</option>
+              <option value="web">WordPress</option>
+              <option value="web">AI Artists</option>
+              <option value="web">Voice Over</option>
+              <option value="web">Video Explainer</option>
+              <option value="web">Social Media Marketing</option>
               <option value="animation">Animation</option>
               <option value="music">Music</option>
+              <option value="music">SEO</option>
             </select>
             <div className="images">
               <div className="imagesInputs">

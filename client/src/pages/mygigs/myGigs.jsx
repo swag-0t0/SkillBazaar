@@ -1,36 +1,40 @@
 import React from "react";
 import "./myGigs.scss";
 import { Link } from "react-router-dom";
-import getCurrentUser from "../utils/getCurrentUser";
-import newRequst from "../utils/newRequst";
+import getCurrentUser from "../utils/getCurrentUser.js";
+import newRequst from "../utils/newRequst.js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-const myGigs = () => {
+const MyGigs = () => {
   const currentUser = getCurrentUser();
+ // console.log("Current User:", currentUser);
 
-  const { isLoading, error, data, refetch } = useQuery({
+  const { isLoading, error, data} = useQuery({
     queryKey: ["mygigs"],
     queryFn: () =>
-      newRequst.get(`/gigs?userId=${currentUser.id}`).then((res) => {
+      newRequst.get(`/gigs?userId=${currentUser._id}`).then((res) => {
+       // console.log("Response:", res);
         return res.data;
       }),
   });
+  //console.log(data)
 
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: (id) => {
-      return newRequst.delete(`/gigs/${id}`);
+      return newRequst.delete(`gigs/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["mygigs"]);
     },
+    onError: (error) => { console.error("Delete failed", error); },
   });
 
-  const handleDelete = (id) =>
-  {
+  const handleDelete = (id) => {
+    console.log(`Deleting gig at endpoint: gigs/${id}`);
     mutation.mutate(id);
-  }
+  };
 
   return (
     <div className="myGigs">
@@ -47,36 +51,39 @@ const myGigs = () => {
             </Link>
           </div>
           <table>
-            <tr>
-              <th>Image</th>
-              <th>Title</th>
-              <th>Price</th>
-              <th>Order</th>
-              <th>Action</th>
-            </tr>
-
-            {data.map((gig) => (
-              <tr key={gig._id}>
-                <td>
-                  <img
-                    className="image"
-                    src={data.cover || "https://images.pexels.com/photos/270408/pexels-photo-270408.jpeg?auto=compress&cs=tinysrgb&w=1600"}
-                    alt=""
-                  />
-                </td>
-                <td>{gig.title}</td>
-                <td>{gig.price}</td>
-                <td>{gig.sales}</td>
-                <td>
-                  <img
-                    className="delete"
-                    src="././img/delete.png"
-                    alt=""
-                    onClick={() => handleDelete(gig._id)}
-                  />
-                </td>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Price</th>
+                <th>Order</th>
+                <th>Action</th>
               </tr>
-            ))}
+            </thead>
+            <tbody>
+              {data.map((gig) => (
+                <tr key={gig._id}>
+                  <td>
+                    <img
+                      className="image"
+                      src={gig.cover || "https://images.pexels.com/photos/270408/pexels-photo-270408.jpeg?auto=compress&cs=tinysrgb&w=1600"}
+                      alt="Gig Cover"
+                    />
+                  </td>
+                  <td>{gig.title}</td>
+                  <td>{gig.price}</td>
+                  <td>{gig.sales}</td>
+                  <td>
+                    <img
+                      className="delete"
+                      src="././img/delete.png"
+                      alt="Delete"
+                      onClick={() => handleDelete(gig._id)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
       )}
@@ -84,4 +91,4 @@ const myGigs = () => {
   );
 };
 
-export default myGigs;
+export default MyGigs;
