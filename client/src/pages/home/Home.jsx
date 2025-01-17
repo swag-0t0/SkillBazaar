@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./Home.scss";
-import Featured from "../../components/featured/Featured";
+import Featured from "../../components/featured/Featured.jsx";
+import PoweredBy from "../../components/poweredBy/PoweredBy.jsx";
 import Slide from "../../components/Slide/Slide";
 import CatagoryCard from "../../components/CatagoryCard/CatagoryCard.jsx";
 import ProjectCard from "../../components/ProjectCard/ProjectCard.jsx";
@@ -8,13 +9,12 @@ import { cards } from "../../data";
 import { projects } from "../../data";
 
 const Home = () => {
-
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener("resize", handleResize);
-    handleResize(); 
+    handleResize();
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -22,8 +22,15 @@ const Home = () => {
     <>
       <div className="home">
         <Featured></Featured>
+        <PoweredBy></PoweredBy>
 
-        {/* Slider */}
+        <div className="cards-container">
+          {cards.map((card) => (
+            <CatagoryCard item={card} key={card.id} />
+          ))}
+        </div>
+
+        {/* Slider 
         {isMobile ? (
           <div className="cards-container">
             {cards.map((card) => (
@@ -36,7 +43,7 @@ const Home = () => {
               <CatagoryCard item={card} key={card.id} />
             ))}
           </Slide>
-        )}
+        )}*/}
 
         <div className="features">
           <div className="container">
@@ -86,16 +93,16 @@ const Home = () => {
 
         {/* Areta slider antechi */}
         {/* Projects Slider */}
-      <Slide
-        slidesToShow={isMobile ? 2 : 4} // Adjusting slidesToShow based on screen size
-        arrowsScroll={isMobile ? 1 : 3}
-        autoplay={true}
-        autoplaySpeed={3000}
-      >
-        {projects.map((card) => (
-          <ProjectCard item={card} key={card.id} />
-        ))}
-      </Slide>
+        <Slide
+          slidesToShow={isMobile ? 2 : 4} // Adjusting slidesToShow based on screen size
+          arrowsScroll={isMobile ? 1 : 3}
+          autoplay={true}
+          autoplaySpeed={3000}
+        >
+          {projects.map((card) => (
+            <ProjectCard item={card} key={card.id} />
+          ))}
+        </Slide>
       </div>
     </>
   );

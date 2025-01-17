@@ -100,10 +100,14 @@
         border: 1px solid whitesmoke;
         cursor: pointer;
         background: transparent;
-
+        transition: background-color 0.3s, border-color 0.2s;
         &:hover {
           background-color: rgb(29, 147, 94);
           border-color: rgb(29, 147, 94);
+        }
+        &:active {
+          background-color: black;
+          border-color: black;
         }
       }
     }
@@ -231,7 +235,7 @@
     padding: 20px;
     transition: transform 0.3s ease-in-out;
     z-index: 999;
-    
+
     hr {
       // margin-top: 60%;
       width: 80%;
