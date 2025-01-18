@@ -1,25 +1,97 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./Message.scss";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
 import moment from "moment";
 import newRequst from "../utils/newRequst";
+import upload from "../utils/upload";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+// Function to fetch user details by ID
+const fetchUser = async (id) => {
+  const response = await newRequst.get(`/users/${id}`);
+  return response.data;
+};
 
 const Message = () => {
   const { id } = useParams();
-  const location = useLocation(); const { otherUserName } = location.state || {}; // Get the other user's name from state
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { otherUserName } = location.state || {}; // Get the other user's name from state
 
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"))
-
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
   const { isLoading, error, data } = useQuery({
-    queryKey: ["messages",id],
+    queryKey: ["messages", id],
     queryFn: () =>
-      newRequst.get(`/messages/${id}`).then((res) => {
-        console.log(res.data);
-        return res.data;
-      }),
+      newRequst
+        .get(`/messages/${id}`)
+        .then((res) => {
+          console.log(res.data);
+          return res.data;
+        })
+        .catch((err) => {
+          console.error("Error fetching messages:", err);
+          throw err;
+        }),
   });
+
+  const { data: conversations, error: convError } = useQuery({
+    queryKey: ["conversations"],
+    queryFn: () =>
+      newRequst
+        .get(`/conversations`)
+        .then((res) => {
+          console.log(res.data);
+          return res.data;
+        })
+        .catch((err) => {
+          console.error("Error fetching conversations:", err);
+          throw err;
+        }),
+  });
+
+  const [usernames, setUsernames] = useState({});
+  const [selectedUserId, setSelectedUserId] = useState(null);
+
+  useEffect(() => {
+    if (conversations) {
+      const userIds = new Set();
+      conversations.forEach((conv) => {
+        userIds.add(conv.sellerId);
+        userIds.add(conv.buyerId);
+      });
+      userIds.forEach(async (id) => {
+        try {
+          const user = await fetchUser(id);
+          setUsernames((prev) => ({ ...prev, [id]: user }));
+        } catch (err) {
+          console.error("Error fetching user:", err);
+        }
+      });
+    }
+  }, [conversations]);
+
+  const handleAddFiles = async (e) => {
+    e.preventDefault();
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = async (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        console.log("File selected:", file.name);
+        const imageUrl = await upload(file);
+        console.log("Uploaded image URL:", imageUrl);
+        // You can now use the imageUrl to send a message with the image
+        mutation.mutate({
+          conversationId: id,
+          desc: imageUrl, // Send the image URL as the message
+        });
+      }
+    };
+    input.click();
+  };
+
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -48,32 +120,82 @@ const Message = () => {
     e.target.message.value = "";
   };
 
-  const otherUser = data?.find((m) => m.userId._id !== currentUser._id); 
-  const otheruserId = otherUser?.userId || "Unknown User"; 
-  
-  
+  const isImageUrl = (url) => {
+    return url.match(/\.(jpeg|jpg|gif|png)$/) != null;
+  };
+
+  const handleUserClick = (userId) => {
+    setSelectedUserId(userId);
+    const conversation = conversations.find(
+      (conv) => conv.sellerId === userId || conv.buyerId === userId
+    );
+    if (conversation) {
+      navigate(`/message/${conversation.sellerId + conversation.buyerId}`, {
+        //passing the correct id(concatenated)
+        state: { otherUserName: usernames[userId]?.username },
+      });
+    }
+  };
+
   return (
     <div className="message">
       <div className="container">
         <span className="breadcrumbs">
-          <Link to="/messages">MESSAGE</Link> &#8250; {otherUserName || otheruserId || "Unkonown"} &#8250;
+          <Link to="/messages">MESSAGE</Link> &#8250;{" "}
+          {otherUserName || "Unknown"} &#8250;
         </span>
+
         {isLoading ? (
           "Loading..."
         ) : error ? (
           "Something Went wrong"
         ) : (
-          <div className="messages">
-            {data?.map((m) => (
-              <div className={m.userId === currentUser._id ? "owner item":"item"} key={m._id}>
-                <img src="../img/person.jpg" alt="" />
-                <p>{m.desc}</p>
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="user-list">
+              {Object.values(usernames)
+                .filter((user) => user._id !== currentUser._id)
+                .map((user) => (
+                  <div
+                    className={`user-item ${
+                      selectedUserId === user._id ? "selected" : ""
+                    }`}
+                    key={user._id}
+                    onClick={() => handleUserClick(user._id)}
+                  >
+                    {" "}
+                    <img src={user.img || "../img/person.jpg"} alt="User" />
+                    <p>{user.username}</p>
+                  </div>
+                ))}
+            </div>
+            <div className="messages">
+              {data?.map((m) => (
+                <div
+                  className={
+                    m.userId === currentUser._id ? "owner item" : "item"
+                  }
+                  key={m._id}
+                >
+                  <img
+                    src={usernames[m.userId]?.img || "../img/person.jpg"}
+                    alt="User"
+                  />
+                  {isImageUrl(m.desc) ? (
+                    <img className="up-image" src={m.desc} alt="Image" />
+                  ) : (
+                    <p>{m.desc}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         <form className="write" onSubmit={handleSubmit}>
+          <button type="submit" className="add-files" onClick={handleAddFiles}>
+            <span className="add-icon">&#43;</span>
+          </button>
+
           <textarea
             name="message"
             placeholder="write something"
@@ -84,11 +206,7 @@ const Message = () => {
           ></textarea>
 
           <button type="submit" className="send-button">
-            <img     
-              src="../img/send.png"
-              alt="Send"
-              className="send-icon"
-            />
+            <img src="../img/send.png" alt="Send" className="send-icon" />
           </button>
         </form>
       </div>

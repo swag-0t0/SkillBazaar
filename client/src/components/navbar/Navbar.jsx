@@ -167,7 +167,7 @@ const Navbar = () => {
           <div className="menus">
             {!currentUser?.isSeller && <span>Become a Seller</span>}
             {!currentUser && <button>Join</button>}
-            <span>Sign In</span>
+            {!currentUser && <span>Sign In</span>}
             <span>Business</span>
             <span>Explore</span>
             <span>English</span>

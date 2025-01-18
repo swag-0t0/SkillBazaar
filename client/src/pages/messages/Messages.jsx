@@ -85,11 +85,29 @@ const Messages = () => {
                     "active"
                   }
                 >
-                  <td>
+                  <td className="user-info">
+                    <img
+                      src={
+                        usernames[currentUser.isSeller ? c.buyerId : c.sellerId]
+                          ?.img || "../img/person.jpg"
+                      }
+                      alt="User"
+                      className="user-image"
+                    />
+
                     {usernames[currentUser.isSeller ? c.buyerId : c.sellerId]}
                   </td>
                   <td>
-                    <Link to={`/message/${c.id}`} className="link" state={{ otherUserName: usernames[currentUser.isSeller ? c.buyerId : c.sellerId] }}>
+                    <Link
+                      to={`/message/${c.id}`}
+                      className="link"
+                      state={{
+                        otherUserName:
+                          usernames[
+                            currentUser.isSeller ? c.buyerId : c.sellerId
+                          ],
+                      }}
+                    >
                       {c?.lastMessage?.substring(0, 100)}...
                     </Link>
                   </td>
