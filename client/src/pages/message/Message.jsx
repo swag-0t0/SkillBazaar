@@ -137,6 +137,21 @@ const Message = () => {
     }
   };
 
+  const handleDownload = async (url) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = url.substring(url.lastIndexOf("/") + 1);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Error downloading the image:", error);
+    }
+  };
+  
   return (
     <div className="message">
       <div className="container">
@@ -181,7 +196,17 @@ const Message = () => {
                     alt="User"
                   />
                   {isImageUrl(m.desc) ? (
-                    <img className="up-image" src={m.desc} alt="Image" />
+                    <div className="image-container">
+                      <a href={m.desc} target="_blank" rel="noopener noreferrer">
+                        <img className="up-image" src={m.desc} alt="Image" />
+                      </a>
+                      <button
+                        className="download-button"
+                        onClick={() => handleDownload(m.desc)}
+                      >
+                        <img src="../../../img/download.png" alt="" /> {/* Unicode character for download icon */}
+                      </button>
+                    </div>
                   ) : (
                     <p>{m.desc}</p>
                   )}
