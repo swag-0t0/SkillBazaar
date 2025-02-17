@@ -151,7 +151,21 @@ const Message = () => {
       console.error("Error downloading the image:", error);
     }
   };
-  
+  const otherUser =
+    usernames[
+      currentUser.isSeller
+        ? id.split(currentUser._id)[1]
+        : id.split(currentUser._id)[0]
+    ];
+  const isToday = (date) => {
+    const today = new Date();
+    const messageDate = new Date(date);
+    return (
+      today.getDate() === messageDate.getDate() &&
+      today.getMonth() === messageDate.getMonth() &&
+      today.getFullYear() === messageDate.getFullYear()
+    );
+  };
   return (
     <div className="message">
       <div className="container">
@@ -184,33 +198,52 @@ const Message = () => {
                 ))}
             </div>
             <div className="messages">
-              {data?.map((m) => (
-                <div
-                  className={
-                    m.userId === currentUser._id ? "owner item" : "item"
-                  }
-                  key={m._id}
-                >
-                  <img
-                    src={usernames[m.userId]?.img || "../img/person.jpg"}
-                    alt="User"
-                  />
-                  {isImageUrl(m.desc) ? (
-                    <div className="image-container">
-                      <a href={m.desc} target="_blank" rel="noopener noreferrer">
-                        <img className="up-image" src={m.desc} alt="Image" />
-                      </a>
-                      <button
-                        className="download-button"
-                        onClick={() => handleDownload(m.desc)}
-                      >
-                        <img src="../../../img/download.png" alt="" /> {/* Unicode character for download icon */}
-                      </button>
+              <div className="user-info">
+                <img src={otherUser?.img || "../img/person.jpg"} alt="User" />
+                <p>{otherUser?.username} </p>
+                <p className="smaller">{otherUser?.email}</p>
+                <p className="smaller">{otherUser?.country}</p>
+              </div>
+
+              {data?.map((m,index) => (
+                <React.Fragment key={m._id}>
+                  {index === 0 || !isToday(data[index - 1].createdAt) ? (
+                    <div className="date-separator">
+                      {isToday(m.createdAt)
+                        ? "Today"
+                        : moment(m.createdAt).format("MMMM D, YYYY")}
                     </div>
-                  ) : (
-                    <p>{m.desc}</p>
-                  )}
-                </div>
+                  ) : null}
+                  <div
+                    className={
+                      m.userId === currentUser._id ? "owner item" : "item"
+                    }
+                  >
+                    <img
+                      src={usernames[m.userId]?.img || "../img/person.jpg"}
+                      alt="User"
+                    />
+                    {isImageUrl(m.desc) ? (
+                      <div className="image-container">
+                        <a
+                          href={m.desc}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <img className="up-image" src={m.desc} alt="Image" />
+                        </a>
+                        <button
+                          className="download-button"
+                          onClick={() => handleDownload(m.desc)}
+                        >
+                          <img src="../../../img/download.png" alt="" />
+                        </button>
+                      </div>
+                    ) : (
+                      <p>{m.desc}</p>
+                    )}
+                  </div>
+                </React.Fragment>
               ))}
             </div>
           </>
