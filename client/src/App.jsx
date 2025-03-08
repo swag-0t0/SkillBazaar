@@ -11,6 +11,7 @@ import Message from "./pages/message/Message";
 import MyGigs from "./pages/mygigs/myGigs";
 import Login from "./pages/login/Login.jsx";
 import Register from "./pages/register/Register.jsx";
+import Pay from "./pages/pay/pay.jsx";
 import {
   QueryClient,
   QueryClientProvider,
@@ -80,6 +81,10 @@ const App = () => {
         {
           path: "/register",
           element: <Register />,
+        },
+        {
+          path:"/pay/:id",
+          element:<Pay/>,
         },
       ],
     },

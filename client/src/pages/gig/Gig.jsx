@@ -1,14 +1,16 @@
 import React from "react";
 import "./Gig.scss";
 import { Slider } from "infinite-react-carousel";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import Reviews from "../../components/reviews/Reviews.jsx";
 
 const Gig = () => {
   const { id } = useParams();
-  console.log({ id });
+  //console.log({ id });
+
+  const navigate = useNavigate();
 
   const { isLoading, error, data } = useQuery({
     queryKey: ["gigs"],
@@ -29,12 +31,17 @@ const Gig = () => {
     enabled: !!data?.userId, // Prevent the query from running if `userId` is not available
   });
 
-  console.log("Data:", data);
-  console.log("Images:", data?.images);
+  console.log("data being showed from gig.jsx");
+  //console.log("Data:", data);
+  //console.log("Images:", data?.images);
 
   if (!data) {
     return <p>Loading...</p>;
   }
+  const handleContinue = () => {
+    navigate(`/pay/${id}`);
+  };
+
 
   return (
     <div className="gig">
@@ -162,7 +169,7 @@ const Gig = () => {
             <div className="details">
               <div className="item">
                 <img src="../../../img/clock.png" alt="" />
-                <span>{data.deliveryDate} Days Delivery</span>
+                <span>{data.deliveryTime} Days Delivery</span>
               </div>
               <div className="item">
                 <img src="../../../img/recycle.png" alt="" />
@@ -185,7 +192,7 @@ const Gig = () => {
               <p>No features available</p>
             )}
 
-            <button>Continue</button>
+            <button onClick={handleContinue}>Continue</button>
           </div>
         </div>
       ) : (
