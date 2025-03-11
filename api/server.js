@@ -12,8 +12,9 @@ import paymentRoute from "./routes/payment.route.js"
 import cookieParser from "cookie-parser"
 import cors from "cors"
 
-const app = express()
 dotenv.config()
+const app = express()
+
 
 const connect = async () => {
     try {

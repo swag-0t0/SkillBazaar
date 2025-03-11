@@ -10,7 +10,6 @@ const Pay = () => {
   const navigate = useNavigate(); // Initialize navigate
   const location = useLocation(); // Initialize location
 
- // console.log("Gig ID:", id);
   const currentUser = JSON.parse(localStorage.getItem("currentUser")) || {}; // Get the logged-in user from localStorage
 
   useEffect(() => {
@@ -27,6 +26,10 @@ const Pay = () => {
         });
     }
   }, [paramId, currentUser._id]);
+
+  useEffect(() => {
+    console.log("Gig ID:", id);
+  }, [id]);
 
   const [formData, setFormData] = useState({
     address: "",
@@ -47,6 +50,7 @@ const Pay = () => {
         .then((res) => {
           return res.data;
         }),
+
   });
 
   const handleChange = (e) => {
@@ -57,7 +61,7 @@ const Pay = () => {
   };
 
   const handleSubmit = async (e) => {
-    console.log("pay now button clicked");
+    console.log("Pay Now button clicked");
     e.preventDefault();
     try {
       const paymentData = {
@@ -66,29 +70,34 @@ const Pay = () => {
         userId: currentUser._id,
         gigId: id,
       };
-    //  console.log("Payment Data:", paymentData); // Log all the data in the console
 
-      const response = await newRequst.post(        // Send the payment data to the server
+      console.log("Payment Data:", paymentData); // Log all the data in the console
+
+      // Step 1: Save payment data to the database
+      const responsesave = await newRequst.post(
         `/payment/create-payment/${id}`,
         paymentData
       );
-      console.log("Payment Data stored:", paymentData);
-      // window.location.href = response.data.paymentUrl;
-      navigate(`/pay/${id}`, { state: { paymentStatus: "success" } });
+      // console.log("Payment data saved to database:", responsesave.data);
 
-      //console.log("Payment Data:", paymentData);
+      // Step 2: Initialize SSLCommerz payment gateway
+
+
+      const response = await newRequst.post(`/orders/create-payment-intent/${responsesave.data._id}`, {
+        gigId: id,
+        userId: currentUser._id,
+      });
+   
+      // Step 3: Redirect to the SSLCommerz payment gateway
+      if (response.data.paymentUrl) {
+        window.location.href = response.data.paymentUrl;
+      } else {
+        console.error("Payment URL not found in response");
+      }
     } catch (error) {
       console.error("Error initiating payment:", error);
     }
   };
-  // Handle payment status after redirection
-  useEffect(() => {
-    if (location.state?.paymentStatus === "success") {
-      alert("Payment successful!");
-    }
-  }, [location.state]);
-
-
 
   return (
     <div className="payment-card">
@@ -124,7 +133,7 @@ const Pay = () => {
             <input
               type="text"
               name="address"
-              value={formData?.address}
+              value={formData.address}
               onChange={handleChange}
               required
             />
@@ -134,7 +143,7 @@ const Pay = () => {
             <input
               type="text"
               name="district"
-              value={formData?.district}
+              value={formData.district}
               onChange={handleChange}
               required
             />
@@ -144,7 +153,7 @@ const Pay = () => {
             <input
               type="text"
               name="postcode"
-              value={formData?.postcode}
+              value={formData.postcode}
               onChange={handleChange}
               required
             />
@@ -154,7 +163,7 @@ const Pay = () => {
             <input
               type="text"
               name="phoneNumber"
-              value={formData?.phoneNumber}
+              value={formData.phoneNumber}
               onChange={handleChange}
               required
             />
