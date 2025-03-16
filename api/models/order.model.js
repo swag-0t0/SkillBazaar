@@ -35,6 +35,10 @@ const OrderSchema = new Schema(
       type: String,
       required: true,
     },
+    receiptUrl: {
+      type: String,
+      default: null
+    }
   },
   {
     timestamps: true,
