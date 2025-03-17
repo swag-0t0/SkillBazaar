@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { Warning } from "@mui/icons-material";
 import "./Gig.scss";
 import { Slider } from "infinite-react-carousel";
 import { useNavigate, useParams } from "react-router-dom";
@@ -42,6 +43,8 @@ const Gig = () => {
     navigate(`/pay/${id}`);
   };
 
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  const isUserSeller = currentUser?._id === data?.userId;
 
   return (
     <div className="gig">
@@ -192,7 +195,14 @@ const Gig = () => {
               <p>No features available</p>
             )}
 
-            <button onClick={handleContinue}>Continue</button>
+            {isUserSeller ? (
+              <div className="seller-notice">
+                  <Warning sx={{ color: "#d32f2f" }} />
+                <span>You cannot purchase your own gig</span>
+              </div>
+            ) : (
+              <button onClick={handleContinue}>Continue</button>
+            )}
           </div>
         </div>
       ) : (

@@ -19,7 +19,7 @@
       margin-bottom: 20px;
 
       button {
-        background-color: #1dbf73;
+   
         color: white;
         font-weight: 500;
         border: none;
@@ -86,6 +86,27 @@
       }
     }
   }
+}
+
+.download-btn {
+  svg {
+    font-size: 22px;
+    color: #159895;
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    svg {
+      color: #000;
+    }
+  }
+
+}
+
+.no-receipt {
+  color: #666;
+  font-size: 14px;
+  font-style: italic;
 }
 
 @media (max-width: 768px) {

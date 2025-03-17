@@ -26,7 +26,7 @@ const Success = () => {
         const downloadUrl = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = downloadUrl;
-        link.download = `${tranId}.pdf`;
+        link.download = `SB_Receipt_${tranId}.pdf`;
         
         document.body.appendChild(link);
         link.click();

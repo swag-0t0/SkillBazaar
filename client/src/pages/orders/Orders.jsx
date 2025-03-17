@@ -3,7 +3,7 @@ import "./Orders.scss";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
-
+import { Download } from "@mui/icons-material";
 
 
 const Orders = () => {
@@ -52,6 +52,22 @@ const Orders = () => {
     }
   };
 
+  const handleDownloadReceipt = async (order) => {
+    console.log("Order data:", order); // Debug log
+
+    if (order.receiptUrl) {
+      try {
+        const downloadUrl = `${order.receiptUrl}?fl_attachment=true&dl=receipt_${order.payment_intent}.pdf`;
+        window.open(downloadUrl, '_blank');
+      } catch (error) {
+        console.error("Error downloading receipt:", error);
+        alert("Unable to download receipt. Please try again.");
+      }
+    } else {
+      alert("No receipt available for this order.");
+    }
+  };
+
 
   // Function to fetch user details by ID
 const fetchUser = async (id) => {
@@ -77,6 +93,7 @@ const fetchUser = async (id) => {
                 <th>Title</th>
                 <th>Price</th>
                 <th>Contact</th>
+                <th>Paycheque</th>
               </tr>
             </thead>
             <tbody>
@@ -106,6 +123,19 @@ const fetchUser = async (id) => {
                         ),
                       }}
                     />
+                  </td>
+                  <td>
+                    {order.receiptUrl ? (
+                      <button 
+                        className="download-btn"
+                        onClick={() => handleDownloadReceipt(order)}
+                        title="Download Receipt"
+                      >
+                        <Download />
+                      </button>
+                    ) : (
+                      <span className="no-receipt">No Receipt</span>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -31,6 +31,13 @@ export const intent = async (req, res, next) => {
       return next(createError(404, "Gig not found"));
     }
     //console.log("Gig details fetched:", gig);
+    if (gig.userId === userId) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot purchase your own gig"
+      });
+    }
+
     
     const paymentData = {
       total_amount: payment.total_amount,
@@ -79,7 +86,7 @@ export const intent = async (req, res, next) => {
         });
 
         await newOrder.save();
-        console.log("Order created successfully:", newOrder);
+        console.log("Order created successfully:");
 
         //Baki duita funciton e kaj kortehce na jonno ekhanei korlam
         // const updatedOrder = await Order.findOneAndUpdate(
