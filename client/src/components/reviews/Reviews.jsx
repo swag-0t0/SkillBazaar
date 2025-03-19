@@ -7,12 +7,17 @@ import newRequst from "../../pages/utils/newRequst.js"; //Import krchilam na jon
 const Reviews = ({ gigId }) => {
   const queryClient = useQueryClient();
 
-  const { isLoading, error, data } = useQuery({
+  // Add gig query
+  const { data: gigData } = useQuery({
+    queryKey: ["gig", gigId],
+    queryFn: () =>
+      newRequst.get(`/gigs/single/${gigId}`).then((res) => res.data),
+  });
+
+  const { isLoading, error, data: reviews } = useQuery({
     queryKey: ["reviews"],
     queryFn: () =>
-      newRequst.get(`/reviews/${gigId}`).then((res) => {
-        return res.data;
-      }),
+      newRequst.get(`/reviews/${gigId}`).then((res) => res.data),
   });
 
   const mutation = useMutation({
@@ -38,7 +43,13 @@ const Reviews = ({ gigId }) => {
         ? "Loading.."
         : error
         ? "Something Went Wrong"
-        : data.map((review) => <Review key={review._id} review={review}/>)}
+        : reviews.map((review) => (
+            <Review 
+              key={review._id} 
+              review={review}
+              gigData={gigData} // Pass gig data to Review component
+            />
+          ))}
       <div className="add">
         <h3>Add a review here:</h3>
         <form action="" onSubmit={handleSubmit}>
