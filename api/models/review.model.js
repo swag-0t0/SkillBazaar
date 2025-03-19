@@ -14,7 +14,7 @@ const ReviewSchema = new Schema(
     star: {
       type: Number,
       required: true,
-      enum:[1,2,3,4,5]
+      enum: [1, 2, 3, 4, 5],
     },
     desc: {
       type: String,
@@ -22,24 +22,26 @@ const ReviewSchema = new Schema(
     },
     likes: {
       type: Number,
-      default: 0
+      default: 0,
     },
     dislikes: {
       type: Number,
-      default: 0
+      default: 0,
     },
     likedBy: {
       type: [String],
-      default: []
+      default: [],
     },
     dislikedBy: {
       type: [String],
-      default: []
+      default: [],
     },
-    reply: {
-      text: String,
-      createdAt: Date
-    }
+    replies: [
+      {
+        text: String,
+        createdAt: Date,
+      },
+    ],
   },
   {
     timestamps: true,

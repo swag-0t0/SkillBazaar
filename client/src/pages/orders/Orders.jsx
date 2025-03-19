@@ -5,10 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import { Download } from "@mui/icons-material";
 
-
 const Orders = () => {
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const navigate = useNavigate();
+  const [usernames, setUsernames] = React.useState({});
 
   const { isLoading, error, data } = useQuery({
     queryKey: ["orders"],
@@ -18,28 +18,56 @@ const Orders = () => {
       }),
   });
 
+  // Function to fetch user details by ID
+  const fetchUser = async (id) => {
+    try {
+      const response = await newRequst.get(`/users/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      return null;
+    }
+  };
+
   const handleContact = async (order) => {
     const sellerId = order.sellerId;
     const buyerId = order.buyerId;
     const id = sellerId + buyerId;
 
+    // Determine which user to fetch (seller or buyer)
+    const otherUserId = currentUser.isSeller ? buyerId : sellerId;
+    
     try {
-      // Check if the conversation already exists
+      // Fetch the other user's details
+      const otherUser = await fetchUser(otherUserId);
+      
+      // Check if conversation exists
       const res = await newRequst.get(`/conversations/single/${id}`);
       if (res.data && res.data.id) {
-        navigate(`/message/${res.data.id}`);
+        navigate(`/message/${res.data.id}`, {
+          state: { 
+            otherUserName: otherUser.username,
+            otherUserId: otherUserId
+          }
+        });
       } else {
         console.error("Conversation ID is missing in the response.");
       }
     } catch (error) {
       if (error.response && error.response.status === 404) {
         try {
-          // Create a new conversation if not found
+          // Create new conversation
           const res = await newRequst.post(`/conversations/`, {
             to: currentUser.isSeller ? buyerId : sellerId,
           });
           if (res.data && res.data.id) {
-            navigate(`/message/${res.data.id}`);
+            const otherUser = await fetchUser(otherUserId);
+            navigate(`/message/${res.data.id}`, {
+              state: { 
+                otherUserName: otherUser.username,
+                otherUserId: otherUserId
+              }
+            });
           } else {
             console.error("New conversation ID is missing in the response.");
           }
@@ -67,13 +95,6 @@ const Orders = () => {
       alert("No receipt available for this order.");
     }
   };
-
-
-  // Function to fetch user details by ID
-const fetchUser = async (id) => {
-  const response = await newRequst.get(`/users/${id}`);
-  return response.data.username;
-};
 
   return (
     <div className="orders">
@@ -117,11 +138,6 @@ const fetchUser = async (id) => {
                       src="././img/message.png"
                       alt=""
                       onClick={() => handleContact(order)}
-                      state={{
-                        otherUserName: fetchUser(
-                          currentUser.isSeller ? order.buyerId : order.sellerId
-                        ),
-                      }}
                     />
                   </td>
                   <td>

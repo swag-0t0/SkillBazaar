@@ -1,6 +1,7 @@
 import createError from "../utils/createError.js";
 import Review from "../models/review.model.js";
 import Gig from "../models/gig.model.js";
+import User from "../models/user.model.js";
 
 export const createReview = async (req, res, next) => {
   if (req.isSeller)
@@ -59,9 +60,9 @@ export const updateReviewLikes = async (req, res, next) => {
     const { action } = req.body;
     const userId = req.userId;
 
-    console.log("Review ID:", reviewId);
-    console.log("Action:", action);
-    
+    console.log("Review data fetched");
+
+
     const review = await Review.findById(reviewId);
     if (!review) return next(createError(404, "Review not found!"));
 
@@ -113,7 +114,7 @@ export const addReply = async (req, res, next) => {
   try {
     const { reviewId } = req.params;
     const { text } = req.body;
-    
+
     const review = await Review.findById(reviewId);
     if (!review) return next(createError(404, "Review not found!"));
 
@@ -123,13 +124,33 @@ export const addReply = async (req, res, next) => {
       return next(createError(403, "Only gig owner can reply to reviews!"));
     }
 
-    review.reply = {
+    review.replies.push({
       text,
-      createdAt: new Date()
-    };
+      createdAt: new Date(),
+    });
 
-    await review.save();
-    res.status(200).send(review);
+    const updatedReview = await review.save();
+    res.status(200).send(updatedReview);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getLikedByUsers = async (req, res, next) => {
+  try {
+    const review = await Review.findById(req.params.reviewId);
+    const users = await User.find({ _id: { $in: review.likedBy } });
+    res.status(200).json(users);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getDislikedByUsers = async (req, res, next) => {
+  try {
+    const review = await Review.findById(req.params.reviewId);
+    const users = await User.find({ _id: { $in: review.dislikedBy } });
+    res.status(200).json(users);
   } catch (err) {
     next(err);
   }

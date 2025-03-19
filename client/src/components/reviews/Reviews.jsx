@@ -14,10 +14,13 @@ const Reviews = ({ gigId }) => {
       newRequst.get(`/gigs/single/${gigId}`).then((res) => res.data),
   });
 
-  const { isLoading, error, data: reviews } = useQuery({
+  const {
+    isLoading,
+    error,
+    data: reviews,
+  } = useQuery({
     queryKey: ["reviews"],
-    queryFn: () =>
-      newRequst.get(`/reviews/${gigId}`).then((res) => res.data),
+    queryFn: () => newRequst.get(`/reviews/${gigId}`).then((res) => res.data),
   });
 
   const mutation = useMutation({
@@ -39,17 +42,6 @@ const Reviews = ({ gigId }) => {
   return (
     <div className="reviews">
       <h2>Reviews</h2>
-      {isLoading
-        ? "Loading.."
-        : error
-        ? "Something Went Wrong"
-        : reviews.map((review) => (
-            <Review 
-              key={review._id} 
-              review={review}
-              gigData={gigData} // Pass gig data to Review component
-            />
-          ))}
       <div className="add">
         <h3>Add a review here:</h3>
         <form action="" onSubmit={handleSubmit}>
@@ -62,10 +54,22 @@ const Reviews = ({ gigId }) => {
               <option value={4}>4</option>
               <option value={5}>5</option>
             </select>
-            <button>Send</button>
+            <button>Submit</button>
           </div>
         </form>
       </div>
+
+      {isLoading
+        ? "Loading.."
+        : error
+        ? "Something Went Wrong"
+        : reviews.map((review) => (
+            <Review
+              key={review._id}
+              review={review}
+              gigData={gigData} // Pass gig data to Review component
+            />
+          ))}
     </div>
   );
 };

@@ -72,33 +72,37 @@
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         background-color: #f5f5f5;
-      
+        touch-action: pan-y pinch-zoom; // Add this line
+
         .slick-track {
           display: flex;
           align-items: center;
         }
-      
+
         .slick-slide {
           display: flex;
           justify-content: center;
           align-items: center;
           transition: transform 0.3s ease-in-out;
         }
-      
+
         img {
           max-height: 400px;
           object-fit: cover;
           width: 100%;
           border-radius: 10px;
+          user-select: none; // Add this line
+          -webkit-user-drag: none; // Add this line
         }
-      
+
         .slick-prev,
         .slick-next {
           position: absolute;
           top: 50%;
           transform: translateY(-50%);
-          background-color: rgba(0, 0, 0, 0.5);
-          color: white;
+          background-color: rgba(0, 0, 0, 0.053) !important; // Override default styles
+          border: none !important; // Remove default border
+          color: white !important; // Override default color
           border-radius: 50%;
           width: 30px;
           height: 30px;
@@ -107,21 +111,28 @@
           align-items: center;
           cursor: pointer;
           z-index: 1;
-          transition: background-color 0.3s;
-      
-          &:hover {
-            background-color: rgba(0, 0, 0, 0.8);
+          transition: all 0.3s ease;
+          
+          &::before {
+            content: '';
+            display: none; // Hide default arrow content
+          }
+
+          &:hover,
+          &:focus {
+            background-color: rgba(0, 0, 0, 0.2) !important;
+            outline: none !important; // Remove focus outline
           }
         }
-      
+
         .slick-prev {
           left: 10px;
         }
-      
+
         .slick-next {
           right: 10px;
         }
-      
+
         .slick-dots {
           position: absolute;
           bottom: 10px;
@@ -131,7 +142,7 @@
           list-style: none;
           padding: 0;
           margin: 0;
-      
+
           li {
             margin: 0 5px;
             button {
@@ -142,7 +153,7 @@
               border: none;
               cursor: pointer;
               transition: background-color 0.3s;
-      
+
               &:hover,
               &.slick-active {
                 background-color: rgba(0, 0, 0, 0.8);
@@ -151,7 +162,6 @@
           }
         }
       }
-      
 
       h2 {
         font-weight: 400;
@@ -173,6 +183,7 @@
           display: flex;
           align-items: center;
           gap: 20px;
+          position: relative; // Ensure the button is positioned relative to the user container
 
           img {
             width: 100px;
@@ -186,6 +197,7 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            position: relative;
 
             .stars {
               display: flex;
@@ -205,14 +217,44 @@
             }
 
             button {
-              background-color: white;
-              border-radius: 5px;
-              border: 1px solid gray;
+              background-color: rgb(0, 0, 0);
+              border-radius: 0px 15px 15px 15px;
               padding: 10px;
               cursor: pointer;
+              bottom: 10px;
+              left: 10px;
 
               &:hover {
-                border-color: #000;
+                border: 1px solid #000;
+                background-color: white;
+                color: black;
+              }
+
+              &.fixed {
+                width: auto;
+                height: auto;
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                z-index: 100;
+                border-radius: 0px 15px 15px 15px;
+                padding: 15px 20px;
+                background-color: #000;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                font-weight: bold;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+                transition: all 0.3s ease;
+
+                &:hover {
+                  background-color: #f3eded;
+                  color: #000;
+                  border: 1px solid black;
+                  font-size: 16px;
+                }
               }
             }
           }
@@ -221,40 +263,40 @@
         .box {
           border: 1px solid lightgray;
           border-radius: 10px;
-          padding: 20px;
+          padding: 10px;
           margin-top: 20px;
+          margin-left: 5%;
           box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Constant box-shadow for uplifted effect
           background-color: white;
-        
+
           p {
             font-size: 1rem;
           }
-        
+
           .items {
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
-        
+
             .item {
               width: 300px;
               display: flex;
               flex-direction: column;
               gap: 10px;
               margin-bottom: 20px;
-        
+
               .title {
                 font-weight: 300;
               }
             }
           }
-        
+
           hr {
             height: 0;
             border: 0.3px solid lightgray;
             margin-bottom: 10px;
           }
         }
-        
       }
 
       .seller-notice {
@@ -265,19 +307,18 @@
         background-color: #fbe9e7;
         border-radius: 4px;
         margin-top: 20px;
-      
+
         img {
           width: 20px;
           height: 20px;
         }
-      
+
         span {
           color: #d32f2f;
           font-size: 14px;
           font-weight: 500;
         }
       }
-      
     }
 
     .right {
@@ -466,6 +507,68 @@
   .gig {
     .container {
       flex-direction: column;
+      padding: 20px 10px; // Reduce padding on smaller screens
+
+      .left {
+        text-align: left;
+        width: 100%;
+        order: 1;
+
+        .slider {
+          display: block;
+          width: 100%; // Ensure full width
+          margin: 0 auto; // Center the slider
+          overflow: visible; // Allow arrows to be visible
+
+          img {
+            max-height: 250px;
+            width: 100%;
+            object-fit: cover;
+          }
+
+          .slick-prev,
+          .slick-next {
+            width: 25px; // Smaller arrows on mobile
+            height: 25px;
+            opacity: 1; // Ensure arrows are visible
+            background-color: rgba(0, 0, 0, 0.3) !important;
+
+            &:before {
+              display: none;
+            }
+
+            &:hover {
+              background-color: rgba(0, 0, 0, 0.5) !important;
+            }
+          }
+
+          .slick-prev {
+            left: 5px;
+            z-index: 2;
+          }
+
+          .slick-next {
+            right: 5px;
+            z-index: 2;
+          }
+
+          // Make dots more visible on mobile
+          .slick-dots {
+            bottom: 5px;
+
+            li button {
+              width: 8px;
+              height: 8px;
+              background-color: rgba(255, 255, 255, 0.5);
+
+              &:hover,
+              &.slick-active {
+                background-color: rgba(255, 255, 255, 0.9);
+              }
+            }
+          }
+        }
+      }
     }
 
     .left {
@@ -511,6 +614,10 @@
       button {
         font-size: 14px;
         padding: 10px;
+
+        &.fixed {
+          visibility: hidden;
+        }
       }
     }
 
@@ -532,8 +639,25 @@
   }
 }
 
-
 @media (max-width: 500px) {
+  .gig {
+    .container {
+      .left {
+        .slider {
+          img {
+            max-height: 200px; // Even smaller images on mobile
+          }
+
+          .slick-prev,
+          .slick-next {
+            width: 20px; // Smaller arrows on mobile
+            height: 20px;
+          }
+        }
+      }
+    }
+  }
+
   p {
     margin-left: 2%;
     font-size: 12px;
@@ -567,6 +691,9 @@
     button {
       font-size: 12px;
       padding: 8px;
+      &.fixed {
+        visibility: hidden;
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import "./Message.scss";
 import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
 import moment from "moment";
@@ -16,7 +16,7 @@ const Message = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { otherUserName } = location.state || {}; // Get the other user's name from state
+  const { otherUserName, otherUserId } = location.state || {}; // Get the other user's name and ID from state
 
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
@@ -26,7 +26,7 @@ const Message = () => {
       newRequst
         .get(`/messages/${id}`)
         .then((res) => {
-          console.log(res.data);
+          //console.log(res.data);
           return res.data;
         })
         .catch((err) => {
@@ -41,7 +41,7 @@ const Message = () => {
       newRequst
         .get(`/conversations`)
         .then((res) => {
-          console.log(res.data);
+         // console.log(res.data);
           return res.data;
         })
         .catch((err) => {
@@ -52,6 +52,15 @@ const Message = () => {
 
   const [usernames, setUsernames] = useState({});
   const [selectedUserId, setSelectedUserId] = useState(null);
+
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      const messageContainer = messagesEndRef.current.parentElement;
+      messageContainer.scrollTop = messageContainer.scrollHeight;
+    }
+  };
 
   useEffect(() => {
     if (conversations) {
@@ -71,6 +80,23 @@ const Message = () => {
     }
   }, [conversations]);
 
+  useEffect(() => {
+    if (otherUserId) {
+      setSelectedUserId(otherUserId);
+    }
+  }, [otherUserId]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [data]);
+
+  // Add this useEffect for initial scroll
+  useEffect(() => {
+    // Small delay to ensure messages are rendered
+    const timer = setTimeout(scrollToBottom, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleAddFiles = async (e) => {
     e.preventDefault();
     const input = document.createElement("input");
@@ -79,9 +105,9 @@ const Message = () => {
     input.onchange = async (event) => {
       const file = event.target.files[0];
       if (file) {
-        console.log("File selected:", file.name);
+        console.log("File selected:");
         const imageUrl = await upload(file);
-        console.log("Uploaded image URL:", imageUrl);
+       // console.log("Uploaded image URL:", imageUrl);
         // You can now use the imageUrl to send a message with the image
         mutation.mutate({
           conversationId: id,
@@ -245,6 +271,7 @@ const Message = () => {
                   </div>
                 </React.Fragment>
               ))}
+              <div ref={messagesEndRef} />
             </div>
           </>
         )}

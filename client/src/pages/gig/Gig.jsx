@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Warning } from "@mui/icons-material";
 import "./Gig.scss";
 import { Slider } from "infinite-react-carousel";
@@ -9,9 +9,9 @@ import Reviews from "../../components/reviews/Reviews.jsx";
 
 const Gig = () => {
   const { id } = useParams();
-  //console.log({ id });
-
   const navigate = useNavigate();
+  const buttonRef = useRef(null);
+  const [isButtonFixed, setIsButtonFixed] = useState(false);
 
   const { isLoading, error, data } = useQuery({
     queryKey: ["gigs"],
@@ -32,15 +32,87 @@ const Gig = () => {
     enabled: !!data?.userId, // Prevent the query from running if `userId` is not available
   });
 
-  console.log("data being showed from gig.jsx");
-  //console.log("Data:", data);
-  //console.log("Images:", data?.images);
+  //Just for the floating contact me button
+  const debounce = (func, wait) => {
+    let timeout;
+    return (...args) => {
+      const context = this;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(context, args), wait);
+    };
+  };
 
-  if (!data) {
-    return <p>Loading...</p>;
-  }
+  const handleScroll = debounce(() => {
+    if (buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setIsButtonFixed(rect.bottom < 0 || rect.top > window.innerHeight);
+    }
+  }, 100); // Adjust the debounce delay as needed
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+
+  //naviagate to expected user conversation page
   const handleContinue = () => {
     navigate(`/pay/${id}`);
+  };
+
+  const handleContact = async () => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+
+    // Check if current user is the seller
+    if (currentUser._id === data.userId) {
+      alert("You cannot contact yourself!");
+      return;
+    }
+
+    const sellerId = data.userId;
+    const buyerId = currentUser._id;
+    const id = sellerId + buyerId;
+
+    try {
+      const res = await newRequst.get(`/conversations/single/${id}`);
+      if (res.data && res.data.id) {
+        navigate(`/message/${res.data.id}`, {
+          state: { 
+            otherUserName: dataUser.username,
+            otherUserId: data.userId 
+          }
+        });
+      } else {
+        console.error("Conversation ID is missing in the response.");
+      }
+    } catch (error) {
+      if (error.response && error.response.status === 404) {
+        try {
+          const res = await newRequst.post(`/conversations/`, {
+            to: sellerId,
+          });
+          if (res.data && res.data.id) {
+            navigate(`/message/${res.data.id}`, {
+              state: { 
+                otherUserName: dataUser.username,
+                otherUserId: data.userId 
+              }
+            });
+          } else {
+            console.error("New conversation ID is missing in the response.");
+          }
+        } catch (postError) {
+          console.error("Error creating conversation:", postError);
+        }
+      } else {
+        console.error("Error fetching conversation:", error);
+      }
+    }
   };
 
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
@@ -88,7 +160,14 @@ const Gig = () => {
             {data?.images && //Eivabe age check na korle Ui age render hoy  data fetch er
             Array.isArray(data?.images) && //tokhon Cannot Read Properties of undefined (Reading map) dekhay
             data?.images.length > 0 ? (
-              <Slider className="slider" slidesToShow={1} arrowScroll={1}>
+              <Slider
+                className="slider"
+                slidesToShow={1}
+                arrowScroll={1}
+                touchThreshold={10} // Add this prop
+                swipe={true} // Add this prop
+                touchMove={true} // Add this prop
+              >
                 {data.images.map((img, index) => (
                   <img key={index} src={img} alt={`Image ${index + 1}`} />
                 ))}
@@ -128,7 +207,20 @@ const Gig = () => {
                         </span>
                       </div>
                     )}
-                    <button>Contact Me</button>
+                    {/* Only show Contact Me button if user is not the seller */}
+                    {currentUser?._id !== data?.userId && (
+                      <button
+                        ref={buttonRef}
+                        className={
+                          isButtonFixed || window.innerWidth <= 770
+                            ? "fixed"
+                            : ""
+                        }
+                        onClick={handleContact}
+                      >
+                        Contact Me
+                      </button>
+                    )}
                   </div>
                   <div className="box">
                     <div className="items">
@@ -152,7 +244,6 @@ const Gig = () => {
                     <hr />
                     <p>{dataUser?.desc}</p>
                   </div>
-                  
                 </div>
               </div>
             )}
@@ -197,7 +288,7 @@ const Gig = () => {
 
             {isUserSeller ? (
               <div className="seller-notice">
-                  <Warning sx={{ color: "#d32f2f" }} />
+                <Warning sx={{ color: "#d32f2f" }} />
                 <span>You cannot purchase your own gig</span>
               </div>
             ) : (
