@@ -20,7 +20,7 @@ const Gigs = () => {
   const itemsPerPage = 20;
 
   // Add logging to debug category parameter
-  console.log("Category from URL:", category);
+  //console.log("Category from URL:", category);
 
   const { isLoading, error, data, refetch } = useQuery({
     queryKey: ["gigs", sort, minRef.current?.value, maxRef.current?.value, category],
@@ -37,9 +37,9 @@ const Gigs = () => {
         // Remove trailing '&' if present
         url = url.replace(/&$/, '');
 
-        console.log("Fetching URL:", url);
+       // console.log("Fetching URL:", url);
         const response = await newRequst.get(url);
-        console.log("Response data:", response.data);
+       // console.log("Response data:", response.data);
         return response.data;
       } catch (error) {
         console.error("Error fetching gigs:", error);

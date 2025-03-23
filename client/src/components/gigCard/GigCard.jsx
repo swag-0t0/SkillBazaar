@@ -6,12 +6,13 @@ import newRequst from "../../pages/utils/newRequst";
 
 const GigCard = ({ item }) => {
   const { isPending, error, data } = useQuery({
-    queryKey: ["gigUser",item.userId],
+    queryKey: ["gigUser", item.userId],
     queryFn: () =>
-      newRequst.get(`/users/${item.userId}`).then((res) => {      //Vaai ekhane user er jaygay users er jonno eto kahini korchii
+      newRequst.get(`/users/${item.userId}`).then((res) => {
+        //Vaai ekhane user er jaygay users er jonno eto kahini korchii
         return res.data;
       }),
-      enabled: !!item.userId,
+    enabled: !!item.userId,
   });
 
   return (
@@ -33,10 +34,14 @@ const GigCard = ({ item }) => {
             </div>
           )}
 
-          <p>{item.desc}</p>
+          <p>{item.shortTitle}</p>
           <div className="star">
             <span>&#9733;</span>
-            <span>{Math.round(item.totalStars/item.starNumber)}</span>
+            <span>
+              {item.starNumber > 0
+                ? Math.round(item.totalStars / item.starNumber)
+                : "Not Starred yet"}
+            </span>
           </div>
         </div>
         <div className="details">

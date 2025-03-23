@@ -25,8 +25,8 @@ export const cards = [
   },
   {
     id: 5,
-    title: "Video Explainer",
-    desc: "Engage your audience",
+    title: "Animation",
+    desc: "present your ideas",
     img: "https://images.pexels.com/photos/26527345/pexels-photo-26527345/free-photo-of-man-holding-camera-and-filming.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
   },
   {

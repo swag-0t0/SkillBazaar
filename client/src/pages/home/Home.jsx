@@ -7,14 +7,27 @@ import CatagoryCard from "../../components/CatagoryCard/CatagoryCard.jsx";
 import ProjectCard from "../../components/ProjectCard/ProjectCard.jsx";
 import { cards } from "../../data";
 import { projects } from "../../data";
+import { Link } from "react-router-dom";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 const Home = () => {
   const [isMobile, setIsMobile] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const cardsPerPage = 6; // Show 6 cards per page
+
+  const indexOfLastCard = currentPage * cardsPerPage;
+  const indexOfFirstCard = indexOfLastCard - cardsPerPage;
+  const currentCards = cards.slice(indexOfFirstCard, indexOfLastCard);
+  const totalPages = Math.ceil(cards.length / cardsPerPage);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    const handleResize = () => {
+      // Update for smaller breakpoint
+      setIsMobile(window.innerWidth <= 480);
+    };
     window.addEventListener("resize", handleResize);
-    handleResize();
+    handleResize(); // Check on initial load
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -24,33 +37,53 @@ const Home = () => {
         <Featured></Featured>
         <PoweredBy></PoweredBy>
 
-        <div className="cards-container">
-          {cards.map((card) => (
-            <CatagoryCard item={card} key={card.id} />
-          ))}
-        </div>
-
-        {/* Slider 
-        {isMobile ? (
+        <div className="category-section">
           <div className="cards-container">
-            {cards.map((card) => (
+            {currentCards.map((card) => (
               <CatagoryCard item={card} key={card.id} />
             ))}
           </div>
-        ) : (
-          <Slide slidesToShow={5} arrowsScroll={5}>
-            {cards.map((card) => (
-              <CatagoryCard item={card} key={card.id} />
-            ))}
-          </Slide>
-        )}*/}
+
+          <div className="navigation-container">
+            <div className="pagination">
+              <button 
+                onClick={() => setCurrentPage(prev => prev - 1)}
+                disabled={currentPage === 1}
+                className="arrow-btn"
+              >
+                <ArrowBackIcon />
+              </button>
+
+              <div className="page-dots">
+                {[...Array(totalPages)].map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`dot ${currentPage === idx + 1 ? 'active' : ''}`}
+                    onClick={() => setCurrentPage(idx + 1)}
+                  />
+                ))}
+              </div>
+
+              <button 
+                onClick={() => setCurrentPage(prev => prev + 1)}
+                disabled={currentPage === totalPages}
+                className="arrow-btn"
+              >
+                <ArrowForwardIcon />
+              </button>
+            </div>
+            <Link to="/gigs" className="see-all-btn">
+              See All Gigs
+            </Link>
+          </div>
+        </div>
 
         <div className="features">
           <div className="container">
             <div className="item">
               <h2>A whole world of freelance at your fingertips</h2>
               <div className="title">
-                <i class="fa fa-check" aria-hidden="false"></i>The best for
+                <i className="fa fa-check" aria-hidden="false"></i>The best for
                 every budget
               </div>
               <p>
@@ -94,8 +127,8 @@ const Home = () => {
         {/* Areta slider antechi */}
         {/* Projects Slider */}
         <Slide
-          slidesToShow={isMobile ? 2 : 4} // Adjusting slidesToShow based on screen size
-          arrowsScroll={isMobile ? 1 : 3}
+          slidesToShow={isMobile ? 1 : 4}
+          arrowsScroll={1}
           autoplay={true}
           autoplaySpeed={3000}
         >

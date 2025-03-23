@@ -56,7 +56,6 @@ const Gig = () => {
     };
   }, []);
 
-
   //naviagate to expected user conversation page
   const handleContinue = () => {
     navigate(`/pay/${id}`);
@@ -82,10 +81,10 @@ const Gig = () => {
       const res = await newRequst.get(`/conversations/single/${id}`);
       if (res.data && res.data.id) {
         navigate(`/message/${res.data.id}`, {
-          state: { 
+          state: {
             otherUserName: dataUser.username,
-            otherUserId: data.userId 
-          }
+            otherUserId: data.userId,
+          },
         });
       } else {
         console.error("Conversation ID is missing in the response.");
@@ -98,10 +97,10 @@ const Gig = () => {
           });
           if (res.data && res.data.id) {
             navigate(`/message/${res.data.id}`, {
-              state: { 
+              state: {
                 otherUserName: dataUser.username,
-                otherUserId: data.userId 
-              }
+                otherUserId: data.userId,
+              },
             });
           } else {
             console.error("New conversation ID is missing in the response.");
@@ -177,7 +176,7 @@ const Gig = () => {
             )}
 
             <h2>About the Gig</h2>
-            <p>{data?.desc}</p>
+            <p style={{ whiteSpace: "pre-wrap" }}>{data?.desc}</p>
 
             {isLoadingUser ? (
               "Loading.."
