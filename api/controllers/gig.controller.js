@@ -54,31 +54,61 @@ try {
 }
 export const getGigs = async (req, res, next) => {
     const q = req.query;
-
-    const filters = {
-        ...(q.userId && { userId: q.userId }),
-        ...(q.catagory && { catagory: q.catagory }), //  'catagory' database e ache
-        ...((q.min || q.max) && {
-            price: {
-                ...(q.min && { $gte: (q.min) }),  
-                ...(q.max && { $lte: (q.max) })
-            }
-        }),
-        ...(q.search && { title: { $regex: q.search, $options: "i" } }) // Case-insensitive search
-    };
-
-    //Only the data of exact string will be shown
-    // const filters = {
-    //     ...(q.cat && { catagory: q.cat }),
-    //     ...(q.search && { title: { $regex: `^${q.search}$`, $options: "i" } }),
-    //     ...(q.min || q.max ? { price: { ...(q.min && { $gte: q.min }), ...(q.max && { $lte: q.max }) } } : {}),
-    // };
+    console.log("Received sort parameter:", q); // Debug log
 
     try {
-        console.log("getting gigs")
-        const gigs = await Gig.find(filters).sort({[q.sort]: -1});
+        // Build filters object
+        const filters = {
+            // User filter
+            ...(q.userId && { userId: q.userId }),
+            // Category filter - make it case insensitive
+            ...(q.category && { 
+                catagory: { 
+                    $regex: new RegExp(q.category, "i") 
+                }
+            }),
+            // Price range filter
+            ...((q.min || q.max) && {
+                price: {
+                    ...(q.min && { $gte: parseInt(q.min) }),
+                    ...(q.max && { $lte: parseInt(q.max) })
+                }
+            }),
+            // Search filter in title and description
+            ...(q.search && {
+                $or: [
+                    { title: { $regex: q.search, $options: "i" } },
+                    { desc: { $regex: q.search, $options: "i" } }
+                ]
+            })
+        };
+        console.log("Applied filters:", filters);
+        // Determine sort order
+        let sortQuery = {};
+        switch (q.sort) {
+            case "newest":
+                sortQuery = { createdAt: -1 };
+                break;
+            case "best_selling":
+                sortQuery = { sales: -1 };
+                break;
+            case "popular":
+                sortQuery = { totalStars: -1 };
+                break;
+            default:
+                sortQuery = { sales: -1 }; // Default to best_selling
+        }
+
+        console.log("Applied sort query:", sortQuery);
+
+        const gigs = await Gig.find(filters)
+            .sort(sortQuery)
+            .collation({ locale: "en" }) // Add collation for proper string sorting
+            .exec();
+
         res.status(200).json(gigs);
     } catch (error) {
+        console.error("Error in getGigs:", error);
         next(error);
     }
 };

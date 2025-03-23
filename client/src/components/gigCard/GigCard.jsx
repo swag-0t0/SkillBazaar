@@ -6,17 +6,20 @@ import newRequst from "../../pages/utils/newRequst";
 
 const GigCard = ({ item }) => {
   const { isPending, error, data } = useQuery({
-    queryKey: ["gigUser"],
+    queryKey: ["gigUser",item.userId],
     queryFn: () =>
       newRequst.get(`/users/${item.userId}`).then((res) => {      //Vaai ekhane user er jaygay users er jonno eto kahini korchii
         return res.data;
       }),
+      enabled: !!item.userId,
   });
 
   return (
     <Link to={`/gig/${item._id}`} className="link">
       <div className="gigCard">
-        <img src={item.cover} alt="" />
+        <div className="image-container">
+          <img src={item.cover} alt="" />
+        </div>
 
         <div className="info">
           {isPending ? (

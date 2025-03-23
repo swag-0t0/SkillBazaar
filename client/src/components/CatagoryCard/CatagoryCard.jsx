@@ -3,8 +3,11 @@ import './CatagoryCard.scss';
 import { Link } from "react-router-dom";
 
 const CatagoryCard = ({ item }) => {
+  // Add logging to debug category value
+  console.log("Category being passed:", item.title);
+
   return (
-    <Link to={`/gigs?cat=${item.cat}`}>
+    <Link to={`/gigs?cat=${encodeURIComponent(item.title)}`}>
       <div className="CatagoryCard">
         <img src={item.img} alt="" />
         <div className="overlay"></div> {/* Add overlay div */}

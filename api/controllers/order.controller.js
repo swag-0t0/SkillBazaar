@@ -11,21 +11,21 @@ import { generateReceipt } from '../utils/generateReceipt.js';
 
 
 export const intent = async (req, res, next) => {
- 
+
   try {
     //console.log("Intent function called");
     const { id: paymentId } = req.params; // paymentID from URL
     const { userId, gigId } = req.body; // User ID gigId from request body
     //const {  } = sslcommerz;
 
-   // console.log("Fetching payment details for paymentId:", paymentId);
+    // console.log("Fetching payment details for paymentId:", paymentId);
     const payment = await Payment.findById(paymentId);
     if (!payment) {
       return next(createError(404, "Payment details not found"));
     }
     //console.log("Payment details fetched:", payment);
 
-   // console.log("Fetching gig details for gigId:", gigId);
+    // console.log("Fetching gig details for gigId:", gigId);
     const gig = await Gig.findById(gigId);
     if (!gig) {
       return next(createError(404, "Gig not found"));
@@ -38,7 +38,7 @@ export const intent = async (req, res, next) => {
       });
     }
 
-    
+
     const paymentData = {
       total_amount: payment.total_amount,
       currency: payment.currency,
@@ -120,7 +120,7 @@ export const intent = async (req, res, next) => {
 export const handlePaymentSuccess = async (req, res, next) => {
   try {
     console.log("=== Payment Success Handler Started ===");
-    
+
     // Get tranId from URL parameters instead of query parameters
     const { tranId } = req.params;
     const gigId = req.query.gigId;
@@ -144,6 +144,13 @@ export const handlePaymentSuccess = async (req, res, next) => {
       { $set: { isCompleted: true } },
       { new: true }
     );
+    // Update gig sales count
+    await Gig.findByIdAndUpdate(
+      updatedOrder.gigId,
+      { $inc: { sales: 1 } },
+      { new: true }
+    );
+
 
     console.log("Order updated successfully:");
 
@@ -156,7 +163,7 @@ export const handlePaymentSuccess = async (req, res, next) => {
     // Generate and store receipt URL
     const receiptUrl = await generateReceipt(updatedOrder);
     console.log("Receipt generated successfully:", receiptUrl);
-    
+
     // Update order with receipt URL
     await Order.findByIdAndUpdate(
       updatedOrder._id,
@@ -199,13 +206,13 @@ export const downloadReceipt = async (req, res, next) => {
 //The IPN (Instant Payment Notification) handler is a backup system that provides an additional layer of security and reliability for payment processing. 
 export const handlePaymentIPN = async (req, res) => {
   try {
-   // console.log("IPN received with data:", req.body); // Log the incoming IPN data
+    // console.log("IPN received with data:", req.body); // Log the incoming IPN data
 
     const {
-      tran_id, 
-      status,  
-      risk_level, 
-      risk_title 
+      tran_id,
+      status,
+      risk_level,
+      risk_title
     } = req.body;
 
     if (!tran_id || !status) {
@@ -218,12 +225,12 @@ export const handlePaymentIPN = async (req, res) => {
       // Payment is successful
       const updatedOrder = await Order.findOneAndUpdate(
         { payment_intent: tran_id },
-        { 
-          $set: { 
+        {
+          $set: {
             isCompleted: true,
             riskLevel: risk_level || 'normal',
             riskTitle: risk_title || 'none'
-          } 
+          }
         },
         { new: true }
       );
@@ -234,7 +241,7 @@ export const handlePaymentIPN = async (req, res) => {
       }
 
       console.log("Order updated with risk status:", {
-       // transactionId: tran_id,
+        // transactionId: tran_id,
         riskLevel: risk_level,
         riskTitle: risk_title
       });
