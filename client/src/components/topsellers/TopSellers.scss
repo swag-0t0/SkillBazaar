@@ -1,0 +1,33 @@
+.top-sellers-container {
+  padding: 40px 0;
+  
+  h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+    color: #333;
+  }
+
+  .top-sellers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+    padding: 0 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    padding: 20px 0;
+    
+    h2 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .top-sellers-grid {
+      gap: 15px;
+      padding: 0 15px;
+    }
+  }
+}

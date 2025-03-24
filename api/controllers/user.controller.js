@@ -1,4 +1,5 @@
 import User from "../models/user.model.js";
+import Gig from "../models/gig.model.js"; 
 import jwt from "jsonwebtoken";
 import createError from "../utils/createError.js";
 
@@ -42,3 +43,79 @@ export const getUser = async (req,res,next) => {
       next(err);
     }
   };
+
+export const getTopRatedSellers = async (req, res) => {
+  try {
+    // Add debug log for initial check
+    console.log("Starting top sellers query...");
+
+    const topSellers = await Gig.aggregate([
+      {
+        $match: {
+          starNumber: { $gt: 0 }
+        }
+      },
+      {
+        $group: {
+          _id: "$userId",
+          avgRating: { $avg: { $divide: ["$totalStars", "$starNumber"] } },
+          totalReviews: { $sum: "$starNumber" },
+          totalSales: { $sum: "$sales" },
+          // Add a count of gigs per seller
+          gigCount: { $sum: 1 }
+        }
+      },
+      {
+        $match: {
+          // Ensure we only get sellers with at least one gig
+          gigCount: { $gt: 0 }
+        }
+      },
+      {
+        $sort: { 
+          avgRating: -1,
+          totalReviews: -1  // Secondary sort by number of reviews
+        }
+      },
+      {
+        $limit: 15
+      }
+    ]);
+
+    // Debug log after aggregation
+    console.log("Found sellers:", topSellers.length);
+    console.log("Aggregation result:", JSON.stringify(topSellers, null, 2));
+
+    // Get detailed user information
+    const sellerDetails = await Promise.all(
+      topSellers.map(async (seller) => {
+        const user = await User.findById(seller._id);
+        if (!user) {
+          console.log(`No user found for ID: ${seller._id}`);
+          return null;
+        }
+        return {
+          id: user._id,
+          username: user.username,
+          avatar: user.img,
+          rating: seller.avgRating.toFixed(1),
+          reviewCount: seller.totalReviews,
+          totalSales: seller.totalSales,
+          successRate: ((seller.totalSales / (seller.totalSales + 1)) * 100).toFixed(0),
+          gigCount: seller.gigCount
+        };
+      })
+    );
+
+    // Filter out any null values from sellers without user records
+    const validSellerDetails = sellerDetails.filter(seller => seller !== null);
+
+    // Final debug log
+    console.log("Final sellers count:", validSellerDetails.length);
+
+    res.status(200).json(validSellerDetails);
+  } catch (err) {
+    console.error("Error in getTopRatedSellers:", err);
+    res.status(500).json({ message: err.message });
+  }
+};

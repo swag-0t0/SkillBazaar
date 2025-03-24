@@ -8,17 +8,7 @@
     width: 90%;
     max-width: 1400px;
     position: relative;
-    padding: 0 40px;
-    
-    &::before {
-      content: '';
-      position: absolute;
-      top: -20px;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(to right, transparent, #e5e5e5, transparent);
-    }
+    padding: 0 20px;  // Reduced side padding
   }
 
   .carousel-initialized {
@@ -27,108 +17,66 @@
 
   .carousel-prev,
   .carousel-next {
-    width: 44px;
-    height: 44px;
-    background-color: #fff;
+    width: 40px;
+    height: 40px;
+    background-color: white;
     border-radius: 50%;
     position: absolute;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    z-index: 2;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
+    top: 50%;
+    transform: translateY(-50%);
     cursor: pointer;
-    border: 1px solid #eee;
-
-    &:hover {
-      background-color: #f8f9fa;
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    &:active {
-      transform: scale(0.95);
-    }
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 2;  // Ensure buttons stay above content
   }
 
   .carousel-prev {
-    left: -22px;
+    left: 5px;  // Move inside container
   }
 
   .carousel-next {
-    right: -22px;
+    right: 5px;  // Move inside container
   }
 
   .carousel-track {
-    margin: 10px 0;
+    display: flex;
     
     .carousel-item {
-      transition: transform 0.3s ease;
-      
-      &:hover {
-        transform: translateY(-5px);
-      }
+      padding: 10px;
     }
   }
-}
 
-// Tablet breakpoint
-@media (max-width: 768px) {
-  .slide {
-    padding: 50px 0;
-    
-    .container {
-      width: 95%;
-      padding: 0 35px;
-      
-      .carousel-prev {
-        left: -18px;
-      }
-      
-      .carousel-next {
-        right: -18px;
-      }
-      
-      .carousel-prev, 
-      .carousel-next {
-        width: 36px;
-        height: 36px;
-        background: rgba(255, 255, 255, 0.95);
-      }
-    }
-  }
-}
-
-// Mobile breakpoint
-@media (max-width: 500px) {
-  .slide {
+  @media (max-width: 768px) {
     padding: 40px 0;
     
     .container {
-      width: 100%;
-      padding: 0 25px;
-      
-      .carousel-prev {
-        left: -12px;
-      }
-      
-      .carousel-next {
-        right: -12px;
-      }
-      
-      .carousel-prev, 
-      .carousel-next {
-        width: 28px;
-        height: 28px;
-        background: rgba(255, 255, 255, 0.98);
-      }
+      width: 95%;
+      padding: 0 15px;
+    }
 
-      .carousel-track {
-        display: flex;
-        justify-content: center;
-        padding: 10px 0;
-      }
+    .carousel-prev,
+    .carousel-next {
+      width: 35px;
+      height: 35px;
+      background-color: rgba(255, 255, 255, 0.9);  // Slightly transparent
+    }
+
+    .carousel-prev { left: 0; }
+    .carousel-next { right: 0; }
+  }
+
+  @media (max-width: 500px) {
+    padding: 30px 0;
+    
+    .container {
+      width: 100%;
+      padding: 0 10px;
+    }
+
+    .carousel-prev,
+    .carousel-next {
+      width: 30px;
+      height: 30px;
     }
   }
 }
