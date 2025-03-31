@@ -47,7 +47,7 @@ export const getUser = async (req,res,next) => {
 export const getTopRatedSellers = async (req, res) => {
   try {
     // Add debug log for initial check
-    console.log("Starting top sellers query...");
+    //console.log("Starting top sellers query...");
 
     const topSellers = await Gig.aggregate([
       {
@@ -83,8 +83,8 @@ export const getTopRatedSellers = async (req, res) => {
     ]);
 
     // Debug log after aggregation
-    console.log("Found sellers:", topSellers.length);
-    console.log("Aggregation result:", JSON.stringify(topSellers, null, 2));
+   // console.log("Found sellers:", topSellers.length);
+   // console.log("Aggregation result:", JSON.stringify(topSellers, null, 2));
 
     // Get detailed user information
     const sellerDetails = await Promise.all(
@@ -111,7 +111,7 @@ export const getTopRatedSellers = async (req, res) => {
     const validSellerDetails = sellerDetails.filter(seller => seller !== null);
 
     // Final debug log
-    console.log("Final sellers count:", validSellerDetails.length);
+    //console.log("Final sellers count:", validSellerDetails.length);
 
     res.status(200).json(validSellerDetails);
   } catch (err) {

@@ -1,22 +1,70 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./ProjectCard.scss";
-import { Link } from "react-router-dom";
+import StarIcon from '@mui/icons-material/Star';
+import StarHalfIcon from '@mui/icons-material/StarHalf';
+import StarOutlineIcon from '@mui/icons-material/StarOutline';
 
-const ProjectCard = ({ item }) => {
-  return (
-    //<Link to="/">
-      <div className="projectCard">
-        <img src={item.img} alt="Project" />
-        <div className="info">
-          <img src={item.pp} alt="User profile" />
-          <div className="texts">
-            <h2>{item.cat}</h2>
-            <span>{item.username}</span>
-          </div>
-        </div>
+const ProjectCard = ({ seller }) => {
+
+
+  if (!seller) {
+    return <div className="projectCard">No seller information available</div>;
+  }
+//  console.log("again checking seller", seller);
+  const renderStars = (ratingStr) => {
+    const rating = parseFloat(ratingStr || '0');
+    const validRating = isNaN(rating) ? 0 : Math.max(0, Math.min(rating, 5));
+
+    const fullStars = Math.floor(validRating);
+    const halfStar = validRating % 1 >= 0.5;
+    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+  
+    return (
+      <div className="stars">
+        {[...Array(fullStars)].map((_, index) => (
+            <StarIcon key={`full-${index}`} className="star-icon filled" fontSize="small" />
+          ))}
+
+        {halfStar && (
+          <StarHalfIcon key="half" className="star-icon half-filled" fontSize="small" />
+        )}
+
+        {[...Array(emptyStars)].map((_, index) => (
+          <StarOutlineIcon key={`empty-${index}`} className="star-icon empty" fontSize="small" />
+        ))}
+
+        <span className="rating-value">
+          ({validRating.toFixed(1)})
+        </span>
       </div>
-    //</Link>
+    );
+  };
+
+  return (
+    <div className="projectCard">
+      <div className="card-image">
+        <img
+          src={seller.avatar || 'https://via.placeholder.com/150'}
+          alt={`${seller.username || 'Seller'}'s avatar`}
+        />
+        </div>
+      <div className="card-info">
+        <div className="username-rating">
+          <h3 className="username">{seller.username || 'Unknown Seller'}</h3>
+          {renderStars(seller.rating)}
+        </div>
+        <div className="stats">
+          <p className="sales">
+            Total Sales: <span>{seller.totalSales || 0}</span>
+          </p>
+          <p className="success-rate">
+            Success Rate: <span>{seller.successRate || '0'}%</span>
+          </p>
+      </div>
+    </div>
+    </div>
   );
 };
 
 export default ProjectCard;
+

@@ -32,7 +32,7 @@ const Review = ({ review, gigData }) => {
     queryKey: ["reviewUser", review.userId],
     queryFn: () =>
       newRequst.get(`/users/${review.userId}`).then((res) => {
-        console.log("user fetched");
+        //console.log("user fetched");
         return res.data;
       }),
   });
@@ -55,7 +55,7 @@ const Review = ({ review, gigData }) => {
 
   // Add useEffect to monitor isGigOwner changes
   React.useEffect(() => {
-    console.log("isGigOwner updated:", isGigOwner);
+    //console.log("isGigOwner updated:", isGigOwner);
   }, [isGigOwner]);
 
   const handleLikeDislike = async (action) => {

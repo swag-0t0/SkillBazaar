@@ -1,45 +1,80 @@
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useState, useEffect } from "react";
 import ProjectCard from "../ProjectCard/ProjectCard.jsx";
-import newRequest from "../../utils/newRequest.js";
+import Slide from "../Slide/Slide.jsx";
+import newRequest from "../../pages/utils/newRequst.js";
 import "./TopSellers.scss";
 
-const fetchTopSellers = async () => {
-  const { data } = await newRequest.get("/gigs/top-rated-sellers");
-  return data.map(seller => ({
-    id: seller._id,
-    username: seller.username,
-    avatar: seller.img,
-    rating: (seller.totalStars / seller.starNumber).toFixed(1),
-    reviewCount: seller.starNumber,
-    totalSales: seller.sales,
-    successRate: ((seller.sales / (seller.sales + 1)) * 100).toFixed(0)
-  }));
-};
-
 const TopSellers = () => {
-  const { data: topSellers, isLoading, error } = useQuery({
-    queryKey: ['topSellers'],
-    queryFn: fetchTopSellers,
-    staleTime: 300000, // Data stays fresh for 5 minutes
-    cacheTime: 3600000, // Cache persists for 1 hour
-  });
+  const [topSellers, setTopSellers] = useState([]);
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  console.log("Query Data:", topSellers); // Debug log
+  const getSlidesToShow = () => {
+    return window.innerWidth <= 768 ? 1 :
+           window.innerWidth <= 1024 ? 3 :
+           window.innerWidth <= 1200 ? 4 : 4;
+  };
 
-  if (isLoading) return <div>Loading top sellers...</div>;
-  if (error) return <div>Error loading sellers: {error.message}</div>;
+  const fetchTopSellers = async () => {
+    try {
+      setIsLoading(true);
+      const { data } = await newRequest.get("/gigs/top-rated-sellers");
+
+      const processedSellers = data.map((seller) => ({
+        id: seller._id || seller.id,
+        username: seller.username || "Unknown Seller",
+        avatar: seller.avatar || "https://via.placeholder.com/150",
+        rating: (seller.avgRating || seller.rating || 0).toString(),
+        reviewCount: seller.totalReviews || seller.reviewCount || 0,
+        totalSales: seller.totalSales || 0,
+        successRate: seller.successRate
+          ? String(seller.successRate)
+          : ((seller.totalSales / (seller.totalSales + 1)) * 100).toFixed(0),
+      }));
+
+      const sortedSellers = processedSellers.sort((a, b) => {
+        const rateA = parseFloat(a.successRate);
+        const rateB = parseFloat(b.successRate);
+
+        return rateB - rateA;
+      });
+
+      setTopSellers(sortedSellers);
+      console.log("Sorted Sellers:", sortedSellers);
+    } catch (err) {
+      console.error("Error fetching top sellers:", err);
+      setError(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTopSellers();
+  }, []);
+
+  if (isLoading) return <div className="loading">Loading top sellers...</div>;
+  if (error) return <div className="error">Error loading top sellers</div>;
+  if (!topSellers.length) return null;
 
   return (
     <div className="top-sellers-container">
       <h2>Top Rated Sellers</h2>
-      <div className="top-sellers-grid">
-        {topSellers?.map((seller) => (
-          <ProjectCard key={seller.id} seller={seller} />
+      <Slide
+        slidesToShow={getSlidesToShow()}
+        arrowsScroll={1}
+        autoplay={true}
+        autoplaySpeed={3000}
+      >
+        {topSellers.map((seller) => (
+          <div className="card-wrapper" key={seller.id}>
+            <ProjectCard seller={seller} />
+          </div>
         ))}
-      </div>
+      </Slide>
     </div>
   );
 };
 
 export default TopSellers;
+

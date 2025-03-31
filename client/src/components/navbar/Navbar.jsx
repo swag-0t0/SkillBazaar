@@ -2,11 +2,31 @@ import React, { useState, useEffect } from "react";
 import "./Navbar.scss";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import newRequst from "../../pages/utils/newRequst";
+import { cards } from "../../data";
+
+// Import icons from Material UI
+import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from "@mui/icons-material/Close";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
+import PersonIcon from "@mui/icons-material/Person";
+import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import ListAltIcon from "@mui/icons-material/ListAlt";
+import EmailIcon from "@mui/icons-material/Email";
+import ExitToAppIcon from "@mui/icons-material/ExitToApp";
+import BusinessIcon from "@mui/icons-material/Business";
+import ExploreIcon from "@mui/icons-material/Explore";
+import LanguageIcon from "@mui/icons-material/Language";
+import SellIcon from "@mui/icons-material/Sell";
+import CategoryIcon from "@mui/icons-material/Category";
 
 const Navbar = () => {
   const [active, setActive] = useState(false);
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarUserOpen, setSidebarUserOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const { pathname } = useLocation();
 
@@ -16,25 +36,57 @@ const Navbar = () => {
     };
 
     window.addEventListener("scroll", isActive);
+
+    // Close the sidebar when clicking outside
+    const handleClickOutside = (e) => {
+      if (
+        menuOpen &&
+        e.target.closest(".sidebar") === null &&
+        e.target.closest(".hamburger") === null
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
     return () => {
       window.removeEventListener("scroll", isActive);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [menuOpen]);
 
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    console.log("logout pressed")
     try {
-      const res = await newRequst.post("/auth/logout");
-      console.log("Logout response:", res);
+      await newRequst.post("/auth/logout");
       localStorage.removeItem("currentUser");
       navigate("/");
+      setMenuOpen(false);
     } catch (err) {
       console.log(err);
     }
   };
+
+  // Close sidebar when navigating
+  const handleNavigation = () => {
+    setMenuOpen(false);
+    setSidebarUserOpen(false);
+  };
+
+  // Get unique categories from cards data
+  const categories =
+    cards.length > 0
+      ? [...new Set(cards.map((card) => card.title))]
+      : [
+          "Graphics & Design",
+          "Video & Animation",
+          "Writing & Translation",
+          "AI Services",
+          "Digital Marketing",
+        ];
 
   return (
     <>
@@ -94,7 +146,7 @@ const Navbar = () => {
 
           {/* Hamburger Icon */}
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-            &#x2630;
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </div>
         </div>
 
@@ -102,78 +154,184 @@ const Navbar = () => {
           <>
             <hr />
             <div className="menu">
-              <Link className="link" to="/">
-                Graphics & Design
-              </Link>
-              <Link className="link" to="/">
-                Video & Animation
-              </Link>
-              <Link className="link" to="/">
-                Writing & Translation
-              </Link>
-              <Link className="link" to="/">
-                AI Services
-              </Link>
-              <Link className="link" to="/">
-                Digital Marketing
-              </Link>
-              <Link className="link" to="/">
-                Music & Audio
-              </Link>
-              <Link className="link" to="/">
-                Programming & Tech
-              </Link>
-              <Link className="link" to="/">
-                Business
-              </Link>
-              <Link className="link">Lifestyle</Link>
+              {[
+                "Graphics & Design",
+                "Video & Animation",
+                "Writing & Translation",
+                "AI Services",
+                "Digital Marketing",
+                "Music & Audio",
+                "Programming & Tech",
+                "Business",
+                "Lifestyle",
+              ]
+              // .map((category) => (
+              //   <Link
+              //     key={category}
+              //     className="link"
+              //     to={`/gigs?cat=${encodeURIComponent(category)}`}
+              //   >
+              //     {category}
+              //   </Link>
+              // ))
+              }
             </div>
             <hr />
           </>
         )}
       </div>
 
-      {menuOpen && (
-        <div className={`sidebar ${menuOpen ? "open" : ""}`}>
-          {currentUser && (
-            <div className="user" onClick={() => setOpen(!open)}>
-              <img src={currentUser.img || "/img/person.jpg"} alt="User" />
-              <span className="username">{currentUser?.username}</span>
-              <span>&#9662;</span>
-              <div className={`options ${open ? "open" : ""}`}>
+      {/* Enhanced Sidebar */}
+      <div className={`sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="sidebar-content">
+          {currentUser ? (
+            <div className="sidebar-user">
+              <div
+                className="user-header"
+                onClick={() => setSidebarUserOpen(!sidebarUserOpen)}
+              >
+                <div className="user-info">
+                  <img src={currentUser.img || "/img/person.jpg"} alt="User" />
+                  <span className="username">{currentUser?.username}</span>
+                </div>
+                {sidebarUserOpen ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+              </div>
+
+              <div className={`user-options ${sidebarUserOpen ? "open" : ""}`}>
                 {currentUser?.isSeller && (
                   <>
-                    <Link to="/mygigs" className="link">
-                      Gigs
+                    <Link
+                      to="/mygigs"
+                      className="sidebar-link"
+                      onClick={handleNavigation}
+                    >
+                      <ShoppingBagIcon />
+                      <span>My Gigs</span>
                     </Link>
-                    <Link to="/add" className="link">
-                      Add New Gigs
+                    <Link
+                      to="/add"
+                      className="sidebar-link"
+                      onClick={handleNavigation}
+                    >
+                      <AddCircleOutlineIcon />
+                      <span>Add New Gig</span>
                     </Link>
                   </>
                 )}
-                <Link to="/orders" className="link">
-                  Orders
+                <Link
+                  to="/orders"
+                  className="sidebar-link"
+                  onClick={handleNavigation}
+                >
+                  <ListAltIcon />
+                  <span>Orders</span>
                 </Link>
-                <Link to="/messages" className="link">
-                  Messages
+                <Link
+                  to="/messages"
+                  className="sidebar-link"
+                  onClick={handleNavigation}
+                >
+                  <EmailIcon />
+                  <span>Messages</span>
                 </Link>
-                <Link to="/" className="link" onClick={handleLogout}>
-                  Log Out
+                <Link to="/" className="sidebar-link" onClick={handleLogout}>
+                  <ExitToAppIcon />
+                  <span>Log Out</span>
                 </Link>
               </div>
             </div>
+          ) : (
+            <div className="sidebar-auth">
+              <Link
+                to="/login"
+                className="sidebar-link"
+                onClick={handleNavigation}
+              >
+                <PersonIcon />
+                <span>Sign In</span>
+              </Link>
+              <Link
+                to="/register"
+                className="sidebar-btn"
+                onClick={handleNavigation}
+              >
+                Join
+              </Link>
+            </div>
           )}
-          <hr />
-          <div className="menus">
-            {!currentUser?.isSeller && <span>Become a Seller</span>}
-            {!currentUser && <button>Join</button>}
-            {!currentUser && <span>Sign In</span>}
-            <span>Business</span>
-            <span>Explore</span>
-            <span>English</span>
+
+          <div className="sidebar-divider"></div>
+
+          <div className="sidebar-menu">
+            {!currentUser?.isSeller && (
+              <Link
+                to="/register?seller=true"
+                className="sidebar-link"
+                onClick={handleNavigation}
+              >
+                <SellIcon />
+                <span>Become a Seller</span>
+              </Link>
+            )}
+            <Link
+              to="/business"
+              className="sidebar-link"
+              onClick={handleNavigation}
+            >
+              <BusinessIcon />
+              <span>Business</span>
+            </Link>
+            <Link
+              to="/explore"
+              className="sidebar-link"
+              onClick={handleNavigation}
+            >
+              <ExploreIcon />
+              <span>Explore</span>
+            </Link>
+            <div className="sidebar-link">
+              <LanguageIcon />
+              <span>English</span>
+            </div>
+          </div>
+
+          {/* Categories Section with Expand/Collapse */}
+          <div className="sidebar-divider"></div>
+          <div
+            className="sidebar-category-header"
+            onClick={() => setCategoriesOpen(!categoriesOpen)}
+          >
+            <div className="header-content">
+              <CategoryIcon />
+              <h3>Categories</h3>
+            </div>
+            {categoriesOpen ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+          </div>
+
+          <div className={`sidebar-categories ${categoriesOpen ? "open" : ""}`}>
+            {cards.map((card) => (
+              <Link
+                key={card.id}
+                to={`/gigs?cat=${encodeURIComponent(card.title)}`}
+                className="sidebar-category"
+                onClick={handleNavigation}
+              >
+                <div className="category-item">
+                  <div className="category-image">
+                    <img src={card.img} alt={card.title} />
+                  </div>
+                  <div className="category-info">
+                    <span className="category-title">{card.title}</span>
+                    <span className="category-desc">
+                      {card.desc.substring(0, 30)}...
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 };
