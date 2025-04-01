@@ -2,8 +2,14 @@ import User from "../models/user.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
 import createError from "../utils/createError.js";
+import { OAuth2Client } from 'google-auth-library';
+import dotenv from 'dotenv';
 
-export const register = async (req, res,next) => {
+dotenv.config();
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export const register = async (req, res, next) => {
     try {
         const hash = bcrypt.hashSync(req.body.password, 5)
 
@@ -15,48 +21,129 @@ export const register = async (req, res,next) => {
         await newUser.save();
         res.status(201).send("user has been created")
 
-    } catch(err) {
+    } catch (err) {
         next(err)
     }
 
 }
-export const login = async (req, res,next) => {
+export const login = async (req, res, next) => {
     try {
+        const user = await User.findOne({
+            $or: [{ username: req.body.username }, { email: req.body.username }]
+        });
 
-        const user = await User.findOne({ username: req.body.username })
+        if (!user) return next(createError(404, "User not found"));
 
-
-        if(!user) return next(createError(404,"user not found"));
-
-        const isCorrect = bcrypt.compareSync(req.body.password, user.password)
-        if (!isCorrect) return next(createError(404,"Wrong password or userna,e"))
+        const isCorrect = bcrypt.compareSync(req.body.password, user.password);
+        if (!isCorrect) return next(createError(401, "Wrong password or username/email"));
 
         const token = jwt.sign(
             {
                 id: user._id,
                 isSeller: user.isSeller,
             },
-            process.env.JWT_KEY
-        )
+            process.env.JWT_KEY,
+            { expiresIn: '24h' }
+        );
 
-        const { password, ...info } = user._doc
+        const { password, ...info } = user._doc;
         res.cookie("accessToken", token, {
             httpOnly: true,
         })
-        .status(200).send(info);
-
+            .status(200).send(info);
     } catch (err) {
-        res.status(500).send("Somehting is wrong")
+        res.status(500).send("Something is wrong");
     }
+};
 
-}
-
+export const googleAuth = async (req, res, next) => {
+    try {
+        // Verify the Google token
+        const { credential } = req.body;
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+        
+        const payload = ticket.getPayload();
+        
+        // Extract user info from the Google payload
+        const { email, name, picture, sub } = payload;
+        
+        // Try to find user by email or Google ID
+        let user = await User.findOne({ 
+            $or: [
+                { email },
+                { googleId: sub }
+            ] 
+        });
+        
+        if (!user) {
+            // Create a random password for the user (they won't use it)
+            const randomPassword = Math.random().toString(36).slice(-8);
+            const hashedPassword = bcrypt.hashSync(randomPassword, 5);
+            
+            // Generate a unique username based on name (removing spaces and adding random digits)
+            let username = name.replace(/\s+/g, '').toLowerCase();
+            
+            // Check if username exists
+            const existingUsername = await User.findOne({ username });
+            if (existingUsername) {
+                // Add random digits to make it unique
+                username = `${username}${Math.floor(Math.random() * 10000)}`;
+            }
+            
+            // Create a new user
+            user = new User({
+                username,
+                email,
+                password: hashedPassword,
+                img: picture,
+                country: "Bangladesh", // Required field, so we need a default
+                isSeller: false,
+                authProvider: 'google',
+                googleId: sub
+            });
+            
+            await user.save();
+        } else if (!user.googleId) {
+            // If user exists but doesn't have a googleId (registered via email), link the accounts
+            user.googleId = sub;
+            user.authProvider = 'google';
+            if (!user.img && picture) {
+                user.img = picture;
+            }
+            await user.save();
+        }
+        
+        // Generate JWT token
+        const token = jwt.sign(
+            {
+                id: user._id,
+                isSeller: user.isSeller,
+            },
+            process.env.JWT_KEY,
+            { expiresIn: '24h' }
+        );
+        
+        // Return user info and set cookie
+        const { password, ...info } = user._doc;
+        
+        res.cookie("accessToken", token, {
+            httpOnly: true,
+        }).status(200).send(info);
+        
+    } catch (err) {
+        console.error("Google auth error:", err);
+        next(createError(500, "Google authentication failed"));
+    }
+};
 
 export const logout = async (req, res) => {
     try {
-        res.clearCookie("accessToken",{
-            samesite:"None",            //Logout korar time e ekhane jhamela hoichilo..->None hobe
-            secure:true,
+        res.clearCookie("accessToken", {
+            samesite: "None",            //Logout korar time e ekhane jhamela hoichilo..->None hobe
+            secure: true,
         }).status(200).send("Logged Out");
 
     } catch {

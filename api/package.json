@@ -20,8 +20,10 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "fs-extra": "^11.3.0",
+    "google-auth-library": "^9.15.1",
     "mongoose": "^8.8.3",
     "pdfkit": "^0.16.0",
+    "punycode": "^2.3.1",
     "sslcommerz-lts": "^1.1.0"
   }
 }

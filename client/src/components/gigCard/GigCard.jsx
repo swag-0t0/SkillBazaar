@@ -28,22 +28,24 @@ const GigCard = ({ item }) => {
           ) : error ? (
             "Something Went Wrong"
           ) : (
-            <div className="user">
-              <img src={data.img || "../img/person.jpg"} alt="" />
-              <span>{data.username}</span>
-            </div>
+            <>
+              <div className="user">
+                <img src={data.img || "../img/person.jpg"} alt="" />
+                <span>{data.username}</span>
+              </div>
+              <div className="star">
+                <span>&#9733;</span>
+                <span>
+                  {item.starNumber > 0
+                    ? Math.round(item.totalStars / item.starNumber)
+                    : "Not Starred yet"}
+                </span>
+              </div>
+            </>
           )}
-
-          <p>{item.shortTitle}</p>
-          <div className="star">
-            <span>&#9733;</span>
-            <span>
-              {item.starNumber > 0
-                ? Math.round(item.totalStars / item.starNumber)
-                : "Not Starred yet"}
-            </span>
-          </div>
+          <p className="category">{item.shortTitle}</p>
         </div>
+
         <div className="details">
           <span className="heart">&#x2764;</span>
           <div className="price">

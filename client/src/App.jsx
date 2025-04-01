@@ -18,6 +18,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 import "./App.scss";
 
@@ -94,12 +95,13 @@ const App = () => {
     },
   ]);
 
+  //client id directly used instead of using env variable 
   return (
-    <>
+    <GoogleOAuthProvider clientId="668702441295-j1t2g985f9edoofgr79hn4iiqdq8hsh3.apps.googleusercontent.com">   
       <div>
         <RouterProvider router={router} />
       </div>
-    </>
+    </GoogleOAuthProvider>
   );
 };
 

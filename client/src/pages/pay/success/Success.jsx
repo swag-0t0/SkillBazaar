@@ -13,7 +13,7 @@ const Success = () => {
   const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
-    console.log("Receipt URL:", receiptUrl); // Debug log
+    //console.log("Receipt URL:", receiptUrl); // Debug log
   }, [receiptUrl]);
 
   const handleDownloadReceipt = async () => {

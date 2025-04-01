@@ -40,7 +40,7 @@ const TopSellers = () => {
       });
 
       setTopSellers(sortedSellers);
-      console.log("Sorted Sellers:", sortedSellers);
+     // console.log("Sorted Sellers:", sortedSellers);
     } catch (err) {
       console.error("Error fetching top sellers:", err);
       setError(err);

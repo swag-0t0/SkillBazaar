@@ -153,28 +153,36 @@ const Navbar = () => {
         {(active || pathname !== "/") && (
           <>
             <hr />
-            <div className="menu">
-              {[
-                "Graphics & Design",
-                "Video & Animation",
-                "Writing & Translation",
-                "AI Services",
-                "Digital Marketing",
-                "Music & Audio",
-                "Programming & Tech",
-                "Business",
-                "Lifestyle",
-              ]
-              // .map((category) => (
-              //   <Link
-              //     key={category}
-              //     className="link"
-              //     to={`/gigs?cat=${encodeURIComponent(category)}`}
-              //   >
-              //     {category}
-              //   </Link>
-              // ))
-              }
+            <div className="menu-container">
+              <div className="menu">
+                {[
+                  "Graphics & Design",
+                  "Video & Animation",
+                  "Writing & Translation",
+                  "AI Services",
+                  "Digital Marketing",
+                  "Music & Audio",
+                  "Programming & Tech",
+                  "Business",
+                  "Lifestyle",
+                  "Education & Training",
+                  "Health & Wellness",
+                  "Photography",
+                  "Social Media",
+                  "Data Entry",
+                  "Virtual Assistant"
+                ]
+                .map((category) => (
+                  <Link
+                    key={category}
+                    className="link"
+                    to={`/gigs?cat=${encodeURIComponent(category)}`}
+                  >
+                    {category}
+                  </Link>
+                ))
+                }
+              </div>
             </div>
             <hr />
           </>

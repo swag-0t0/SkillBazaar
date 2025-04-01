@@ -39,7 +39,16 @@ const userSchema = new Schema({
     default:false,
     
  },
-
+ authProvider: {
+    type: String,
+    enum: ['local', 'google', 'facebook'],
+    default: 'local'
+ },
+ googleId: {
+    type: String,
+    sparse: true,
+    unique: true
+ }
 },
 {
     timestamps:true,

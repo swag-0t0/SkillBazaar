@@ -19,7 +19,7 @@ const Pay = () => {
         .get(`/payment/payment-id?userId=${currentUser._id}`)
         .then((res) => {
           setId(res.data.gigId);
-          console.log("Fetched Gig ID:", res.data.gigId);
+         // console.log("Fetched Gig ID:", res.data.gigId);
         })
         .catch((error) => {
           console.error("Error fetching Gig ID:", error);
@@ -28,7 +28,7 @@ const Pay = () => {
   }, [paramId, currentUser._id]);
 
   useEffect(() => {
-    console.log("Gig ID:", id);
+    //console.log("Gig ID:", id);
   }, [id]);
 
   const [formData, setFormData] = useState({
@@ -71,7 +71,7 @@ const Pay = () => {
         gigId: id,
       };
 
-      console.log("Payment Data:", paymentData); // Log all the data in the console
+      //console.log("Payment Data:", paymentData); // Log all the data in the console
 
       // Step 1: Save payment data to the database
       const responsesave = await newRequst.post(

@@ -12,7 +12,7 @@ const fetchUser = async (id) => {
 };
 const Messages = () => {
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-  console.log(currentUser);
+ // console.log(currentUser);
   const { isLoading, error, data } = useQuery({
     queryKey: ["conversations"],
     queryFn: () =>
@@ -46,10 +46,10 @@ const Messages = () => {
   });
 
   const handleRead = (id) => {
-    console.log("Marking as read for ID:", id);
+   // console.log("Marking as read for ID:", id);
     mutation.mutate(id, {
       onSuccess: (data) => {
-        console.log("Mutation successful:", data);
+        //console.log("Mutation successful:", data);
         queryClient.invalidateQueries(["conversations"]);
       },
     });
