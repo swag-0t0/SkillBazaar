@@ -57,16 +57,29 @@ export const createGig = async (req, res, next) => {
 
 
 export const deleteGig = async (req, res, next) => {
-
     try {
-        //console.log(`Attempting to delete gig with id: ${req.params.id}`);
+        console.log(`Attempting to delete gig with id: ${req.params.id}`);
+        
         const gig = await Gig.findById(req.params.id);
-        //if(gig.userId !== req.id)  return next(createError(403,"You cann't delete!"))
+        
+        if (!gig) {
+            return next(createError(404, "Gig not found!"));
+        }
+        
+        // Make sure the user is authorized to delete this gig
+        if (gig.userId.toString() !== req.userId) {
+            return next(createError(403, "You can only delete your own gigs!"));
+        }
 
-        await Gig.findByIdAndDelete(req.params.id)
-        res.status(200).send("Gig Deleted Successfully!")
+        await Gig.findByIdAndDelete(req.params.id);
+        
+        res.status(200).json({
+            success: true,
+            message: "Gig deleted successfully!"
+        });
     } catch (error) {
-        next(error)
+        console.error("Error deleting gig:", error);
+        next(error);
     }
 }
 

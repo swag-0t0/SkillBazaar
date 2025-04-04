@@ -13,15 +13,13 @@ import Login from "./pages/login/Login.jsx";
 import Register from "./pages/register/Register.jsx";
 import Pay from "./pages/pay/pay.jsx";
 import Paymentsuccess from "./pages/pay/success/Success.jsx";
+import Profile from "./pages/profile/Profile.jsx";
 import {
   QueryClient,
   QueryClientProvider,
-  useQuery,
 } from "@tanstack/react-query";
 import { GoogleOAuthProvider } from '@react-oauth/google';
-
 import "./App.scss";
-
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 
 const App = () => {
@@ -91,13 +89,16 @@ const App = () => {
         { path: "/paymentsuccess/:tranId", 
           element: <Paymentsuccess /> 
         },
+        {
+          path: "/profile/:id",
+          element: <Profile />,
+        },
       ],
     },
   ]);
 
-  //client id directly used instead of using env variable 
   return (
-    <GoogleOAuthProvider clientId="668702441295-j1t2g985f9edoofgr79hn4iiqdq8hsh3.apps.googleusercontent.com">   
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>   
       <div>
         <RouterProvider router={router} />
       </div>

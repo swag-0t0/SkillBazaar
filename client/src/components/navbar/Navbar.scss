@@ -538,3 +538,22 @@
     }
   }
 }
+
+.username-link {
+  text-decoration: none;
+  color: inherit;
+  
+  &:hover {
+    text-decoration: underline;
+    color: #1dbf73;
+  }
+}
+
+// In the mobile sidebar, prevent the link from affecting the dropdown behavior
+.user-header .username-link {
+  pointer-events: none;
+  
+  @media (min-width: 769px) {
+    pointer-events: auto;
+  }
+}

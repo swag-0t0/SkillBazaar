@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Warning } from "@mui/icons-material";
 import "./Gig.scss";
 import { Slider } from "infinite-react-carousel";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import Reviews from "../../components/reviews/Reviews.jsx";
@@ -142,7 +142,12 @@ const Gig = () => {
                   src={dataUser?.img || "../img/person.jpg"}
                   alt=""
                 />
-                <span>{dataUser?.username}</span>
+                <Link
+                  to={`/profile/${dataUser?._id}`}
+                  className="username-link"
+                >
+                  <span>{dataUser?.username}</span>
+                </Link>
                 {!isNaN(data?.totalStars / data?.starNumber) && (
                   <div className="stars">
                     {Array(Math.round(data.totalStars / data.starNumber))
@@ -163,9 +168,9 @@ const Gig = () => {
                 className="slider"
                 slidesToShow={1}
                 arrowScroll={1}
-                touchThreshold={10} // Add this prop
-                swipe={true} // Add this prop
-                touchMove={true} // Add this prop
+                touchThreshold={10}
+                swipe={true}
+                touchMove={true}
               >
                 {data.images.map((img, index) => (
                   <img key={index} src={img} alt={`Image ${index + 1}`} />
@@ -194,6 +199,7 @@ const Gig = () => {
                   />
                   <div className="info">
                     <span>{dataUser?.username}</span>
+
                     {!isNaN(data.totalStars / data.starNumber) && (
                       <div className="stars">
                         {Array(Math.round(data.totalStars / data.starNumber))

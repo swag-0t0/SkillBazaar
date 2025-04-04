@@ -20,6 +20,10 @@ import ExploreIcon from "@mui/icons-material/Explore";
 import LanguageIcon from "@mui/icons-material/Language";
 import SellIcon from "@mui/icons-material/Sell";
 import CategoryIcon from "@mui/icons-material/Category";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import ChatIcon from "@mui/icons-material/Chat";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import SearchIcon from "@mui/icons-material/Search";
 
 const Navbar = () => {
   const [active, setActive] = useState(false);
@@ -29,6 +33,9 @@ const Navbar = () => {
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const { pathname } = useLocation();
+
+  // Use localStorage directly
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
   useEffect(() => {
     const isActive = () => {
@@ -56,7 +63,6 @@ const Navbar = () => {
     };
   }, [menuOpen]);
 
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -107,7 +113,9 @@ const Navbar = () => {
             {currentUser ? (
               <div className="user" onClick={() => setOpen(!open)}>
                 <img src={currentUser.img || "/img/person.jpg"} alt="User" />
+
                 <span>{currentUser?.username}</span>
+
                 {open && (
                   <div className="options">
                     {currentUser?.isSeller && (
@@ -125,6 +133,9 @@ const Navbar = () => {
                     </Link>
                     <Link to="/messages" className="link">
                       Messages
+                    </Link>
+                    <Link to={`/profile/${currentUser._id}`} className="link">
+                      Profile
                     </Link>
                     <Link to="/" className="link" onClick={handleLogout}>
                       Log Out
@@ -170,9 +181,8 @@ const Navbar = () => {
                   "Photography",
                   "Social Media",
                   "Data Entry",
-                  "Virtual Assistant"
-                ]
-                .map((category) => (
+                  "Virtual Assistant",
+                ].map((category) => (
                   <Link
                     key={category}
                     className="link"
@@ -180,8 +190,7 @@ const Navbar = () => {
                   >
                     {category}
                   </Link>
-                ))
-                }
+                ))}
               </div>
             </div>
             <hr />
@@ -200,7 +209,12 @@ const Navbar = () => {
               >
                 <div className="user-info">
                   <img src={currentUser.img || "/img/person.jpg"} alt="User" />
-                  <span className="username">{currentUser?.username}</span>
+                  <Link
+                    to={`/profile/${currentUser._id}`}
+                    className="username-link"
+                  >
+                    <span className="username">{currentUser?.username}</span>
+                  </Link>
                 </div>
                 {sidebarUserOpen ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
               </div>
@@ -241,6 +255,14 @@ const Navbar = () => {
                 >
                   <EmailIcon />
                   <span>Messages</span>
+                </Link>
+                <Link
+                  to={`/profile/${currentUser._id}`}
+                  className="sidebar-link"
+                  onClick={handleNavigation}
+                >
+                  <FavoriteBorderIcon />
+                  <span>Profile</span>
                 </Link>
                 <Link to="/" className="sidebar-link" onClick={handleLogout}>
                   <ExitToAppIcon />

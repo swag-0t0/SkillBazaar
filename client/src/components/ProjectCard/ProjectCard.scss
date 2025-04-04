@@ -335,3 +335,15 @@
     font-size: 10px;
   }
 }
+
+.username-link {
+  text-decoration: none;
+  color: inherit;
+  
+  &:hover {
+    .username {
+      text-decoration: underline;
+      color: #1dbf73;
+    }
+  }
+}

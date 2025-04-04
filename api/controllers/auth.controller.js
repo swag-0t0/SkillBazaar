@@ -47,12 +47,16 @@ export const login = async (req, res, next) => {
         );
 
         const { password, ...info } = user._doc;
+        
+        // Set cookie with better security options
         res.cookie("accessToken", token, {
             httpOnly: true,
-        })
-            .status(200).send(info);
+            secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
+            sameSite: 'lax', // Provides some CSRF protection
+            maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+        }).status(200).send(info);
     } catch (err) {
-        res.status(500).send("Something is wrong");
+        next(createError(500, "Something went wrong"));
     }
 };
 
@@ -129,8 +133,12 @@ export const googleAuth = async (req, res, next) => {
         // Return user info and set cookie
         const { password, ...info } = user._doc;
         
+        // Set cookie with better security options
         res.cookie("accessToken", token, {
             httpOnly: true,
+            secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
+            sameSite: 'lax', // Provides some CSRF protection
+            maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
         }).status(200).send(info);
         
     } catch (err) {
@@ -142,12 +150,10 @@ export const googleAuth = async (req, res, next) => {
 export const logout = async (req, res) => {
     try {
         res.clearCookie("accessToken", {
-            samesite: "None",            //Logout korar time e ekhane jhamela hoichilo..->None hobe
+            sameSite: "none",
             secure: true,
         }).status(200).send("Logged Out");
-
-    } catch {
-        res.status(500).send("Somehting is wrong")
+    } catch (err) {
+        next(createError(500, "Something went wrong"));
     }
-
 }

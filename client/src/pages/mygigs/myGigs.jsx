@@ -23,7 +23,8 @@ const MyGigs = () => {
 
   const mutation = useMutation({
     mutationFn: (id) => {
-      return newRequst.delete(`gigs/${id}`);
+     // console.log(`Deleting gig at endpoint: /gigs/${id}`);
+      return newRequst.delete(`/gigs/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["mygigs"]);
@@ -32,7 +33,6 @@ const MyGigs = () => {
   });
 
   const handleDelete = (id) => {
-    console.log(`Deleting gig at endpoint: gigs/${id}`);
     mutation.mutate(id);
   };
 

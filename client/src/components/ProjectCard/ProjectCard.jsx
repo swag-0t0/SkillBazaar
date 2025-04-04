@@ -3,6 +3,7 @@ import "./ProjectCard.scss";
 import StarIcon from '@mui/icons-material/Star';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
 import StarOutlineIcon from '@mui/icons-material/StarOutline';
+import { Link } from "react-router-dom";
 
 const ProjectCard = ({ seller }) => {
 
@@ -43,14 +44,18 @@ const ProjectCard = ({ seller }) => {
   return (
     <div className="projectCard">
       <div className="card-image">
-        <img
-          src={seller.avatar || 'https://via.placeholder.com/150'}
-          alt={`${seller.username || 'Seller'}'s avatar`}
-        />
+        <Link to={`/profile/${seller.id}`}>
+          <img
+            src={seller.avatar || 'https://via.placeholder.com/150'}
+            alt={`${seller.username || 'Seller'}'s avatar`}
+          />
+        </Link>
         </div>
       <div className="card-info">
         <div className="username-rating">
-          <h3 className="username">{seller.username || 'Unknown Seller'}</h3>
+          <Link to={`/profile/${seller.id}`} className="username-link">
+            <h3 className="username">{seller.username || 'Unknown Seller'}</h3>
+          </Link>
           {renderStars(seller.rating)}
         </div>
         <div className="stats">

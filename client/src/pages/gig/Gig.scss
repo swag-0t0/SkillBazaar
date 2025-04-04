@@ -722,3 +722,13 @@
     font-weight: 500;
   }
 }
+
+.username-link {
+  text-decoration: none;
+  color: inherit;
+  
+  &:hover {
+    text-decoration: underline;
+    color: #1dbf73;
+  }
+}
