@@ -15,21 +15,6 @@ const upload = async (file) => {
         console.log(err);
     }
 };
-const profileupload = async (file) => {
-    const data = new FormData();
-    data.append("file", file);
-    data.append("upload_preset", "Skillbazaar_profile");
-    data.append("folder", "skillbazaar/profile");
-  
-    try {
-      const res = await axios.post("https://api.cloudinary.com/v1_1/dixbr3qbn/image/upload", data);
-      const { secure_url } = res.data;
-      return secure_url;
-    } catch (err) {
-      console.log("Upload error:", err);
-      return null;
-    }
-  };
   
 
 export const uploadPDF = async (pdfFile) => {
@@ -55,7 +40,7 @@ export const uploadPDF = async (pdfFile) => {
             throw new Error(res.data.error.message);
         }
 
-        console.log("PDF Upload response:", res.data);
+       // console.log("PDF Upload response:", res.data);
         return res.data.secure_url; // Use secure_url for HTTPS
     } catch (err) {
         console.error("PDF Upload error details:", {

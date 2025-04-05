@@ -3,7 +3,9 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import "./profile.scss";
 import newRequst from "../../pages/utils/newRequst";
-import profileupload from "../../pages/utils/upload.js";
+import  profileupload  from "../utils/profileupload";
+import DeleteIcon from '@mui/icons-material/Delete';
+import { CloudUpload } from '@mui/icons-material'
 
 const Profile = () => {
   const { id } = useParams();
@@ -30,8 +32,8 @@ const Profile = () => {
     queryKey: ["profile", id],
     queryFn: () => newRequst.get(`/profile/${id}`).then((res) => res.data),
   });
-// console.log(data.user._id);
-// console.log(currentUser._id);
+  // console.log(data.user._id);
+  // console.log(currentUser._id);
   useEffect(() => {
     if (data && data.rating && data.rating.reviews) {
       const calculateRatingStats = () => {
@@ -139,28 +141,26 @@ const Profile = () => {
   const handleCreatePost = async (e) => {
     e.preventDefault();
     if (!newBlogPost.trim()) return;
-
+  
     try {
       setIsUploading(true);
       let imageUrl = null;
-
+  
       if (imageFile) {
-        // Upload image to Cloudinary
-        imageUrl = await profileupload(imageFile);
+        imageUrl = await profileupload(imageFile); // Frontend upload only
       }
-
+  
       await newRequst.post("/profile/blog", {
         content: newBlogPost,
-        image: imageUrl,
+        image: imageUrl // Send URL to backend
       });
-
+  
+      // Reset form
       setNewBlogPost("");
       setImageFile(null);
       setImagePreview(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-
+      if (fileInputRef.current) fileInputRef.current.value = "";
+  
       queryClient.invalidateQueries(["profile", id]);
     } catch (err) {
       console.error("Error creating post:", err);
@@ -168,7 +168,8 @@ const Profile = () => {
       setIsUploading(false);
     }
   };
- 
+  
+
   const handleDeletePost = async (postId) => {
     try {
       await newRequst.delete(`/profile/blog/${postId}`);
@@ -245,8 +246,8 @@ const Profile = () => {
       }
     }
   };
-console.log(data.user._id);
-console.log(currentUser._id);
+  console.log(data.user._id);
+  console.log(currentUser._id);
   return (
     <div className="profile">
       {/* Cover Photo */}
@@ -481,7 +482,7 @@ console.log(currentUser._id);
                         className="file-input"
                       />
                       <label htmlFor="imageUpload" className="upload-label">
-                        <i className="fas fa-image"></i> Add Image
+                        <i className="fas fa-image"></i> 
                       </label>
                       {imagePreview && (
                         <div className="image-preview-container">
@@ -512,12 +513,26 @@ console.log(currentUser._id);
               {blogs && blogs.length > 0 ? (
                 blogs.map((blog) => (
                   <div key={blog._id} className="blog-post">
-                    {currentUser._id === data.user._id && (
-                      <i
-                        className="fas fa-trash-alt delete-icon"
-                        onClick={() => handleDeletePost(blog._id)}
-                      />
-                    )}
+                    {currentUser &&
+                      data?.user?._id &&
+                      String(currentUser._id) === String(data.user._id) && (
+                        <i
+                          className="fas fa-trash-alt delete-icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeletePost(blog._id);
+                          }}
+                          style={{
+                            position: "absolute",
+                            top: "10px",
+                            right: "10px",
+                            color: "red",
+                            fontSize: "18px",
+                            cursor: "pointer",
+                            zIndex: 10,
+                          }}
+                        />
+                      )}
                     <div className="post-header">
                       <img
                         src={blog.userId.img || "/img/default-avatar.png"}

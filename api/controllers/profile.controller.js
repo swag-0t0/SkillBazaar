@@ -4,7 +4,6 @@ import Blog from "../models/blog.model.js";
 import Gig from "../models/gig.model.js";
 import Review from "../models/review.model.js";
 import createError from "../utils/createError.js";
-import uploadImage from "../../client/src/pages/utils/upload.js";
 
 export const getProfile = async (req, res, next) => {
   try {
@@ -97,35 +96,18 @@ export const updateProfile = async (req, res, next) => {
 
 export const createBlogPost = async (req, res, next) => {
   try {
-    let imageUrl = '';
-    
-    
-    if (req.body.image) {
-      try {
-        imageUrl = await uploadImage(req.body.image);
-      } catch (uploadError) {
-        console.error("Image upload error", uploadError);
-        return next(createError(400, "Uploading failed"));
-      }
-    }
-    
-   
     const newBlog = new Blog({
       userId: req.userId,
       content: req.body.content,
-      image: imageUrl
+      image: req.body.image // Expecting URL from frontend
     });
-    
-    const savedBlog = await newBlog.save();
-    
-    //await savedBlog.populate("userId", "username img");
 
+    const savedBlog = await newBlog.save();
     const populatedBlog = await Blog.findById(savedBlog._id)
       .populate('userId', 'username img');
       
     res.status(201).json(populatedBlog);
   } catch (err) {
-    console.error("blog post create error", err);
     next(err);
   }
 };
