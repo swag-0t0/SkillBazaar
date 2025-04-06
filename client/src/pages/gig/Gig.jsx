@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Warning } from "@mui/icons-material";
+import { Warning, ContentCopy } from "@mui/icons-material";
 import "./Gig.scss";
 import { Slider } from "infinite-react-carousel";
 import { useNavigate, useParams, Link } from "react-router-dom";
@@ -114,6 +114,13 @@ const Gig = () => {
     }
   };
 
+  const handleShare = () => {
+    const gigUrl = window.location.href;
+    navigator.clipboard.writeText(gigUrl).then(() => {
+      alert("Link copied to clipboard!");
+    });
+  };
+
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const isUserSeller = currentUser?._id === data?.userId;
 
@@ -126,10 +133,19 @@ const Gig = () => {
       ) : data ? (
         <div className="container">
           <div className="left">
-            <span className="breadCrumbs">
-              Skillbazaar &#8250; Graphics & Design
+            <span className="breadcrumbs">
+              <Link to="/" className="link">
+                SkillBazaar
+              </Link>
+              <Link
+                to={`/gigs?cat=${encodeURIComponent(data.catagory)}`}
+                className="link"
+              >
+                {data.catagory}
+              </Link>
+              &gt; {data.title}
             </span>
-            <h1>{data?.title} </h1>
+            <h1>{data.title}</h1>
 
             {isLoadingUser ? (
               "Loading.."
@@ -182,6 +198,14 @@ const Gig = () => {
 
             <h2>About the Gig</h2>
             <p style={{ whiteSpace: "pre-wrap" }}>{data?.desc}</p>
+
+            <div className="share-section">
+              <h3>Share this Gig</h3>
+              <button className="share-button" onClick={handleShare}>
+                <ContentCopy sx={{ fontSize: 18 }} />
+                <span>Copy Link</span>
+              </button>
+            </div>
 
             {isLoadingUser ? (
               "Loading.."

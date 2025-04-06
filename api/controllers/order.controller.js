@@ -144,6 +144,7 @@ export const handlePaymentSuccess = async (req, res, next) => {
       { $set: { isCompleted: true } },
       { new: true }
     );
+
     // Update gig sales count
     await Gig.findByIdAndUpdate(
       updatedOrder.gigId,
@@ -151,14 +152,12 @@ export const handlePaymentSuccess = async (req, res, next) => {
       { new: true }
     );
 
-
     console.log("Order updated successfully:");
 
     if (!updatedOrder) {
       console.error("Order not found for transaction:", tranId);
       return res.redirect(`${process.env.CLIENT_URL}/gig/${gigId}?payment_status=error`);
     }
-
 
     // Generate and store receipt URL
     const receiptUrl = await generateReceipt(updatedOrder);
@@ -170,8 +169,6 @@ export const handlePaymentSuccess = async (req, res, next) => {
       { $set: { receiptUrl } },
       { new: true }
     );
-
-
 
     // Redirect to success page with both parameters
     const redirectUrl = `${process.env.CLIENT_URL}/paymentsuccess/${tranId}?gigId=${gigId || updatedOrder.gigId}&receipt=${encodeURIComponent(receiptUrl)}`;
@@ -278,27 +275,37 @@ export const getOrder = async (req, res, next) => {
 };
 
 
-//Need to work on this popular ccategories
-
+//this fucntion takes the items of popular section of Featured component
 export const getPopularCategories = async (req, res, next) => {
   try {
-    // Aggregating to find the most ordered gigs
-    const mostOrderedGigs = await Order.aggregate([
-      { $group: { _id: "$gigId", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 4 }
+    const popularCategoriesPipeline = await Gig.aggregate([
+      {
+        $group: {
+          _id: { $toLower: "$catagory" }, 
+          totalSales: { $sum: "$sales" },
+          originalCategory: { $first: "$catagory" } 
+        }
+      },
+      {
+        $sort: { totalSales: -1 } 
+      },
+      {
+        $limit: 4
+      },
+      {
+        $project: {
+          _id: 0, // Exclude the default _id field
+          category: "$originalCategory" 
+        }
+      }
     ]).exec();
 
-    const gigIds = mostOrderedGigs.map(order => order._id);
-    const gigs = await Gig.find({ _id: { $in: gigIds } });
+    // Extract just the category names from the result objects
+    const categoryNames = popularCategoriesPipeline.map(item => item.category);
 
-    const categories = gigs.map(gig => gig.catagory);
-
-    // Ensure the categories are unique
-    const uniqueCategories = [...new Set(categories)];
-
-    res.status(200).json(uniqueCategories);
+    res.status(200).json(categoryNames);
   } catch (err) {
+    console.error("Error fetching popular categories by sales:", err); // Add specific log
     next(err);
   }
 };

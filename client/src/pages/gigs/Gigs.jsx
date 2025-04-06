@@ -12,6 +12,7 @@ const Gigs = () => {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const category = params.get("cat"); // Get category from URL parameter
+  const searchTerm = params.get("search"); // <-- Read the search term
   const [sort, setSort] = useState("best_selling");
   const [open, setOpen] = useState(false);
   const minRef = useRef();
@@ -19,22 +20,26 @@ const Gigs = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
-  // Add logging to debug category parameter
+  // Add logging to debug parameters
   //console.log("Category from URL:", category);
+  //console.log("Search term from URL:", searchTerm);
 
   const { isLoading, error, data, refetch } = useQuery({
-    queryKey: ["gigs", sort, minRef.current?.value, maxRef.current?.value, category],
+    // Add searchTerm to the queryKey
+    queryKey: ["gigs", sort, minRef.current?.value, maxRef.current?.value, category, searchTerm],
     queryFn: async () => {
       try {
         let url = `/gigs?`;
-        
+
+        // Add search term if present
+        if (searchTerm) url += `search=${encodeURIComponent(searchTerm)}&`;
         // Ensure category is properly encoded in the URL
         if (category) url += `category=${encodeURIComponent(category)}&`;
         if (sort) url += `sort=${sort}&`;
         if (minRef.current?.value) url += `min=${minRef.current.value}&`;
-        if (maxRef.current?.value) url += `max=${maxRef.current.value}`;
+        if (maxRef.current?.value) url += `max=${maxRef.current.value}&`; // Use & here
 
-        // Remove trailing '&' if present
+        
         url = url.replace(/&$/, '');
 
        // console.log("Fetching URL:", url);
@@ -46,15 +51,15 @@ const Gigs = () => {
         throw error;
       }
     },
-    // Enable refetch when category changes
+   
     refetchOnWindowFocus: false,
     enabled: true
   });
 
-  // Add effect to reset page when category changes
+  // Add effect to reset page when category or searchTerm changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [category]);
+  }, [category, searchTerm]); // Reset page on search term change too
 
   const reSort = (type) => {
     if (!["newest", "best_selling", "popular"].includes(type)) {

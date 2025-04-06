@@ -72,11 +72,11 @@
       @media (max-width: 768px) {
         width: 150px;
         height: 150px;
-        left: 0%;
+        left: 10%;
         top: 25%;
       }
 
-      @media (max-width: 480px) {
+      @media (max-width: 500px) {
         width: 120px;
         height: 120px;
         left: 10%;
@@ -87,6 +87,34 @@
         height: 100%;
         border-radius: 50%;
         object-fit: cover;
+      }
+
+      // Styles for the active indicator
+      .active-indicator {
+        position: absolute;
+        bottom: 10px; // Adjust position as needed
+        right: 10px; // Adjust position as needed
+        width: 20px; // Size of the circle
+        height: 20px;
+        background-color: #4CAF50; // Green color
+        border-radius: 50%;
+        border: 3px solid white; // White border to separate from image
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); // Subtle shadow
+        z-index: 11; // Ensure it's above the profile picture
+
+        @media (max-width: 1024px) { // Adjust size/position for smaller screens
+          width: 18px;
+          height: 18px;
+          bottom: 8px;
+          right: 8px;
+          border-width: 2px;
+        }
+        @media (max-width: 480px) {
+          width: 15px;
+          height: 15px;
+          bottom: 5px;
+          right: 5px;
+        }
       }
     }
 
@@ -238,6 +266,8 @@
         .description {
           margin: 20px 0;
           line-height: 1.6;
+          white-space: pre-wrap;
+          word-wrap: break-word;
         }
 
         .self-profile-note {
@@ -578,7 +608,6 @@
     }
 
     .blog-content {
-      
       .create-post {
         margin-bottom: 30px;
         padding: 15px;
@@ -599,7 +628,7 @@
       
             textarea {
               flex-grow: 1;
-              min-height: 40px;
+              min-height: 50px;
               max-height: 100px;
               border: 1px solid #e1e1e1;
               border-radius: 20px;
@@ -656,8 +685,8 @@
       
               .image-preview-container {
                 position: relative;
-                max-width: 120px;
-                max-height: 120px;
+                max-width: 80px;
+                max-height: 80px;
                 margin-left: 10px;
       
                 .image-preview {
@@ -702,15 +731,19 @@
               border: none;
               border-radius: 6px;
               cursor: pointer;
-              font-weight: 600;
+              font-weight: 400;
               font-size: 0.95rem;
               transition: all 0.2s;
-              min-width: 80px;
-      
+              width: 10%;
+            
+              @media (max-width: 480px) {
+                width: 20%;
+              }
+            
               &:hover {
                 background-color: #333;
               }
-      
+            
               &:disabled {
                 background-color: #ccc;
                 cursor: not-allowed;
@@ -723,17 +756,22 @@
       .blog-posts {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 15px;
+        max-width: 650px;
+        margin: 0 auto;
 
         .blog-post {
           background: white;
-          padding: 20px;
+          padding: 15px;
           border-radius: 8px;
-          box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
-          margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+          border: 1px solid #eee;
+          position: relative;
+          transition: transform 0.2s, box-shadow 0.2s;
 
           @media (max-width: 480px) {
-            padding: 15px;
+            padding: 12px;
+            border-radius: 6px;
           }
 
           .delete-icon {
@@ -742,60 +780,72 @@
             right: 10px;
             cursor: pointer;
             color: #ff4d4f;
-            font-size: 18px;
+            font-size: 16px;
             z-index: 2;
-            transition: color 0.2s;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
             &:hover {
-              color: darken(#ff4d4f, 10%);
+              color: #ff1a1f;
+              transform: scale(1.1);
             }
           }
+
           .post-header {
             display: flex;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 15px;
+            gap: 10px;
+            margin-bottom: 10px;
 
             img {
-              width: 45px;
-              height: 45px;
+              width: 40px;
+              height: 40px;
               border-radius: 50%;
               object-fit: cover;
-              border: 2px solid #f0f0f0;
+              border: 2px solid #f8f8f8;
+              transition: border-color 0.2s;
+
+              &:hover {
+                border-color: #e0e0e0;
+              }
 
               @media (max-width: 480px) {
-                width: 35px;
-                height: 35px;
+                width: 34px;
+                height: 34px;
               }
             }
 
             .post-info {
               h3 {
                 margin: 0;
-                font-size: 16px;
-
-                @media (max-width: 480px) {
-                  font-size: 14px;
-                }
+                font-size: 14px;
+                font-weight: 600;
+                color: #222;
               }
 
               span {
-                color: #666;
-                font-size: 14px;
-
-                @media (max-width: 480px) {
-                  font-size: 12px;
-                }
+                color: #888;
+                font-size: 12px;
+                display: block;
+                margin-top: 2px;
               }
 
               .username-link {
                 text-decoration: none;
                 color: inherit;
+                transition: color 0.2s;
 
                 &:hover {
                   h3 {
-                    text-decoration: underline;
-                    color: #1dbf73;
+                    color: #1a8cff;
+                    text-decoration: none;
                   }
                 }
               }
@@ -803,34 +853,44 @@
           }
 
           p {
-            margin: 0 0 15px 0;
-            line-height: 1.6;
-            font-size: 15px;
+            margin: 0 0 10px 0;
+            line-height: 1.55;
+            font-size: 14px;
+            color: #333;
+            word-wrap: break-word;
           }
 
           .post-image-container {
-            margin: 15px 0;
-            width: 100%;
-            border-radius: 8px;
+            margin: 10px 0;
+            border-radius: 6px;
             overflow: hidden;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            max-height: 350px;
 
             .post-image {
-              width: 100%;
-              max-height: 450px;
+              max-width: 100%;
+              max-height: 350px;
               object-fit: contain;
-              background-color: #f7f7f7;
+              border-radius: 6px;
+              transition: transform 0.3s;
               display: block;
+
+              &:hover {
+                transform: scale(1.02);
+              }
             }
           }
 
           .post-actions {
             display: flex;
-            align-items: center; // Align items properly
-            padding-top: 10px;
-            margin-top: 10px;
-            border-top: 1px solid #eee;
-            gap: 5px; // Adjust spacing
-
+            align-items: center;
+            padding-top: 8px;
+            margin-top: 8px;
+            border-top: 1px solid #f5f5f5;
+            gap: 6px;
+            width: 20%;
             button {
               background: none;
               border: none;
@@ -838,50 +898,150 @@
               cursor: pointer;
               display: flex;
               align-items: center;
-              gap: 3px; // Icon and text closer
-              padding: 4px 8px;
-              border-radius: 20px;
-              font-size: 13px;
-              transition: background 0.2s;
-              width: 5%;
-              @media (max-width: 480px) {
-                padding: 3px 6px;
-                font-size: 12px;
-              }
+              gap: 3px;
+              padding: 5px 8px;
+              border-radius: 6px;
+              font-size: 12px;
+              font-weight: 500;
+              transition: all 0.2s;
 
               &:hover {
-                background: #f5f5f5;
-                color: #000;
+                background: #f0f0f0;
+                color: #111;
               }
 
               i {
                 font-size: 14px;
+              }
+            }
+          }
 
-                @media (max-width: 480px) {
-                  font-size: 12px;
+          .reply-section {
+            margin-top: 12px;
+            padding: 12px;
+            background-color: #fcfcfc;
+            border-radius: 6px;
+            border: 1px solid #f0f0f0;
+
+            .reply-input-area {
+              display: flex;
+              align-items: flex-start;
+              gap: 6px;
+              margin-bottom: 12px;
+
+              textarea {
+                flex-grow: 1;
+                min-height: 38px;
+                max-height: 80px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                padding: 8px 10px;
+                resize: vertical;
+                font-size: 13px;
+                font-family: inherit;
+
+                &:focus {
+                  outline: none;
+                  border-color: #aaa;
                 }
               }
 
-              span {
-                @media (max-width: 480px) {
-                  display: none;
+              button {
+                padding: 6px;
+                background-color: transparent;
+                color: #555;
+                border: none;
+                border-radius: 50%;
+                cursor: pointer;
+                font-size: 20px;
+                transition: background-color 0.2s, color 0.2s;
+                height: 38px;
+                width: 38px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+
+                &:hover {
+                  background-color: rgba(0, 0, 0, 0.08);
+                  color: #000;
+                  transform: none;
+                }
+
+                &.cancel-reply-btn {
+                  color: #6c757d;
+                   &:hover {
+                      background-color: rgba(108, 117, 125, 0.1);
+                      color: #343a40;
+                   }
                 }
               }
             }
 
-            .reply-btn {
-              width: 8%;
-              span {
-                @media (min-width: 481px) {
-                  display: inline;
+            .existing-replies {
+              h4 {
+                margin-bottom: 8px;
+                font-size: 14px;
+                padding-bottom: 4px;
+              }
+
+              .reply {
+                padding: 8px 0;
+
+                &:last-child {
+                  border-bottom: none;
+                }
+
+                .reply-header {
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  margin-bottom: 4px;
+
+                  img {
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                  }
+
+                  .reply-info {
+                     strong {
+                       font-size: 13px;
+                       font-weight: 600;
+                       color: #333;
+                     }
+                     span {
+                       font-size: 11px;
+                       color: #888;
+                       margin-left: 6px;
+                     }
+                     .username-link{
+                         text-decoration: none;
+                         color: inherit;
+                         &:hover {
+                            text-decoration: underline;
+                         }
+                     }
+                  }
+                }
+
+                p {
+                  font-size: 13px;
+                  color: #444;
+                  line-height: 1.5;
+                  margin-left: 32px;
                 }
               }
+               p:empty {
+                 font-style: italic;
+                 color: #888;
+                 margin-left: 0;
+               }
             }
           }
         }
       }
-
-
     }
   }
 }

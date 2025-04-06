@@ -4,6 +4,7 @@ import Blog from "../models/blog.model.js";
 import Gig from "../models/gig.model.js";
 import Review from "../models/review.model.js";
 import createError from "../utils/createError.js";
+import mongoose from "mongoose";
 
 export const getProfile = async (req, res, next) => {
   try {
@@ -34,8 +35,13 @@ export const getProfile = async (req, res, next) => {
       };
     });
 
+    // Fetch blogs and populate userId AND comments with their userId
     const blogs = await Blog.find({ userId: user._id })
       .populate('userId', 'username img')
+      .populate({ // Populate comments within each blog post
+        path: 'comments.userId', // Changed 'replies.userId' to 'comments.userId'
+        select: 'username img _id' // Select fields for the user who commented
+      })
       .sort({ createdAt: -1 });
 
     // Calculate average rating
@@ -111,7 +117,25 @@ export const createBlogPost = async (req, res, next) => {
     next(err);
   }
 };
+export const deleteBlogPost = async (req, res, next) => {
+  try {
+    // Validate postId as a proper ObjectId using mongoose
+    const isValidObjectId = mongoose.isValidObjectId(req.params.id);
+    if (!isValidObjectId) {
+      return next(createError(400, "Invalid blog post ID"));
+    }
 
+    const blog = await Blog.findByIdAndDelete(req.params.id); 
+
+    if (!blog) {
+      return next(createError(404, "Blog post not found"));
+    }
+
+    res.status(200).json({ message: "Blog post deleted successfully" });
+  } catch (err) {
+    next(err);
+  }
+};
 export const voteBlogPost = async (req, res, next) => {
   try {
     const blog = await Blog.findById(req.params.id);
@@ -138,3 +162,32 @@ export const voteBlogPost = async (req, res, next) => {
     next(err);
   }
 }; 
+export const createBlogReply = async (req, res, next) => {
+  try {
+    const blog = await Blog.findById(req.params.blogId);
+    if (!blog) return next(createError(404, "Blog post not found"));
+
+    const newComment = {
+      userId: req.userId,
+      content: req.body.text,
+      createdAt: Date.now()
+    };
+
+    blog.comments.push(newComment);
+    await blog.save();
+
+    // Find the newly added comment to populate userId
+    const savedBlog = await Blog.findById(blog._id).populate({
+       path: 'comments.userId',
+       select: 'username img _id'
+    });
+    // Find the specific comment we just added
+    const populatedComment = savedBlog.comments.find(c => c.content === newComment.content && String(c.userId?._id) === req.userId && c.createdAt.getTime() === newComment.createdAt.getTime());
+
+
+    res.status(201).json(populatedComment || newComment);
+
+  } catch (err) {
+    next(err);
+  }
+};

@@ -36,9 +36,12 @@ const Featured = () => {
     setInput(suggestion);
     navigate(`/gigs?search=${suggestion}`);
   };
+
+  // Modified: Navigate using the 'cat' parameter for category filtering
   const handleCategoryClick = (catagory) => {
-    setInput(catagory);
-    navigate(`/gigs?search=${catagory}`);
+    // We don't need to set the input field when clicking a category filter
+    // setInput(catagory);
+    navigate(`/gigs?cat=${encodeURIComponent(catagory)}`); // Use 'cat' parameter
   };
 
   useEffect(() => {
@@ -47,6 +50,7 @@ const Featured = () => {
         const response = await axios.get(
           "http://localhost:8800/api/orders/popular-categories"
         );
+       // console.log(response.data);
         setPopularCategories(response.data);
       } catch (error) {
         console.error("Error fetching popular categories:", error);
@@ -79,19 +83,21 @@ const Featured = () => {
             Find the perfect free-<span>ল্যান্স</span> services for your
             business
           </h1>
+
+          
           <div className="search" ref={suggestionsRef}>
             <div className="searchInput">
               <i className="fas fa-search"></i>
               <input
                 type="text"
-                placeholder="Try building mobile app"
+                placeholder="Search gigs by Sellername/Title/Category"
                 onChange={(e) => setInput(e.target.value)}
                 value={input}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)} // Optional, but handled by handleClickOutside
               />
             </div>
-            <button onClick={handleSubmit}>Search</button>
+            <button onClick={handleSubmit}>Search</button>  
             {isFocused && suggestions.length > 0 && (
               <div className="suggestions">
                 {suggestions.map((suggestion, index) => (

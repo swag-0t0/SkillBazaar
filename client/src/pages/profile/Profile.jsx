@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import SendIcon from '@mui/icons-material/Send';
+import CloseIcon from '@mui/icons-material/Close';
 import "./profile.scss";
 import newRequst from "../../pages/utils/newRequst";
-import  profileupload  from "../utils/profileupload";
-import DeleteIcon from '@mui/icons-material/Delete';
-import { CloudUpload } from '@mui/icons-material'
+import profileupload from "../utils/profileupload";
+
 
 const Profile = () => {
   const { id } = useParams();
@@ -23,10 +24,13 @@ const Profile = () => {
     { stars: 2, count: 0, percentage: 0 },
     { stars: 1, count: 0, percentage: 0 },
   ]);
-  const [expandedGigs, setExpandedGigs] = useState({});
+
   const [expandedGigId, setExpandedGigId] = useState(null);
   const queryClient = useQueryClient();
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+  const [activeReplyPostId, setActiveReplyPostId] = useState(null);
+  const [replyText, setReplyText] = useState("");
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["profile", id],
@@ -141,26 +145,26 @@ const Profile = () => {
   const handleCreatePost = async (e) => {
     e.preventDefault();
     if (!newBlogPost.trim()) return;
-  
+
     try {
       setIsUploading(true);
       let imageUrl = null;
-  
+
       if (imageFile) {
         imageUrl = await profileupload(imageFile); // Frontend upload only
       }
-  
+
       await newRequst.post("/profile/blog", {
         content: newBlogPost,
         image: imageUrl // Send URL to backend
       });
-  
+
       // Reset form
       setNewBlogPost("");
       setImageFile(null);
       setImagePreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-  
+
       queryClient.invalidateQueries(["profile", id]);
     } catch (err) {
       console.error("Error creating post:", err);
@@ -168,12 +172,12 @@ const Profile = () => {
       setIsUploading(false);
     }
   };
-  
+
 
   const handleDeletePost = async (postId) => {
     try {
       await newRequst.delete(`/profile/blog/${postId}`);
-
+      alert("Post deleted successfully!");
       queryClient.invalidateQueries(["profile", id]);
     } catch (err) {
       console.error("Error deleting post:", err);
@@ -246,8 +250,33 @@ const Profile = () => {
       }
     }
   };
-  console.log(data.user._id);
-  console.log(currentUser._id);
+
+  // Function to open/close the reply section
+  const toggleReplySection = (blogId) => {
+    setActiveReplyPostId(activeReplyPostId === blogId ? null : blogId);
+    setReplyText(""); // Clear reply text when opening/closing
+  };
+
+  // Function to handle reply submission
+  const handleCreateReply = async (blogId) => {
+    if (!replyText.trim()) return;
+
+    try {
+      await newRequst.post(`/profile/blog/${blogId}/replies`, {
+        text: replyText,
+      });
+      setReplyText("");
+      setActiveReplyPostId(null); // Close reply section after posting
+      queryClient.invalidateQueries(["profile", id]); // Refetch profile data to show new reply
+      alert("Reply posted successfully!");
+    } catch (err) {
+      console.error("Error posting reply:", err);
+      alert("Failed to post reply. Please try again.");
+    }
+  };
+
+  // console.log(data.user._id);
+  // console.log(currentUser._id);
   return (
     <div className="profile">
       {/* Cover Photo */}
@@ -343,9 +372,8 @@ const Profile = () => {
                         {[1, 2, 3, 4, 5].map((star) => (
                           <i
                             key={star}
-                            className={`fas fa-star ${
-                              star <= validRating ? "filled" : ""
-                            }`}
+                            className={`fas fa-star ${star <= validRating ? "filled" : ""
+                              }`}
                           ></i>
                         ))}
                       </div>
@@ -393,9 +421,8 @@ const Profile = () => {
                               onClick={(e) => toggleGigDetails(gig._id, e)}
                             >
                               <i
-                                className={`fas fa-${
-                                  expandedGigId === gig._id ? "minus" : "plus"
-                                }`}
+                                className={`fas fa-${expandedGigId === gig._id ? "minus" : "plus"
+                                  }`}
                               ></i>
                             </button>
                           </h3>
@@ -465,7 +492,7 @@ const Profile = () => {
           <div className="blog-content">
             {currentUser?._id === id && (
               <div className="create-post">
-                <form onSubmit={handleCreatePost}>
+                <form onSubmit={handleCreatePost} className="create-post-form">
                   <textarea
                     value={newBlogPost}
                     onChange={(e) => setNewBlogPost(e.target.value)}
@@ -482,7 +509,7 @@ const Profile = () => {
                         className="file-input"
                       />
                       <label htmlFor="imageUpload" className="upload-label">
-                        <i className="fas fa-image"></i> 
+                        <i className="fas fa-image"></i>
                       </label>
                       {imagePreview && (
                         <div className="image-preview-container">
@@ -572,16 +599,61 @@ const Profile = () => {
                         <i className="fas fa-arrow-down"></i>
                         {blog.votes.downvotes.length}
                       </button>
-                      <button className="reply-btn">
+                      <button
+                        className="reply-btn"
+                        onClick={() => toggleReplySection(blog._id)}
+                      >
                         <i className="fas fa-reply"></i>
-                        Reply
+                         ({blog.comments?.length || 0})
                       </button>
                     </div>
+
+                    {activeReplyPostId === blog._id && (
+                      <div className="reply-section">
+                        <div className="reply-input-area">
+                          <textarea
+                            value={replyText}
+                            onChange={(e) => setReplyText(e.target.value)}
+                            placeholder="Write a comment..."
+                          />
+                          <button onClick={() => handleCreateReply(blog._id)} title="Post Comment">
+                            <SendIcon fontSize="inherit" />
+                          </button>
+                          <button className="cancel-reply-btn" onClick={() => toggleReplySection(blog._id)} title="Cancel">
+                            <CloseIcon fontSize="inherit" />
+                          </button>
+                        </div>
+                        <div className="existing-replies">
+                          <h4>Comments</h4>
+                          {blog.comments && blog.comments.length > 0 ? (
+                            blog.comments.map((comment, index) => (
+                              <div key={comment._id || index} className="reply">
+                                <div className="reply-header">
+                                  <img
+                                    src={comment.userId?.img || "/img/default-avatar.png"}
+                                    alt={comment.userId?.username}
+                                  />
+                                  <div className="reply-info">
+                                    <Link to={`/profile/${comment.userId?._id}`} className="username-link">
+                                     <strong>{comment.userId?.username || "User"}</strong>
+                                    </Link>
+                                    <span>{new Date(comment.createdAt).toLocaleString()}</span>
+                                  </div>
+                                </div>
+                                <p>{comment.content}</p>
+                              </div>
+                            ))
+                          ) : (
+                            <p>No comments yet.</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))
               ) : (
                 <div className="no-posts">
-                  <p>No posts yet. Be the first to share something!</p>
+                  <p>No posts yet,Visit again!</p>
                 </div>
               )}
             </div>

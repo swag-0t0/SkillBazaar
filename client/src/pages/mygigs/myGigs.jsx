@@ -1,12 +1,13 @@
 import React from "react";
 import "./myGigs.scss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import getCurrentUser from "../utils/getCurrentUser.js";
 import newRequst from "../utils/newRequst.js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 const MyGigs = () => {
   const currentUser = getCurrentUser();
+  const navigate = useNavigate();
  // console.log("Current User:", currentUser);
 
   const { isLoading, error, data} = useQuery({
@@ -32,8 +33,13 @@ const MyGigs = () => {
     onError: (error) => { console.error("Delete failed", error); },
   });
 
-  const handleDelete = (id) => {
+  const handleDelete = (e, id) => {
+    e.stopPropagation();
     mutation.mutate(id);
+  };
+
+  const handleRowClick = (id) => {
+    navigate(`/gig/${id}`);
   };
 
   return (
@@ -56,13 +62,13 @@ const MyGigs = () => {
                 <th>Image</th>
                 <th>Title</th>
                 <th>Price</th>
-                <th>Order</th>
+                <th>Sales</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {data.map((gig) => (
-                <tr key={gig._id}>
+                <tr key={gig._id} onClick={() => handleRowClick(gig._id)} style={{ cursor: 'pointer' }}>
                   <td>
                     <img
                       className="image"
@@ -78,7 +84,7 @@ const MyGigs = () => {
                       className="delete"
                       src="././img/delete.png"
                       alt="Delete"
-                      onClick={() => handleDelete(gig._id)}
+                      onClick={(e) => handleDelete(e, gig._id)}
                     />
                   </td>
                 </tr>

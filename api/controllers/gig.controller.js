@@ -1,4 +1,5 @@
 import Gig from "../models/gig.model.js"
+import User from "../models/user.model.js"; // Ensure User model is imported
 import jwt from "jsonwebtoken"
 import createError from "../utils/createError.js"
 
@@ -95,36 +96,61 @@ export const getGig = async (req, res, next) => {
 }
 export const getGigs = async (req, res, next) => {
     const q = req.query;
-    //console.log("Received sort parameter:", q); // Debug log
+    //console.log("Received query parameters:", q);
 
     try {
-        // Build filters object
-        const filters = {
-            // User filter
-            ...(q.userId && { userId: q.userId }),
-            // Category filter - make it case insensitive
-            ...(q.category && {
-                catagory: {
-                    $regex: new RegExp(q.category, "i")
-                }
-            }),
-            // Price range filter
-            ...((q.min || q.max) && {
-                price: {
-                    ...(q.min && { $gte: parseInt(q.min) }),
-                    ...(q.max && { $lte: parseInt(q.max) })
-                }
-            }),
-            // Search filter in title and description
-            ...(q.search && {
+        // Build the base filters object for non-search criteria
+        const baseFilters = {};
+        if (q.userId) {
+            baseFilters.userId = q.userId;
+        }
+        if (q.category) {
+            baseFilters.catagory = { $regex: new RegExp(q.category, "i") };
+        }
+        if (q.min || q.max) {
+            baseFilters.price = {};
+            if (q.min) baseFilters.price.$gte = parseInt(q.min);
+            if (q.max) baseFilters.price.$lte = parseInt(q.max);
+        }
+
+        // Prepare the main query object
+        let finalQuery = { ...baseFilters }; // Start with base filters
+
+        // Handle the search parameter separately
+        if (q.search) {
+            const searchRegex = new RegExp(q.search, "i");
+
+            // Find users matching the search term by username
+            const matchingUsers = await User.find({ username: searchRegex }).select('_id');
+            const matchingUserIds = matchingUsers.map(user => user._id.toString());
+
+            // Create the $or condition for search
+            const searchOrCondition = {
                 $or: [
-                    { title: { $regex: q.search, $options: "i" } },
-                    { desc: { $regex: q.search, $options: "i" } }
+                    { title: searchRegex },
+                    { catagory: searchRegex }, // Search in 'catagory' field
+                    { userId: { $in: matchingUserIds } } // Match gigs from found users
                 ]
-            })
-        };
-        //console.log("Applied filters:", filters);
-        // Determine sort order
+            };
+
+            // Combine search condition with base filters using $and
+            // If baseFilters is empty, finalQuery becomes just the searchOrCondition
+            if (Object.keys(baseFilters).length > 0) {
+                finalQuery = {
+                    $and: [
+                        baseFilters, // Existing non-search filters
+                        searchOrCondition // The search criteria
+                    ]
+                };
+            } else {
+                // If only search is provided, the $or is the entire query
+                finalQuery = searchOrCondition;
+            }
+        }
+
+        //console.log("Applied final query:", JSON.stringify(finalQuery, null, 2));
+
+        // Determine sort order (keep existing logic)
         let sortQuery = {};
         switch (q.sort) {
             case "newest":
@@ -137,14 +163,14 @@ export const getGigs = async (req, res, next) => {
                 sortQuery = { totalStars: -1 };
                 break;
             default:
-                sortQuery = { sales: -1 }; // Default to best_selling
+                sortQuery = { sales: -1 };
         }
 
-       // console.log("Applied sort query:", sortQuery);
+        // console.log("Applied sort query:", sortQuery);
 
-        const gigs = await Gig.find(filters)
+        const gigs = await Gig.find(finalQuery) // Use the final combined query
             .sort(sortQuery)
-            .collation({ locale: "en" }) // Add collation for proper string sorting
+            .collation({ locale: "en" })
             .exec();
 
         res.status(200).json(gigs);
