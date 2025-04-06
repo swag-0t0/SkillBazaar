@@ -32,6 +32,8 @@ const Profile = () => {
   const [activeReplyPostId, setActiveReplyPostId] = useState(null);
   const [replyText, setReplyText] = useState("");
 
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["profile", id],
     queryFn: () => newRequst.get(`/profile/${id}`).then((res) => res.data),
@@ -277,6 +279,18 @@ const Profile = () => {
   // Check if the currently logged-in user is viewing their own profile
   const isOwnProfile = currentUser?._id === id;
 
+  // --- Modal Handlers --- 
+  const openImageModal = () => {
+      if (user?.img) { // Only open if there's an image
+          setIsImageModalOpen(true);
+      }
+  };
+
+  const closeImageModal = () => {
+      setIsImageModalOpen(false);
+  };
+  // ----------------------
+
   // console.log(data.user._id);
   // console.log(currentUser._id);
   return (
@@ -288,7 +302,7 @@ const Profile = () => {
 
       {/* Profile Info */}
       <div className="profile-info">
-        <div className="profile-pic">
+        <div className="profile-pic" onClick={openImageModal} style={{ cursor: user?.img ? 'pointer' : 'default' }}>
           <img src={user?.img || "/img/default-avatar.png"} alt="Profile" />
         </div>
 
@@ -694,6 +708,17 @@ const Profile = () => {
           </div>
         ) : null}
       </div>
+
+      {/* --- Image Modal --- */}
+      {isImageModalOpen && (
+        <div className="image-modal-overlay" onClick={closeImageModal}>
+          <div className="image-modal-content" onClick={(e) => e.stopPropagation()}> {/* Prevent closing when clicking image */} 
+            <img src={user?.img} alt="Profile - Large View" />
+            <button className="close-modal-button" onClick={closeImageModal}>&times;</button>
+          </div>
+        </div>
+      )}
+      {/* ------------------- */}
     </div>
   );
 };

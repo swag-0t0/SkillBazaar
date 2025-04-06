@@ -45,7 +45,6 @@
     display: flex;
     align-items: flex-end;
     margin-bottom: 30px;
-    
 
     @media (max-width: 768px) {
       flex-direction: column;
@@ -63,6 +62,7 @@
       margin-right: 20px;
       z-index: 10;
       display: block;
+      cursor: pointer;
 
       @media (max-width: 1024px) {
         width: 180px;
@@ -97,13 +97,14 @@
         right: 10px; // Adjust position as needed
         width: 20px; // Size of the circle
         height: 20px;
-        background-color: #4CAF50; // Green color
+        background-color: #4caf50; // Green color
         border-radius: 50%;
         border: 3px solid white; // White border to separate from image
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); // Subtle shadow
         z-index: 11; // Ensure it's above the profile picture
 
-        @media (max-width: 1024px) { // Adjust size/position for smaller screens
+        @media (max-width: 1024px) {
+          // Adjust size/position for smaller screens
           width: 18px;
           height: 18px;
           bottom: 8px;
@@ -168,7 +169,6 @@
   }
 
   .content {
-    
     .info-content {
       display: flex;
       flex-direction: column;
@@ -360,7 +360,7 @@
             flex-direction: column;
             gap: 12px;
             padding: 10px;
-            
+
             .rating-bar-container {
               display: flex;
               align-items: center;
@@ -620,18 +620,18 @@
         background-color: #fff;
         border-radius: 8px;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      
+
         form {
           display: flex;
           flex-direction: column;
           gap: 15px;
-      
+
           .post-input-row {
             display: flex;
             align-items: center;
             gap: 15px;
             width: 100%;
-      
+
             textarea {
               flex-grow: 1;
               min-height: 50px;
@@ -643,7 +643,7 @@
               font-family: inherit;
               font-size: 0.95rem;
               background-color: #f0f2f5;
-              
+
               &:focus {
                 outline: none;
                 border-color: #1dbf73;
@@ -651,23 +651,23 @@
               }
             }
           }
-      
+
           .post-actions {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding-top: 10px;
             border-top: 1px solid #e1e1e1;
-      
+
             .image-upload {
               display: flex;
               align-items: center;
               gap: 10px;
-      
+
               .file-input {
                 display: none;
               }
-      
+
               .upload-label {
                 display: inline-flex;
                 align-items: center;
@@ -678,23 +678,23 @@
                 font-size: 0.9rem;
                 color: #65676b;
                 transition: all 0.2s;
-      
+
                 &:hover {
                   background-color: #f0f2f5;
                 }
-      
+
                 i {
                   color: #45bd62; // Green color for image icon
                   font-size: 1.2rem;
                 }
               }
-      
+
               .image-preview-container {
                 position: relative;
                 max-width: 80px;
                 max-height: 80px;
                 margin-left: 10px;
-      
+
                 .image-preview {
                   width: 100%;
                   height: 100%;
@@ -702,7 +702,7 @@
                   border-radius: 8px;
                   border: 1px solid #e1e1e1;
                 }
-      
+
                 .remove-image {
                   position: absolute;
                   top: -8px;
@@ -720,7 +720,7 @@
                   font-size: 10px;
                   padding: 0;
                   transition: all 0.2s;
-      
+
                   &:hover {
                     background-color: #ff4d4f;
                     color: white;
@@ -729,7 +729,7 @@
                 }
               }
             }
-      
+
             button[type="submit"] {
               padding: 8px 16px;
               background-color: #000;
@@ -741,15 +741,15 @@
               font-size: 0.95rem;
               transition: all 0.2s;
               width: 10%;
-            
+
               @media (max-width: 480px) {
                 width: 20%;
               }
-            
+
               &:hover {
                 background-color: #333;
               }
-            
+
               &:disabled {
                 background-color: #ccc;
                 cursor: not-allowed;
@@ -758,7 +758,7 @@
           }
         }
       }
-      
+
       .blog-posts {
         display: flex;
         flex-direction: column;
@@ -976,10 +976,10 @@
 
                 &.cancel-reply-btn {
                   color: #6c757d;
-                   &:hover {
-                      background-color: rgba(108, 117, 125, 0.1);
-                      color: #343a40;
-                   }
+                  &:hover {
+                    background-color: rgba(108, 117, 125, 0.1);
+                    color: #343a40;
+                  }
                 }
               }
             }
@@ -1012,23 +1012,23 @@
                   }
 
                   .reply-info {
-                     strong {
-                       font-size: 13px;
-                       font-weight: 600;
-                       color: #333;
-                     }
-                     span {
-                       font-size: 11px;
-                       color: #888;
-                       margin-left: 6px;
-                     }
-                     .username-link{
-                         text-decoration: none;
-                         color: inherit;
-                         &:hover {
-                            text-decoration: underline;
-                         }
-                     }
+                    strong {
+                      font-size: 13px;
+                      font-weight: 600;
+                      color: #333;
+                    }
+                    span {
+                      font-size: 11px;
+                      color: #888;
+                      margin-left: 6px;
+                    }
+                    .username-link {
+                      text-decoration: none;
+                      color: inherit;
+                      &:hover {
+                        text-decoration: underline;
+                      }
+                    }
                   }
                 }
 
@@ -1039,11 +1039,11 @@
                   margin-left: 32px;
                 }
               }
-               p:empty {
-                 font-style: italic;
-                 color: #888;
-                 margin-left: 0;
-               }
+              p:empty {
+                font-style: italic;
+                color: #888;
+                margin-left: 0;
+              }
             }
           }
         }
@@ -1102,6 +1102,69 @@
       p {
         margin: 0;
         line-height: 1.6;
+      }
+    }
+  }
+
+  // Styles for the image modal
+  .image-modal-overlay {
+    position: fixed; // Cover the whole screen
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7); // Semi-transparent background
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000; // Ensure it's on top
+    cursor: pointer; // Indicate clicking overlay closes it
+  }
+
+  .image-modal-content {
+    position: relative;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+
+    img {
+      max-width: 85%; // More reasonable max width
+      max-height: 85vh; // More reasonable max height
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease;
+
+      &:hover {
+        transform: scale(1.02); // Subtle zoom on hover
+      }
+    }
+
+    .close-modal-button {
+      position: absolute;
+      top: 15px;
+      right: 10px;
+      background-color: transparent;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 30px;
+      line-height: 36px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 10;
+
+      &:hover {
+        color: rgba(255, 0, 0, 0.8);
+        transform: scale(1.1);
       }
     }
   }
