@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import SendIcon from '@mui/icons-material/Send';
-import CloseIcon from '@mui/icons-material/Close';
+import SendIcon from "@mui/icons-material/Send";
+import CloseIcon from "@mui/icons-material/Close";
 import "./profile.scss";
-import newRequst from "../../pages/utils/newRequst";
+import newRequst from "../utils/newRequst";
 import profileupload from "../utils/profileupload";
-
+import getCurrentUser from "../utils/getCurrentUser";
 
 const Profile = () => {
   const { id } = useParams();
@@ -27,7 +27,7 @@ const Profile = () => {
 
   const [expandedGigId, setExpandedGigId] = useState(null);
   const queryClient = useQueryClient();
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  const currentUser = getCurrentUser();
 
   const [activeReplyPostId, setActiveReplyPostId] = useState(null);
   const [replyText, setReplyText] = useState("");
@@ -156,7 +156,7 @@ const Profile = () => {
 
       await newRequst.post("/profile/blog", {
         content: newBlogPost,
-        image: imageUrl // Send URL to backend
+        image: imageUrl, // Send URL to backend
       });
 
       // Reset form
@@ -172,7 +172,6 @@ const Profile = () => {
       setIsUploading(false);
     }
   };
-
 
   const handleDeletePost = async (postId) => {
     try {
@@ -275,6 +274,9 @@ const Profile = () => {
     }
   };
 
+  // Check if the currently logged-in user is viewing their own profile
+  const isOwnProfile = currentUser?._id === id;
+
   // console.log(data.user._id);
   // console.log(currentUser._id);
   return (
@@ -313,7 +315,18 @@ const Profile = () => {
         {activeTab === "info" ? (
           <div className="info-content">
             <div className="about-me">
-              <h2>About Me</h2>
+              <div className="about-me-header">
+                <h2>About Me</h2>
+                {/* Show Edit Profile Button only on own profile */}
+                {isOwnProfile && (
+                  <Link
+                    to={`/profile/edit/${currentUser._id}`}
+                    className="edit-profile-button"
+                  >
+                    Edit Profile
+                  </Link>
+                )}
+              </div>
               <div className="info-grid">
                 <div className="info-item">
                   <span>Name</span>
@@ -372,8 +385,9 @@ const Profile = () => {
                         {[1, 2, 3, 4, 5].map((star) => (
                           <i
                             key={star}
-                            className={`fas fa-star ${star <= validRating ? "filled" : ""
-                              }`}
+                            className={`fas fa-star ${
+                              star <= validRating ? "filled" : ""
+                            }`}
                           ></i>
                         ))}
                       </div>
@@ -421,8 +435,9 @@ const Profile = () => {
                               onClick={(e) => toggleGigDetails(gig._id, e)}
                             >
                               <i
-                                className={`fas fa-${expandedGigId === gig._id ? "minus" : "plus"
-                                  }`}
+                                className={`fas fa-${
+                                  expandedGigId === gig._id ? "minus" : "plus"
+                                }`}
                               ></i>
                             </button>
                           </h3>
@@ -603,8 +618,8 @@ const Profile = () => {
                         className="reply-btn"
                         onClick={() => toggleReplySection(blog._id)}
                       >
-                        <i className="fas fa-reply"></i>
-                         ({blog.comments?.length || 0})
+                        <i className="fas fa-reply"></i>(
+                        {blog.comments?.length || 0})
                       </button>
                     </div>
 
@@ -616,10 +631,17 @@ const Profile = () => {
                             onChange={(e) => setReplyText(e.target.value)}
                             placeholder="Write a comment..."
                           />
-                          <button onClick={() => handleCreateReply(blog._id)} title="Post Comment">
+                          <button
+                            onClick={() => handleCreateReply(blog._id)}
+                            title="Post Comment"
+                          >
                             <SendIcon fontSize="inherit" />
                           </button>
-                          <button className="cancel-reply-btn" onClick={() => toggleReplySection(blog._id)} title="Cancel">
+                          <button
+                            className="cancel-reply-btn"
+                            onClick={() => toggleReplySection(blog._id)}
+                            title="Cancel"
+                          >
                             <CloseIcon fontSize="inherit" />
                           </button>
                         </div>
@@ -630,14 +652,26 @@ const Profile = () => {
                               <div key={comment._id || index} className="reply">
                                 <div className="reply-header">
                                   <img
-                                    src={comment.userId?.img || "/img/default-avatar.png"}
+                                    src={
+                                      comment.userId?.img ||
+                                      "/img/default-avatar.png"
+                                    }
                                     alt={comment.userId?.username}
                                   />
                                   <div className="reply-info">
-                                    <Link to={`/profile/${comment.userId?._id}`} className="username-link">
-                                     <strong>{comment.userId?.username || "User"}</strong>
+                                    <Link
+                                      to={`/profile/${comment.userId?._id}`}
+                                      className="username-link"
+                                    >
+                                      <strong>
+                                        {comment.userId?.username || "User"}
+                                      </strong>
                                     </Link>
-                                    <span>{new Date(comment.createdAt).toLocaleString()}</span>
+                                    <span>
+                                      {new Date(
+                                        comment.createdAt
+                                      ).toLocaleString()}
+                                    </span>
                                   </div>
                                 </div>
                                 <p>{comment.content}</p>

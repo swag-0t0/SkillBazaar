@@ -14,6 +14,7 @@ import Register from "./pages/register/Register.jsx";
 import Pay from "./pages/pay/pay.jsx";
 import Paymentsuccess from "./pages/pay/success/Success.jsx";
 import Profile from "./pages/profile/Profile.jsx";
+import EditProfile from "./pages/editprofile/EditProfile.jsx";
 import {
   QueryClient,
   QueryClientProvider,
@@ -92,6 +93,10 @@ const App = () => {
         {
           path: "/profile/:id",
           element: <Profile />,
+        },
+        {
+          path: "/profile/edit/:id",
+          element: <EditProfile />,
         },
       ],
     },

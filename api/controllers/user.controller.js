@@ -44,6 +44,41 @@ export const getUser = async (req,res,next) => {
     }
   };
 
+// New function to update user details
+export const updateUser = async (req, res, next) => {
+  // Check if the authenticated user is the one being updated
+  if (req.userId !== req.params.id) {
+    return next(createError(403, "You can only update your own account!"));
+  }
+  try {
+    // Prepare fields to update, excluding password changes here
+    const updateData = { ...req.body };
+    delete updateData.password; // Prevent password update through this endpoint
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: updateData,
+      },
+      { new: true, runValidators: true } // Return updated doc & run schema validators
+    );
+
+    if (!updatedUser) {
+      return next(createError(404, "User not found"));
+    }
+
+    const { password, ...userInfo } = updatedUser._doc;
+    res.status(200).send(userInfo);
+
+  } catch (err) {
+    // Handle potential validation errors (e.g., unique email)
+    if (err.code === 11000) { // MongoDB duplicate key error
+        return next(createError(400, "Email or Username already exists."));
+    }
+    next(err);
+  }
+};
+
 export const getTopRatedSellers = async (req, res) => {
   try {
     // Add debug log for initial check
