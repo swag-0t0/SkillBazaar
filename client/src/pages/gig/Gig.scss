@@ -91,7 +91,13 @@
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         background-color: #f5f5f5;
         touch-action: pan-y pinch-zoom; // Add this line
-
+        .carousel-initialized{
+          button{        
+            &:hover{
+              background-color: rgba(0, 69, 159, 0.053);
+            }
+          }
+        }
         .slick-track {
           display: flex;
           align-items: center;

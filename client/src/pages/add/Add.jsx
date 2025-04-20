@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer, useState } from "react";
 import "./Add.scss";
 import { gigReducer, INITIAL_STATE } from "../../reducers/gigReducers";
-import upload from "../utils/upload";
+import upload, { uploadAudio } from "../utils/upload";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import newRequst from "../utils/newRequst";
@@ -14,6 +14,8 @@ const Add = () => {
   const [countdown, setCountdown] = useState(0);
   const [isCountingDown, setIsCountingDown] = useState(false);
   const [errors, setErrors] = useState({});
+  const [audioFile, setAudioFile] = useState(null);
+  const [audioPreview, setAudioPreview] = useState(null);
 
   const [state, dispatch] = useReducer(gigReducer, INITIAL_STATE);
 
@@ -53,23 +55,62 @@ const Add = () => {
     }
   };
 
+  const handleAudioChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setAudioFile(file);
+      setAudioPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const removeAudio = () => {
+    setAudioFile(null);
+    setAudioPreview(null);
+  };
+
   const handleUpload = async () => {
     setUploading(true);
     try {
-      const cover = await upload(singleFile);
+        const uploadedFiles = {};
+        
+        // Handle audio upload first
+        if (audioFile) {
+            //console.log("Attempting to upload audio file:", audioFile);
+            try {
+                const audioUrl = await uploadAudio(audioFile);
+                //console.log("Audio upload successful:", audioUrl);
+                uploadedFiles.audio = audioUrl; // Add audio URL to uploadedFiles
+            } catch (audioErr) {
+                console.error("Audio upload failed:", audioErr);
+            }
+        }
 
-      const images = await Promise.all(
-        [...files].map(async (file) => {
-          const url = await upload(file);
-          return url;
-        })
-      );
-      setUploading(false);
-      dispatch({ type: "ADD_IMAGES", payload: { cover, images } });
+        // Handle cover image
+        if (singleFile) {
+            const coverUrl = await upload(singleFile);
+            uploadedFiles.cover = coverUrl;
+        }
+        
+        // Handle additional images
+        if (files.length > 0) {
+            const imageUrls = await Promise.all(
+                [...files].map(file => upload(file))
+            );
+            uploadedFiles.images = imageUrls;
+        }
+
+        setUploading(false);
+        dispatch({ 
+            type: "ADD_IMAGES", 
+            payload: uploadedFiles
+        });
+        
+        console.log("All uploads completed:");
     } catch (err) {
-      console.log(err);
+        console.error("Upload error:", err);
+        setUploading(false);
     }
-  };
+};
 
 //  console.log(state);
 
@@ -78,19 +119,17 @@ const Add = () => {
 
   const mutation = useMutation({
     mutationFn: (gig) => {
-      // Combine gig data with userId
       const gigWithUserId = {
         ...gig,
         userId: currentUser._id,
       };
-      console.log("Submitting gig with data:", gigWithUserId);
       return newRequst.post("/gigs", gigWithUserId);
     },
     onSuccess: () => {
       setErrors({});
       queryClient.invalidateQueries(["myGigs"]);
       console.log("Gig created successfully");
-      navigate("/myGigs");
+      navigate("/myGigs"); // Only navigate here
     },
     onError: (error) => {
       if (error.response?.data?.errors) {
@@ -101,29 +140,45 @@ const Add = () => {
   });
 
   const handleSubmit = () => {
-    console.log("create clicked");
-    mutation.mutate(state);
-    navigate("/myGigs");
-  };
+    const gigData = {
+        ...state,
+        audio: state.audio // Ensure audio URL is included
+    };
+    //console.log("Submitting gig data:", gigData); // Add this log
+    mutation.mutate(gigData);
+};
 
   const startCountdownAndSubmit = (e) => {
     e.preventDefault();
 
-    // Check if cover image is uploaded
-    if (!state.cover) {
-      setErrors((prev) => ({
-        ...prev,
-        cover: "Please upload a cover image first",
-      }));
+    // Required fields validation
+    const requiredFields = {
+      title: "Title is required",
+      catagory: "Category is required",
+      cover: "Cover image is required",
+      desc: "Description is required",
+      shortTitle: "Service title is required",
+      shortDesc: "Short description is required",
+      deliveryTime: "Delivery time is required",
+      revisionNumber: "Revision number is required",
+      price: "Price is required"
+    };
+
+    const newErrors = {};
+    Object.keys(requiredFields).forEach(field => {
+      if (!state[field]) {
+        newErrors[field] = requiredFields[field];
+      }
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    // Clear any existing cover error
-    setErrors((prev) => {
-      const newErrors = { ...prev };
-      delete newErrors.cover;
-      return newErrors;
-    });
+    // Prevent multiple submissions
+    if (isCountingDown) return;
 
     setCountdown(15);
     setIsCountingDown(true);
@@ -133,8 +188,6 @@ const Add = () => {
         if (prev <= 1) {
           clearInterval(timer);
           setIsCountingDown(false);
-          // Actually submit the gig after countdown
-          handleSubmit();
           return 0;
         }
         return prev - 1;
@@ -170,10 +223,16 @@ const Add = () => {
                 name="title"
                 placeholder="e.g. I will do something I'm really good at"
                 onChange={handleChange}
+                className={errors.title ? "error-input" : ""}
               />
               {errors.title && <span className="error">{errors.title}</span>}
               <label htmlFor="">Category</label>
-              <select name="catagory" id="catagory" onChange={handleChange}>
+              <select 
+                name="catagory" 
+                id="catagory" 
+                onChange={handleChange}
+                className={errors.catagory ? "error-input" : ""}
+              >
                 <option value="Logo Design">Logo Design</option>
                 <option value="Illustration">Illustration</option>
                 <option value="Web Development">Web Development</option>
@@ -204,13 +263,28 @@ const Add = () => {
                     onChange={(e) => setFiles(e.target.files)}
                   />
                 </div>
+              <div className="Audio">
+                <label htmlFor="audioUpload">Add Audio (Optional)</label>
+                <input
+                  type="file"
+                  id="audioUpload"
+                  accept="audio/*"
+                  onChange={handleAudioChange}
+                />
+                {audioPreview && (
+                  <div className="audio-preview">
+                    <audio controls src={audioPreview} />
+                    <button onClick={removeAudio}>X</button>
+                  </div>
+                )}
+              </div>
                 <button onClick={handleUpload}>
                   {" "}
                   {uploading ? "Uploading.." : "Upload"}
                 </button>
                 {state.cover && (
                   <div className="upload-success">
-                    ✓ Cover image uploaded successfully
+                    ✓ uploaded successfully
                   </div>
                 )}
               </div>
@@ -223,6 +297,7 @@ const Add = () => {
                 rows="16"
                 onChange={handleChange}
                 style={{ whiteSpace: "pre-wrap" }}
+                className={errors.desc ? "error-input" : ""}
               ></textarea>
               {errors.desc && <span className="error">{errors.desc}</span>}
             </div>
@@ -233,7 +308,9 @@ const Add = () => {
                 name="shortTitle"
                 placeholder="e.g. One-page web design"
                 onChange={handleChange}
+                className={errors.shortTitle ? "error-input" : ""}
               />
+              {errors.shortTitle && <span className="error">{errors.shortTitle}</span>}
               <label htmlFor="">Short Description</label>
               <textarea
                 name="shortDesc"
@@ -242,19 +319,25 @@ const Add = () => {
                 cols="30"
                 rows="10"
                 onChange={handleChange}
+                className={errors.shortDesc ? "error-input" : ""}
               ></textarea>
+              {errors.shortDesc && <span className="error">{errors.shortDesc}</span>}
               <label htmlFor="">Delivery Time (e.g. 3 days)</label>
               <input
                 type="number"
                 name="deliveryTime"
                 onChange={handleChange}
+                className={errors.deliveryTime ? "error-input" : ""}
               />
+              {errors.deliveryTime && <span className="error">{errors.deliveryTime}</span>}
               <label htmlFor="">Revision Number</label>
               <input
                 type="number"
                 name="revisionNumber"
                 onChange={handleChange}
+                className={errors.revisionNumber ? "error-input" : ""}
               />
+              {errors.revisionNumber && <span className="error">{errors.revisionNumber}</span>}
               <label htmlFor="">Add Features</label>
               <form action="" className="add-item" onSubmit={handleFeature}>
                 <input
@@ -284,19 +367,26 @@ const Add = () => {
               </div>
 
               <label htmlFor="">Price</label>
-              <input type="number" name="price" onChange={handleChange} />
+              <input 
+                type="number" 
+                name="price" 
+                onChange={handleChange} 
+                className={errors.price ? "error-input" : ""}
+              />
               {errors.price && <span className="error">{errors.price}</span>}
             </div>
           </div>
           <div className="create-button-container">
             <button
               onClick={startCountdownAndSubmit}
-              disabled={uploading || isCountingDown}
+              disabled={uploading || isCountingDown || mutation.isLoading}
             >
               {isCountingDown
                 ? `Creating in ${countdown}s...`
                 : uploading
                 ? "Please wait..."
+                : mutation.isLoading
+                ? "Creating..."
                 : "Create Gig"}
             </button>
           </div>

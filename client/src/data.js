@@ -24,6 +24,12 @@ export const cards = [
     img: "https://images.pexels.com/photos/3710191/pexels-photo-3710191.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
   },
   {
+    id: 4,
+    title: "Voice Over",
+    desc: "Enhance your content",
+    img: "https://images.pexels.com/photos/3710191/pexels-photo-3710191.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+  },
+  {
     id: 5,
     title: "Animation",
     desc: "present your ideas",

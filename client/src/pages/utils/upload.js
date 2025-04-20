@@ -20,9 +20,9 @@ const upload = async (file) => {
 export const uploadPDF = async (pdfFile) => {
     const data = new FormData();
     data.append("file", pdfFile);
-    data.append("upload_preset", "Skillbazaar_receipts"); // Use the same preset as image upload
-    data.append("resource_type", "raw"); // Important for PDF uploads
-    data.append("folder", "skillbazaar/paycheque"); // Specify the subfolder path
+    data.append("upload_preset", "Skillbazaar_receipts"); 
+    data.append("resource_type", "raw"); // for PDF uploads
+    data.append("folder", "skillbazaar/paycheque"); //  subfolder path
 
     try {
         const res = await axios.post(
@@ -52,5 +52,40 @@ export const uploadPDF = async (pdfFile) => {
     }
 };
 
+export const uploadAudio = async (audioFile) => {
+    if (!audioFile) {
+        throw new Error("No audio file provided");
+    }
+
+    // Create form data
+    const data = new FormData();
+    data.append("file", audioFile);
+    data.append("upload_preset", "skillbazaar_audio"); // Verify this preset exists in Cloudinary
+    data.append("resource_type", "auto"); // Changed from 'video' to 'auto' for better file type detection
+    data.append("folder", "skillbazaar/audio");
+
+    try {
+        const res = await axios.post(
+            "https://api.cloudinary.com/v1_1/dixbr3qbn/upload", // Changed endpoint
+            data,
+            {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            }
+        );
+
+        if (res.data.error) {
+            console.error("Cloudinary Upload Error:", res.data.error);
+            throw new Error(res.data.error.message);
+        }
+
+        console.log("Audio upload success:", res.data);
+        return res.data.secure_url;
+    } catch (err) {
+        console.error("Audio Upload error:", err.response?.data || err.message);
+        throw err;
+    }
+};
 
 export default upload;

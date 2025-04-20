@@ -25,6 +25,7 @@ export const gigReducer = (state, action) => {
           ...state,
           cover: action.payload.cover,
           images: action.payload.images,
+          audio: action.payload.audio 
         };
       case "ADD_FEATURE":
         return {

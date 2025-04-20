@@ -171,7 +171,7 @@ const Gig = () => {
                       .map((item, i) => (
                         <span key={i}>&#9733;</span>
                       ))}
-                    <span>{Math.round(data.totalStars / data.starNumber)}</span>
+                    {/* <span>{Math.round(data.totalStars / data.starNumber)}</span> */}
                   </div>
                 )}
               </div>
@@ -194,6 +194,17 @@ const Gig = () => {
               </Slider>
             ) : (
               <p>No images available</p>
+            )}
+
+            {data?.audio && (
+              <div className="Audio">
+                <h3>Audio Preview</h3>
+                <audio controls>
+                  <source src={data.audio} type="audio/mpeg" />
+                  <source src={data.audio} type="audio/wav" />
+                  Your browser does not support the audio element.
+                </audio>
+              </div>
             )}
 
             <h2>About the Gig</h2>

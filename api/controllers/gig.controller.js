@@ -34,6 +34,7 @@ export const createGig = async (req, res, next) => {
         sales: 0, 
         totalStars: 0, 
         starNumber: 0, 
+        audio: req.body.audio, 
         ...req.body,
         createdAt: new Date(), 
     });

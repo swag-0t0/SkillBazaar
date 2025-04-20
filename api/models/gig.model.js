@@ -63,6 +63,10 @@ const GigSchema = new Schema(
       type: Number,
       default: 0,
     },
+    audio: {
+      type: String,
+      required: false
+    },
   },
   {
     timestamps: true,

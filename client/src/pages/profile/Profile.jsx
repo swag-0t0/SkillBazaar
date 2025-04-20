@@ -263,16 +263,27 @@ const Profile = () => {
     if (!replyText.trim()) return;
 
     try {
-      await newRequst.post(`/profile/blog/${blogId}/replies`, {
+      const response = await newRequst.post(`/profile/blog/${blogId}/replies`, {
         text: replyText,
       });
-      setReplyText("");
-      setActiveReplyPostId(null); // Close reply section after posting
-      queryClient.invalidateQueries(["profile", id]); // Refetch profile data to show new reply
-      alert("Reply posted successfully!");
+      
+      if (response.data) {
+        setReplyText("");
+        setActiveReplyPostId(null);
+        queryClient.invalidateQueries(["profile", id]);
+      }
+      
     } catch (err) {
-      console.error("Error posting reply:", err);
-      alert("Failed to post reply. Please try again.");
+      // Only show error alert if the query invalidation fails
+      if (!err.response || err.response.status !== 201) {
+        console.error("Error posting reply:", err);
+        alert("Failed to post reply. Please try again.");
+      } else {
+      
+        setReplyText("");
+        setActiveReplyPostId(null);
+        queryClient.invalidateQueries(["profile", id]);
+      }
     }
   };
 

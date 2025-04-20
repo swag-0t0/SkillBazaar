@@ -18,15 +18,15 @@ export const getProfile = async (req, res, next) => {
 
     // Fetch gigs with populated reviews
     const gigs = await Gig.find({ userId: user._id });
-    
+
     // Fetch all reviews for the user's gigs
     const gigIds = gigs.map(gig => gig._id);
     const reviews = await Review.find({ gigId: { $in: gigIds } })
       .populate('userId', 'username img');
-      
+
     // Attach reviews to their respective gigs
     const gigsWithReviews = gigs.map(gig => {
-      const gigReviews = reviews.filter(review => 
+      const gigReviews = reviews.filter(review =>
         review.gigId.toString() === gig._id.toString()
       );
       return {
@@ -47,16 +47,16 @@ export const getProfile = async (req, res, next) => {
     // Calculate average rating
     let totalRating = 0;
     let ratingCount = 0;
-    
+
     reviews.forEach(review => {
       totalRating += review.star;
       ratingCount++;
     });
-    
+
     let rawAverageRating = ratingCount > 0 ? (totalRating / ratingCount) : 0;
     // Apply validation to ensure the rating is a valid number between 0 and 5
     const validRating = isNaN(rawAverageRating) ? 0 : Math.max(0, Math.min(rawAverageRating, 5));
-    
+
     // Count reviews by rating for statistics
     const ratingStats = [0, 0, 0, 0, 0]; // Index 0 = 1 star, Index 4 = 5 stars
     reviews.forEach(review => {
@@ -111,7 +111,7 @@ export const createBlogPost = async (req, res, next) => {
     const savedBlog = await newBlog.save();
     const populatedBlog = await Blog.findById(savedBlog._id)
       .populate('userId', 'username img');
-      
+
     res.status(201).json(populatedBlog);
   } catch (err) {
     next(err);
@@ -125,7 +125,7 @@ export const deleteBlogPost = async (req, res, next) => {
       return next(createError(400, "Invalid blog post ID"));
     }
 
-    const blog = await Blog.findByIdAndDelete(req.params.id); 
+    const blog = await Blog.findByIdAndDelete(req.params.id);
 
     if (!blog) {
       return next(createError(404, "Blog post not found"));
@@ -161,7 +161,7 @@ export const voteBlogPost = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-}; 
+};
 export const createBlogReply = async (req, res, next) => {
   try {
     const blog = await Blog.findById(req.params.blogId);
@@ -178,8 +178,8 @@ export const createBlogReply = async (req, res, next) => {
 
     // Find the newly added comment to populate userId
     const savedBlog = await Blog.findById(blog._id).populate({
-       path: 'comments.userId',
-       select: 'username img _id'
+      path: 'comments.userId',
+      select: 'username img _id'
     });
     // Find the specific comment we just added
     const populatedComment = savedBlog.comments.find(c => c.content === newComment.content && String(c.userId?._id) === req.userId && c.createdAt.getTime() === newComment.createdAt.getTime());
