@@ -6,6 +6,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import Reviews from "../../components/reviews/Reviews.jsx";
+import SimilarGigs from "../../components/similargigs/SimilarGigs.jsx";
 
 const Gig = () => {
   const { id } = useParams();
@@ -58,6 +59,12 @@ const Gig = () => {
 
   //naviagate to expected user conversation page
   const handleContinue = () => {
+    if (!currentUser) {
+      // Show alert and navigate to login
+      alert("Please log in first to continue with the purchase.");
+      navigate("/login", { state: { from: `/gig/${id}` } }); // Store the current page URL
+      return;
+    }
     navigate(`/pay/${id}`);
   };
 
@@ -121,6 +128,20 @@ const Gig = () => {
     });
   };
 
+  const handleProfileClick = (e, userId) => {
+    e.preventDefault();
+    
+    if (!currentUser) {
+      alert("Please log in first to view seller profile.");
+      navigate("/login", { 
+        state: { from: `/profile/${userId}` }
+      });
+      return;
+    }
+    
+    navigate(`/profile/${userId}`);
+  };
+
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const isUserSeller = currentUser?._id === data?.userId;
 
@@ -158,12 +179,13 @@ const Gig = () => {
                   src={dataUser?.img || "../img/person.jpg"}
                   alt=""
                 />
-                <Link
-                  to={`/profile/${dataUser?._id}`}
+                <a
+                  href={`/profile/${dataUser?._id}`}
+                  onClick={(e) => handleProfileClick(e, dataUser?._id)}
                   className="username-link"
                 >
                   <span>{dataUser?.username}</span>
-                </Link>
+                </a>
                 {!isNaN(data?.totalStars / data?.starNumber) && (
                   <div className="stars">
                     {Array(Math.round(data.totalStars / data.starNumber))
@@ -290,6 +312,11 @@ const Gig = () => {
 
             <Reviews gigId={id}></Reviews>
             {/*Eita pass korchilam na jonno jhamela hocchilo vaii*/}
+
+            {/* Add Similar Gigs section */}
+            {data?.catagory && (
+              <SimilarGigs category={data.catagory} currentGigId={id} />
+            )}
           </div>
           <div className="right">
             <div className="price">

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import newRequst from '../utils/newRequst';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import "./Login.scss";
 import { GoogleLogin } from '@react-oauth/google';
 
@@ -14,6 +14,7 @@ const Login = () => {
   });
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const validateForm = () => {
     const errors = {
@@ -37,7 +38,7 @@ const Login = () => {
     try {
       const res = await newRequst.post("/auth/login", { username, password });
       localStorage.setItem('currentUser', JSON.stringify(res.data));
-      navigate("/");
+      handleLoginSuccess();
     } catch (err) {
       console.error("Login error:", err);
       // Handle different error scenarios
@@ -59,7 +60,7 @@ const Login = () => {
       });
       
       localStorage.setItem('currentUser', JSON.stringify(res.data));
-      navigate("/");
+      handleLoginSuccess();
     } catch (err) {
       console.error("Google login error:", err);
       if (err.response && err.response.data) {
@@ -91,6 +92,12 @@ const Login = () => {
 
   const handleFacebookLogin = () => {
     // Implement Facebook login functionality
+  };
+
+  const handleLoginSuccess = () => {
+    // Redirect to the page user came from, or home if none specified
+    const redirectTo = location.state?.from || '/';
+    navigate(redirectTo);
   };
 
   return (

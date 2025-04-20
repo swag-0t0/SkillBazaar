@@ -3,15 +3,30 @@ import "./ProjectCard.scss";
 import StarIcon from '@mui/icons-material/Star';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
 import StarOutlineIcon from '@mui/icons-material/StarOutline';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom"; // Add useNavigate
 
 const ProjectCard = ({ seller }) => {
+  const navigate = useNavigate(); // Initialize navigate
 
+  const handleProfileClick = (e, userId) => {
+    e.preventDefault();
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+    if (!currentUser) {
+      alert("Please log in first to view seller profile.");
+      navigate("/login", {
+        state: { from: `/profile/${userId}` }
+      });
+      return;
+    }
+
+    navigate(`/profile/${userId}`);
+  };
 
   if (!seller) {
     return <div className="projectCard">No seller information available</div>;
   }
-//  console.log("again checking seller", seller);
+
   const renderStars = (ratingStr) => {
     const rating = parseFloat(ratingStr || '0');
     const validRating = isNaN(rating) ? 0 : Math.max(0, Math.min(rating, 5));
@@ -44,18 +59,22 @@ const ProjectCard = ({ seller }) => {
   return (
     <div className="projectCard">
       <div className="card-image">
-        <Link to={`/profile/${seller.id}`}>
+        <a href={`/profile/${seller.id}`} onClick={(e) => handleProfileClick(e, seller.id)}>
           <img
             src={seller.avatar || 'https://via.placeholder.com/150'}
             alt={`${seller.username || 'Seller'}'s avatar`}
           />
-        </Link>
-        </div>
+        </a>
+      </div>
       <div className="card-info">
         <div className="username-rating">
-          <Link to={`/profile/${seller.id}`} className="username-link">
+          <a 
+            href={`/profile/${seller.id}`} 
+            onClick={(e) => handleProfileClick(e, seller.id)}
+            className="username-link"
+          >
             <h3 className="username">{seller.username || 'Unknown Seller'}</h3>
-          </Link>
+          </a>
           {renderStars(seller.rating)}
         </div>
         <div className="stats">
@@ -65,8 +84,8 @@ const ProjectCard = ({ seller }) => {
           <p className="success-rate">
             Success Rate: <span>{seller.successRate || '0'}%</span>
           </p>
+        </div>
       </div>
-    </div>
     </div>
   );
 };

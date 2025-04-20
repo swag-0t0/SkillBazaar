@@ -1,10 +1,12 @@
 import React from "react";
 import "./GigCard.scss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../../pages/utils/newRequst";
 
 const GigCard = ({ item }) => {
+  const navigate = useNavigate();
+
   const { isPending, error, data } = useQuery({
     queryKey: ["gigUser", item.userId],
     queryFn: () =>
@@ -13,6 +15,21 @@ const GigCard = ({ item }) => {
       }),
     enabled: !!item.userId,
   });
+
+  const handleProfileClick = (e, userId) => {
+    e.preventDefault();
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+    if (!currentUser) {
+      alert("Please log in first to view seller profile.");
+      navigate("/login", {
+        state: { from: `/profile/${userId}` },
+      });
+      return;
+    }
+
+    navigate(`/profile/${userId}`);
+  };
 
   return (
     <div className="gigCard">
@@ -29,9 +46,13 @@ const GigCard = ({ item }) => {
           <>
             <div className="user">
               <img src={data.img || "/img/person.jpg"} alt="" />
-              <Link to={`/profile/${data._id}`} className="username-link">
+              <a
+                href={`/profile/${data._id}`}
+                onClick={(e) => handleProfileClick(e, data._id)}
+                className="username-link"
+              >
                 <span>{data.username}</span>
-              </Link>
+              </a>
             </div>
             <div className="star">
               <span>&#9733;</span>

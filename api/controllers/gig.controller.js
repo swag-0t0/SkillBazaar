@@ -180,3 +180,20 @@ export const getGigs = async (req, res, next) => {
         next(error);
     }
 };
+
+export const getSimilarGigs = async (req, res, next) => {
+    try {
+        const { category, currentGigId } = req.params;
+        
+        const similarGigs = await Gig.find({
+            catagory: category,
+            _id: { $ne: currentGigId }, // Exclude current gig
+        })
+        .sort({ sales: -1 }) // Sort by popularity
+        .limit(5); // Get only 5 gigs
+        
+        res.status(200).json(similarGigs);
+    } catch (error) {
+        next(error);
+    }
+};
