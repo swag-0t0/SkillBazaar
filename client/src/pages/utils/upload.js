@@ -80,7 +80,7 @@ export const uploadAudio = async (audioFile) => {
             throw new Error(res.data.error.message);
         }
 
-        console.log("Audio upload success:", res.data);
+        //console.log("Audio upload success:", res.data);
         return res.data.secure_url;
     } catch (err) {
         console.error("Audio Upload error:", err.response?.data || err.message);

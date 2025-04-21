@@ -60,7 +60,7 @@ export const createGig = async (req, res, next) => {
 
 export const deleteGig = async (req, res, next) => {
     try {
-        console.log(`Attempting to delete gig with id: ${req.params.id}`);
+       // console.log(`Attempting to delete gig with id: ${req.params.id}`);
         
         const gig = await Gig.findById(req.params.id);
         

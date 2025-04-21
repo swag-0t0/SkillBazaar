@@ -14,11 +14,11 @@ export const createConversation = async (req, res, next) => {
         readByBuyer: !req.isSeller,
     });
 
-    console.log("Creating Conversation:", newConversation);
+  //  console.log("Creating Conversation:", newConversation);
 
     try {
         const savedConversation = await newConversation.save();
-        console.log("Saved Conversation:", savedConversation);
+      //  console.log("Saved Conversation:", savedConversation);
         res.status(201).send(savedConversation);
     } catch (error) {
         console.error("Error Saving Conversation:", error);

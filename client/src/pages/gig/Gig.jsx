@@ -188,12 +188,9 @@ const Gig = () => {
                 </a>
                 {!isNaN(data?.totalStars / data?.starNumber) && (
                   <div className="stars">
-                    {Array(Math.round(data.totalStars / data.starNumber))
-                      .fill()
-                      .map((item, i) => (
-                        <span key={i}>&#9733;</span>
-                      ))}
-                    {/* <span>{Math.round(data.totalStars / data.starNumber)}</span> */}
+                    {[...Array(Math.round(data.totalStars / data.starNumber))].map((_, i) => (
+                      <span key={`star-top-${i}`}>&#9733;</span>
+                    ))}
                   </div>
                 )}
               </div>
@@ -259,12 +256,10 @@ const Gig = () => {
 
                     {!isNaN(data.totalStars / data.starNumber) && (
                       <div className="stars">
-                        {Array(Math.round(data.totalStars / data.starNumber))
-                          .fill()
-                          .map((item, i) => (
-                            <span key={i}>&#9733;</span>
-                          ))}
-                        <span>
+                        {[...Array(Math.round(data.totalStars / data.starNumber))].map((_, i) => (
+                          <span key={`star-bottom-${i}`}>&#9733;</span>
+                        ))}
+                        <span className="rating-number">
                           {Math.round(data.totalStars / data.starNumber)}
                         </span>
                       </div>

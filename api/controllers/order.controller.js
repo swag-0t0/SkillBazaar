@@ -119,7 +119,6 @@ export const intent = async (req, res, next) => {
 
 export const handlePaymentSuccess = async (req, res, next) => {
   try {
-    console.log("=== Payment Success Handler Started ===");
 
     // Get tranId from URL parameters instead of query parameters
     const { tranId } = req.params;
@@ -161,7 +160,7 @@ export const handlePaymentSuccess = async (req, res, next) => {
 
     // Generate and store receipt URL
     const receiptUrl = await generateReceipt(updatedOrder);
-    console.log("Receipt generated successfully:", receiptUrl);
+   // console.log("Receipt generated successfully:", receiptUrl);
 
     // Update order with receipt URL
     await Order.findByIdAndUpdate(
@@ -237,15 +236,9 @@ export const handlePaymentIPN = async (req, res) => {
         return res.status(404).json({ message: "Order not found" });
       }
 
-      console.log("Order updated with risk status:", {
-        // transactionId: tran_id,
-        riskLevel: risk_level,
-        riskTitle: risk_title
-      });
-
     } else {
       // Payment failed or was canceled
-      console.log("Payment failed or was canceled for transaction:", tran_id);
+      console.log("Payment failed or was canceled for transaction:");
     }
 
     // Respond to SSLCommerz with a 200 OK status

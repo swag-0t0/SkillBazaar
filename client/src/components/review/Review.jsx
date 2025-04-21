@@ -3,8 +3,10 @@ import { ThumbUp, ThumbDown, Send, Reply } from "@mui/icons-material";
 import "./Review.scss";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../../pages/utils/newRequst.js";
+import { useNavigate } from "react-router-dom";
 
 const Review = ({ review, gigData }) => {
+  const navigate = useNavigate();
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const [likes, setLikes] = useState(review.likes || 0);
   const [dislikes, setDislikes] = useState(review.dislikes || 0);
@@ -168,6 +170,21 @@ const Review = ({ review, gigData }) => {
     };
   }, []);
 
+  const handleProfileClick = (e, userId) => {
+    e.preventDefault();
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    
+    if (!currentUser) {
+      alert("Please log in first to view user profile.");
+      navigate("/login", { 
+        state: { from: `/profile/${userId}` }
+      });
+      return;
+    }
+    
+    navigate(`/profile/${userId}`);
+  };
+
   return (
     <div className="review">
       {isLoading ? (
@@ -176,9 +193,20 @@ const Review = ({ review, gigData }) => {
         "Error Here!"
       ) : (
         <div className="user">
-          <img src={data?.img || "../img/person.jpg"} alt="User" />
+          <img 
+            src={data?.img || "../img/person.jpg"} 
+            alt="User"
+            className="user-avatar"
+            onClick={(e) => handleProfileClick(e, data?._id)}
+          />
           <div className="info">
-            <span>{data?.username}</span>
+            <a
+              href={`/profile/${data?._id}`}
+              onClick={(e) => handleProfileClick(e, data?._id)}
+              className="username-link"
+            >
+              <span>{data?.username}</span>
+            </a>
             <div className="country">
               <span>{data?.country}</span>
             </div>
