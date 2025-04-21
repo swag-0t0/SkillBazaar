@@ -3,6 +3,7 @@ import "./Gigs.scss";
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 import GigCard from "../../components/gigCard/GigCard.jsx";
 import newRequst from "../utils/newRequst.js";
 import { useQuery } from "@tanstack/react-query";
@@ -125,7 +126,7 @@ const Gigs = () => {
 
         <div className="cards">
           {isLoading
-            ? "Loading.."
+            ? (<LoadingSpinner />)
             : error
             ? "Something Went Wrong"
             :  Array.isArray(currentItems) ? (

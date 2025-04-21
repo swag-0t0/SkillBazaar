@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
 import { uploadPDF } from '../../client/src/pages/utils/upload.js';
 import axios from 'axios';
+import Payment from '../models/payment.model.js';  // Add this import
 
 // Helper functions to fetch data
 const fetchUserInfo = async (userId) => {
@@ -23,13 +24,26 @@ const fetchGigInfo = async (gigId) => {
   }
 };
 
+// Modify the fetchPaymentInfo function
+const fetchPaymentInfo = async (transactionId) => {
+  try {
+    const response = await axios.get(`http://localhost:8800/api/payment/${transactionId}`);
+    console.log('Payment info fetched:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error(`Error fetching payment info for ${transactionId}:`, error);
+    return null;
+  }
+};
+
 export const generateReceipt = async (orderData) => {
   try {
     // Fetch all required data
-    const [buyerInfo, sellerInfo, gigInfo] = await Promise.all([
-      fetchUserInfo(orderData.buyerId),
-      fetchUserInfo(orderData.sellerId),
-      fetchGigInfo(orderData.gigId)
+    const [buyerInfo, sellerInfo, gigInfo, paymentInfo] = await Promise.all([
+      fetchUserInfo(orderData?.buyerId),
+      fetchUserInfo(orderData?.sellerId),
+      fetchGigInfo(orderData?.gigId),
+      fetchPaymentInfo(orderData.payment_intent)
     ]);
 
     // console.log('Data fetched:', {
@@ -87,7 +101,7 @@ export const generateReceipt = async (orderData) => {
       .moveDown(0.3)
       .text(`Title: `, { continued: true })
       .fillColor(colors.secondary)
-      .text(orderData.title)
+      .text(orderData?.title)
       .fillColor(colors.text)
       .moveDown(0.2)
       .text(`Category: `, { continued: true })
@@ -104,27 +118,41 @@ export const generateReceipt = async (orderData) => {
       .fontSize(12)
       .fillColor(colors.primary)
       .text('User Details', startX + columnGap, startY, { underline: true })
-      .moveDown(1) // Added extra space after heading
+      .moveDown(1)
       .fontSize(10)
+      .fillColor(colors.text);
+
+    // Buyer info
+    const userDetails = [
+      ['Buyer:', buyerInfo?.username || 'N/A'],
+      ['Email:', buyerInfo?.email || 'N/A'],
+      ['Phone:', paymentInfo?.phoneNumber || 'N/A'],
+      ['Address:', paymentInfo?.address || 'N/A'],
+      ['District:', paymentInfo?.district || 'N/A'],
+      ['Post Code:', paymentInfo?.postcode || 'N/A']
+    ];
+
+    userDetails.forEach(([label, value]) => {
+      doc
+        .fillColor(colors.text)
+        .text(label, { continued: true })
+        .fillColor(colors.secondary)
+        .text(` ${value}`)
+        .moveDown(0.2);
+    });
+
+    // Add seller info with some spacing
+    doc
+      .moveDown(0.5)
       .fillColor(colors.text)
-      .text(`Buyer: `, { continued: true })
+      .text('Seller:', { continued: true })
       .fillColor(colors.secondary)
-      .text(buyerInfo?.username || 'N/A')
+      .text(` ${sellerInfo?.username || 'N/A'}`)
       .moveDown(0.2)
       .fillColor(colors.text)
-      .text(`Buyer Email: `, { continued: true })
+      .text('Seller Email:', { continued: true })
       .fillColor(colors.secondary)
-      .text(buyerInfo?.email || 'N/A')
-      .moveDown(0.2)
-      .fillColor(colors.text)
-      .text(`Seller: `, { continued: true })
-      .fillColor(colors.secondary)
-      .text(sellerInfo?.username || 'N/A')
-      .moveDown(0.2)
-      .fillColor(colors.text)
-      .text(`Seller Email: `, { continued: true })
-      .fillColor(colors.secondary)
-      .text(sellerInfo?.email || 'N/A');
+      .text(` ${sellerInfo?.email || 'N/A'}`);
 
     // Receipt Details with colored sections
     doc
@@ -136,10 +164,10 @@ export const generateReceipt = async (orderData) => {
 
     // Transaction details with colored values
     const details = [
-      ['Transaction ID:', orderData.payment_intent],
+      ['Transaction ID:', orderData?.payment_intent],
       ['Date:', new Date().toLocaleDateString()],
       ['Payment Status:', 'Completed'],
-      ['Transaction Amount:', `$${orderData.price.toFixed(2)}`]
+      ['Transaction Amount:', `Tk ${orderData?.price.toFixed(2)}`]
     ];
 
     details.forEach(([label, value]) => {

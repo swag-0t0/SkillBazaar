@@ -29,6 +29,10 @@ export const getPaymentDetails = async (req, res, next) => {
 
 export const createPayment = async (req, res, next) => {
   try {
+    const phoneNumber = req.body.phoneNumber;
+    if (!phoneNumber || phoneNumber.length !== 11 || !/^\d+$/.test(phoneNumber)) {
+      return next(createError(400, "Phone number not valid"));
+    }
     const newPayment = new Payment({
       gigId: req.params.id,
       userId: req.body.userId,
@@ -49,6 +53,7 @@ export const createPayment = async (req, res, next) => {
     next(error);
   }
 };
+
 export const getPaymentId = async (req, res, next) => {
   try {
     const payment = await Payment.findOne({ userId: req.query.userId });
@@ -57,6 +62,34 @@ export const getPaymentId = async (req, res, next) => {
     }
 
     res.status(200).json({ gigId: payment.gigId });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPaymentInfo = async (req, res, next) => {
+  try {
+    const payment = await Payment.findOne({ 
+      tran_id: req.params.transactionId 
+    });
+
+    if (!payment) {
+      return next(createError(404, "Payment information not found"));
+    }
+
+    // Return complete payment information needed for receipt
+    res.status(200).json({
+      payment_intent: payment.tran_id,
+      total_amount: payment.total_amount,
+      currency: payment.currency,
+      cus_name: payment.cus_name,
+      cus_email: payment.cus_email,
+      address: payment.address,
+      district: payment.district,
+      postcode: payment.postcode,
+      phoneNumber: payment.phoneNumber,
+      createdAt: payment.createdAt
+    });
   } catch (error) {
     next(error);
   }

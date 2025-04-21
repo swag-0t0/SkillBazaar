@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import newRequst from "../utils/newRequst";
 import moment from "moment";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
 
 // Function to fetch user details by ID
 const fetchUser = async (id) => {
@@ -58,7 +59,7 @@ const Messages = () => {
   return (
     <div className="messages">
       {isLoading ? (
-        "Loading..."
+        <LoadingSpinner />
       ) : error ? (
         "Something Went Wrong!"
       ) : (

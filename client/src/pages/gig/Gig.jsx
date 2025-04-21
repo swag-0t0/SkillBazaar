@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import Reviews from "../../components/reviews/Reviews.jsx";
 import SimilarGigs from "../../components/similargigs/SimilarGigs.jsx";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 
 const Gig = () => {
   const { id } = useParams();
@@ -148,7 +149,7 @@ const Gig = () => {
   return (
     <div className="gig">
       {isLoading ? (
-        "Loading.."
+        <LoadingSpinner />
       ) : error ? (
         "Something Went Wrong"
       ) : data ? (

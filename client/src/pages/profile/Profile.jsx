@@ -7,6 +7,7 @@ import "./profile.scss";
 import newRequst from "../utils/newRequst";
 import profileupload from "../utils/profileupload";
 import getCurrentUser from "../utils/getCurrentUser";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
 
 const Profile = () => {
   const { id } = useParams();
@@ -98,7 +99,7 @@ const Profile = () => {
     }
   }, [data]);
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div><LoadingSpinner/></div>;
   if (error) return <div>Something went wrong!</div>;
 
   const { user, profile, gigs, blogs } = data;

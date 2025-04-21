@@ -4,6 +4,7 @@ import "./Review.scss";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../../pages/utils/newRequst.js";
 import { useNavigate } from "react-router-dom";
+import LoadingSpinner from "../loadingspinner/LoadingSpinner.jsx";
 
 const Review = ({ review, gigData }) => {
   const navigate = useNavigate();
@@ -188,7 +189,7 @@ const Review = ({ review, gigData }) => {
   return (
     <div className="review">
       {isLoading ? (
-        "Loading"
+       < LoadingSpinner/>
       ) : error ? (
         "Error Here!"
       ) : (

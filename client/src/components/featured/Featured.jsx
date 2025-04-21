@@ -3,6 +3,7 @@ import "./Featured.scss";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import debounce from "lodash.debounce";
+import LoadingSpinner from "../loadingspinner/LoadingSpinner";
 
 const Featured = () => {
   const [input, setInput] = useState("");
@@ -124,7 +125,7 @@ const Featured = () => {
                 </button>
               ))
             ) : (
-              <span>Loading...</span>
+              <span><LoadingSpinner/></span>
             )}
           </div>
         </div>

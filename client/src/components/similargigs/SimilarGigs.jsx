@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import "./SimilarGigs.scss";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../../pages/utils/newRequst";
+import LoadingSpinner from "../loadingspinner/LoadingSpinner";
 
 const SimilarGigs = ({ category, currentGigId }) => {
     const { isLoading, error, data: similarGigs } = useQuery({
@@ -12,7 +13,7 @@ const SimilarGigs = ({ category, currentGigId }) => {
                 .then((res) => res.data),
     });
 
-    if (isLoading) return "Loading...";
+    if (isLoading) return <div className="loading"><LoadingSpinner/></div>;
     if (error) return "Error loading similar gigs";
 
     return (

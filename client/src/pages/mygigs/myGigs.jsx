@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import getCurrentUser from "../utils/getCurrentUser.js";
 import newRequst from "../utils/newRequst.js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 
 const MyGigs = () => {
   const currentUser = getCurrentUser();
@@ -45,7 +46,7 @@ const MyGigs = () => {
   return (
     <div className="myGigs">
       {isLoading ? (
-        "Loading.."
+        <LoadingSpinner />
       ) : error ? (
         "Something Went Wrong"
       ) : (

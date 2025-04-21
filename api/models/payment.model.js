@@ -46,6 +46,12 @@ const PaymentSchema = new mongoose.Schema({
   phoneNumber: {
     type: String,
     required: true,
+    validate: {
+      validator: function(v) {
+        return /^\d{11}$/.test(v);
+      },
+      message: props => `${props.value} is not valid!`
+    }
   },
   createdAt: {
     type: Date,

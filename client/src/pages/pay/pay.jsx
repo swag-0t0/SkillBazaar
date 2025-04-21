@@ -3,6 +3,8 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst";
 import "./Pay.scss";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
+
 
 const Pay = () => {
   const { id: paramId } = useParams(); // Get the gigID from the URL
@@ -38,6 +40,10 @@ const Pay = () => {
     phoneNumber: "",
   });
 
+  const [formErrors, setFormErrors] = useState({
+    phoneNumber: ""
+  });
+
   const {
     isLoading,
     error,
@@ -54,15 +60,24 @@ const Pay = () => {
   });
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [name]: value
     });
+    // Clear error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors({
+        ...formErrors,
+        [name]: ""
+      });
+    }
   };
 
   const handleSubmit = async (e) => {
-    console.log("Pay Now button clicked");
     e.preventDefault();
+    setFormErrors({ phoneNumber: "" }); // Clear previous errors
+    
     try {
       const paymentData = {
         ...paymentDetails,
@@ -71,14 +86,10 @@ const Pay = () => {
         gigId: id,
       };
 
-      //console.log("Payment Data:", paymentData); // Log all the data in the console
-
-      // Step 1: Save payment data to the database
       const responsesave = await newRequst.post(
         `/payment/create-payment/${id}`,
         paymentData
       );
-      // console.log("Payment data saved to database:", responsesave.data);
 
       // Step 2: Initialize SSLCommerz payment gateway
 
@@ -95,6 +106,13 @@ const Pay = () => {
         console.error("Payment URL not found in response");
       }
     } catch (error) {
+      if (error.response?.data?.field === 'phoneNumber') {
+        setFormErrors(prev => ({
+          ...prev,
+          phoneNumber: error.response.data.message
+        }));
+        return; // Stop execution if there's a phone number error
+      }
       console.error("Error initiating payment:", error);
     }
   };
@@ -102,7 +120,7 @@ const Pay = () => {
   return (
     <div className="payment-card">
       {isLoading ? (
-        "Loading..."
+        <LoadingSpinner/>
       ) : error ? (
         "Error fetching payment details"
       ) : (
@@ -166,7 +184,11 @@ const Pay = () => {
               value={formData.phoneNumber}
               onChange={handleChange}
               required
+              className={formErrors.phoneNumber ? "error" : ""}
             />
+            {formErrors.phoneNumber && (
+              <span className="error-message">{formErrors.phoneNumber}</span>
+            )}
           </div>
           <button type="submit">Pay Now</button>
         </form>

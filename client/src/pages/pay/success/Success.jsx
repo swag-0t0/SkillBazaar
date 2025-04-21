@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { CheckCircle, Download } from "@mui/icons-material";
 import "./Success.scss";
+import LoadingSpinner from "../../../components/loadingspinner/LoadingSpinner";
 
 const Success = () => {
   const navigate = useNavigate();

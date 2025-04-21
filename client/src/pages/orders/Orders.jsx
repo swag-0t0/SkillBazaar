@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst.js";
 import { Download } from "@mui/icons-material";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
+
 
 const Orders = () => {
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
@@ -99,7 +101,7 @@ const Orders = () => {
   return (
     <div className="orders">
       {isLoading ? (
-        "Loading.."
+        <LoadingSpinner />
       ) : error ? (
         "Something Went Wrong"
       ) : (

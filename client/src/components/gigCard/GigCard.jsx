@@ -3,6 +3,7 @@ import "./GigCard.scss";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../../pages/utils/newRequst";
+import LoadingSpinner from "../loadingspinner/LoadingSpinner";
 
 const GigCard = ({ item }) => {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ const GigCard = ({ item }) => {
 
       <div className="info">
         {isPending ? (
-          "Loading.."
+          <LoadingSpinner />
         ) : error ? (
           "Something Went Wrong"
         ) : (

@@ -5,6 +5,7 @@ import moment from "moment";
 import newRequst from "../utils/newRequst";
 import upload from "../utils/upload";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
 
 // Function to fetch user details by ID
 const fetchUser = async (id) => {
@@ -201,7 +202,7 @@ const Message = () => {
         </span>
 
         {isLoading ? (
-          "Loading..."
+         <LoadingSpinner />
         ) : error ? (
           "Something Went wrong"
         ) : (

@@ -3,6 +3,7 @@ import ProjectCard from "../ProjectCard/ProjectCard.jsx";
 import Slide from "../Slide/Slide.jsx";
 import newRequest from "../../pages/utils/newRequst.js";
 import "./TopSellers.scss";
+import LoadingSpinner from "../loadingspinner/LoadingSpinner.jsx";
 
 const TopSellers = () => {
   const [topSellers, setTopSellers] = useState([]);
@@ -53,7 +54,7 @@ const TopSellers = () => {
     fetchTopSellers();
   }, []);
 
-  if (isLoading) return <div className="loading">Loading top sellers...</div>;
+  if (isLoading) return <div className="loading"><LoadingSpinner/></div>;
   if (error) return <div className="error">Error loading top sellers</div>;
   if (!topSellers.length) return null;
 
