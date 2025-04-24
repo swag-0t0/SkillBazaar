@@ -6,7 +6,7 @@ const Footer = () => {
     <div className="footer">
       <div className="container">
         <div className="footer-heading">
-          <h2>Catagories</h2>
+          <h2> --</h2>
         </div>
 
         <div className="top">
@@ -57,22 +57,6 @@ const Footer = () => {
               <img src="../../../img/linkedin.png" alt="" />
               <img src="../../../img/pinterest.png" alt="" />
             </div>
-
-            {/* <div className="social2">
-              <div className="link">
-                <img src="img/worldwide.png" alt="" />
-                <span>English</span>
-              </div>
-              <div className="link">
-                <img src="./img/taka.png" alt="" />
-                <span>Taka</span>
-              </div>
-              <div className="link">
-                <img src="./img/accessibility.png" alt="" />
-                <span>Accessibility</span>
-              </div>
-            </div> */}
-
           </div>
         </div>
 

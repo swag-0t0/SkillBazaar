@@ -78,6 +78,7 @@ const Featured = () => {
 
   return (
     <div className="featured">
+      <video src="../../../img/background.mp4" autoPlay loop muted className="featured-video"></video>
       <div className="container">
         <div className="left">
           <h1>

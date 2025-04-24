@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./Navbar.scss";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import newRequst from "../../pages/utils/newRequst";
@@ -37,6 +37,9 @@ const Navbar = () => {
   // Use localStorage directly
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
+  const navigate = useNavigate();
+  const userOptionsRef = useRef(null);
+  
   useEffect(() => {
     const isActive = () => {
       setActive(window.scrollY > 0);
@@ -46,7 +49,14 @@ const Navbar = () => {
 
     // Close the sidebar when clicking outside
     const handleClickOutside = (e) => {
-      if (
+        if (
+            userOptionsRef.current &&
+            !userOptionsRef.current.contains(e.target) &&
+            e.target.closest('.user') === null // Prevent closing if click is inside the user area
+        ) {
+            setOpen(false);
+        }
+        if (
         menuOpen &&
         e.target.closest(".sidebar") === null &&
         e.target.closest(".hamburger") === null
@@ -60,10 +70,10 @@ const Navbar = () => {
     return () => {
       window.removeEventListener("scroll", isActive);
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [menuOpen]);
 
-  const navigate = useNavigate();
 
   const handleLogout = async () => {
     try {
@@ -82,17 +92,7 @@ const Navbar = () => {
     setSidebarUserOpen(false);
   };
 
-  // Get unique categories from cards data
-  const categories =
-    cards.length > 0
-      ? [...new Set(cards.map((card) => card.title))]
-      : [
-          "Graphics & Design",
-          "Video & Animation",
-          "Writing & Translation",
-          "AI Services",
-          "Digital Marketing",
-        ];
+  
 
   return (
     <>
@@ -104,17 +104,18 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="links">
-            <span>Business</span>
-            <span>Explore</span>
             <span>English</span>
 
             {!currentUser?.isSeller && <span>Become a Seller</span>}
 
             {currentUser ? (
-              <div className="user" onClick={() => setOpen(!open)}>
+              <div className="user" onClick={() => setOpen(!open)} ref={userOptionsRef}>
                 <img src={currentUser.img || "/img/person.jpg"} alt="User" />
 
-                <span>{currentUser?.username}</span>
+                <div className="username-area">
+                  <span>{currentUser?.username}</span>
+                  {open ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+                </div>
 
                 {open && (
                   <div className="options">
@@ -161,7 +162,7 @@ const Navbar = () => {
           </div>
         </div>
 
-        {(active || pathname !== "/") && (
+        {/* {(active || pathname !== "/") && (
           <>
             <hr />
             <div className="menu-container">
@@ -195,7 +196,7 @@ const Navbar = () => {
             </div>
             <hr />
           </>
-        )}
+        )} */}
       </div>
 
       {/* Enhanced Sidebar */}

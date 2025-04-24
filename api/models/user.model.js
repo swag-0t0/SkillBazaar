@@ -9,8 +9,15 @@ const userSchema = new Schema({
  },
  email: {
     type:String,
+    type:String,
     required:true,
     unique:true,
+    validate: {
+      validator: function(v) {
+        return /^[a-zA-Z0-9._-]+@[a-zA-Z0-9-]+\.(com|net|org|edu|gov)$/.test(v);
+      },
+      message: props => `${props.value} is not a valid email!Must end in .com/.net/.org/.edu/.gov`
+    }
  },
  password: {
     type:String,

@@ -1,11 +1,9 @@
 .footer {
   display: flex;
   justify-content: center;
-  color: white;
-  margin: 20px 0px;
+  color: rgb(209, 195, 195);
   margin-bottom: 0;
-  background-color: #292828c2;
-
+  background: repeating-linear-gradient( rgb(23, 27, 35), rgb(61, 68, 91));
   img {
     width: 24px;
     height: 24px;
@@ -47,7 +45,7 @@
           font-weight: 300;
 
           &:hover {
-            color: black;
+            color: rgb(182, 136, 136);
           }
         }
       }

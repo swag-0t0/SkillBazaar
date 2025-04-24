@@ -183,10 +183,6 @@ const Login = () => {
                 width="100%"
               />
             </div>
-            <button type="button" className="facebook-btn" onClick={handleFacebookLogin}>
-              <img src="../../img/facebook.png" alt="Facebook" />
-              Facebook
-            </button>
           </div>
           
           <p className="signup-link">

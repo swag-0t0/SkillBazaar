@@ -9,9 +9,33 @@ dotenv.config();
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+// Helper function to validate email format
+const isValidEmail = (email) => {
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9-]+\.(com|net|org|edu|gov)$/;
+    return emailRegex.test(email);
+};
+
+
 export const register = async (req, res, next) => {
     try {
-        const hash = bcrypt.hashSync(req.body.password, 5)
+        // Email validation
+        if (!isValidEmail(req.body.email)) {
+            return next(createError(400, "Invalid email format. Must end in .com, .net, .org, .edu, or .gov"));
+        }
+
+        // Password validation on the backend
+        const password = req.body.password;
+        if (password.length < 8) {
+            return next(createError(400, "Password must be at least 8 characters"));
+        }
+        if (new Set(password.split("")).size < password.length * 0.5) {
+            return next(createError(400, "Password must have at least half unique characters"));
+        }
+        if (!/[a-z/.test(password) || !/[A-Z]/.test(password)) {
+            return next(createError(400, "Password must contain both uppercase-lowercase letters"));
+        }
+
+        const hash = bcrypt.hashSync(password, 5)
 
         const newUser = new User({
             ...req.body,
