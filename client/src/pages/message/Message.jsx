@@ -6,6 +6,7 @@ import newRequst from "../utils/newRequst";
 import upload from "../utils/upload";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
+import AddToPhotosIcon from '@mui/icons-material/AddToPhotos';
 
 // Function to fetch user details by ID
 const fetchUser = async (id) => {
@@ -278,8 +279,8 @@ const Message = () => {
         )}
 
         <form className="write" onSubmit={handleSubmit}>
-          <button type="submit" className="add-files" onClick={handleAddFiles}>
-            <span className="add-icon">&#43;</span>
+          <button type="button" className="add-files" onClick={handleAddFiles}>
+            <AddToPhotosIcon className="add-icon" />
           </button>
 
           <textarea
