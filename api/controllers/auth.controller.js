@@ -67,7 +67,7 @@ export const login = async (req, res, next) => {
                 isSeller: user.isSeller,
             },
             process.env.JWT_KEY,
-            { expiresIn: '24h' }
+            { expiresIn: '2h' }
         );
 
         const { password, ...info } = user._doc;
@@ -77,7 +77,7 @@ export const login = async (req, res, next) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
             sameSite: 'lax', // Provides some CSRF protection
-            maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+            maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
         }).status(200).send(info);
     } catch (err) {
         next(createError(500, "Something went wrong"));
@@ -151,7 +151,7 @@ export const googleAuth = async (req, res, next) => {
                 isSeller: user.isSeller,
             },
             process.env.JWT_KEY,
-            { expiresIn: '24h' }
+            { expiresIn: '2h' }
         );
         
         // Return user info and set cookie
@@ -162,7 +162,7 @@ export const googleAuth = async (req, res, next) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
             sameSite: 'lax', // Provides some CSRF protection
-            maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+            maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
         }).status(200).send(info);
         
     } catch (err) {
