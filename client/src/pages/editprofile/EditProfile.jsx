@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import newRequest from '../utils/newRequst.js'; // Adjust path as needed
-import profileupload from '../utils/profileupload.js'; // Adjust path as needed for image uploads
-import getCurrentUser from '../utils/getCurrentUser.js'; // Adjust path
-import './EditProfile.scss'; // Create this CSS file
-import { UploadFile, Save } from '@mui/icons-material'; // Import MUI icons
+import newRequest from '../utils/newRequst.js'; 
+import profileupload from '../utils/profileupload.js'; 
+import getCurrentUser from '../utils/getCurrentUser.js'; 
+import './EditProfile.scss';
+import { UploadFile, Save } from '@mui/icons-material'; 
 
 const EditProfile = () => {
   const { id } = useParams();
@@ -23,7 +23,12 @@ const EditProfile = () => {
     country: '',
     desc: '',
     img: '', 
-    coverPhoto: '', 
+    coverPhoto: '',
+    socialLinks: {
+      facebook: '',
+      instagram: '',
+      linkedin: ''
+    }
   });
   const [isUploading, setIsUploading] = useState(false);
 
@@ -69,7 +74,12 @@ const EditProfile = () => {
           country: userData.country || '',
           desc: userData.desc || '',
           img: userData.img || '',
-          coverPhoto: profileData.coverPhoto || '' 
+          coverPhoto: profileData.coverPhoto || '',
+          socialLinks: profileData.socialLinks || {
+            facebook: '',
+            instagram: '',
+            linkedin: ''
+          }
       }));
     }
   }, [userData, profileData, isLoadingUser, isLoadingProfile, errorUser, errorProfile]); 
@@ -130,7 +140,7 @@ const EditProfile = () => {
 
       const profileDataToUpdate = {
           coverPhoto: coverImageUrl, // Use potentially new URL
-          // Include other profile fields if they were editable
+          socialLinks: formData.socialLinks
       };
 
       // --- Execute mutations --- 
@@ -248,6 +258,77 @@ const EditProfile = () => {
               onChange={handleChange}
               rows="6"
             ></textarea>
+          </div>
+
+          <div className="form-section">
+            <h2>Social Links</h2>
+            <div className="social-links-inputs">
+              <div className="input-group">
+                <label htmlFor="facebook">
+                  <i className="fab fa-facebook"></i> Facebook URL
+                </label>
+                <input
+                  type="url"
+                  id="facebook"
+                  name="socialLinks.facebook"
+                  value={formData.socialLinks.facebook}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      socialLinks: {
+                        ...prev.socialLinks,
+                        facebook: e.target.value
+                      }
+                    }));
+                  }}
+                  placeholder="https://facebook.com/yourusername"
+                />
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="instagram">
+                  <i className="fab fa-instagram"></i> Instagram URL
+                </label>
+                <input
+                  type="url"
+                  id="instagram"
+                  name="socialLinks.instagram"
+                  value={formData.socialLinks.instagram}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      socialLinks: {
+                        ...prev.socialLinks,
+                        instagram: e.target.value
+                      }
+                    }));
+                  }}
+                  placeholder="https://instagram.com/yourusername"
+                />
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="linkedin">
+                  <i className="fab fa-linkedin"></i> LinkedIn URL
+                </label>
+                <input
+                  type="url"
+                  id="linkedin"
+                  name="socialLinks.linkedin"
+                  value={formData.socialLinks.linkedin}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      socialLinks: {
+                        ...prev.socialLinks,
+                        linkedin: e.target.value
+                      }
+                    }));
+                  }}
+                  placeholder="https://linkedin.com/in/yourusername"
+                />
+              </div>
+            </div>
           </div>
 
           <button type="submit" disabled={isUploading || userMutation.isLoading || profileMutation.isLoading} className="save-button">
