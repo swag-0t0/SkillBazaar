@@ -7,6 +7,7 @@ import upload from "../utils/upload";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
 import AddToPhotosIcon from '@mui/icons-material/AddToPhotos';
+import { io } from "socket.io-client";
 
 // Function to fetch user details by ID
 const fetchUser = async (id) => {
@@ -54,6 +55,8 @@ const Message = () => {
 
   const [usernames, setUsernames] = useState({});
   const [selectedUserId, setSelectedUserId] = useState(null);
+  const [socket, setSocket] = useState(null);
+  const [arrivalMessage, setArrivalMessage] = useState(null);
 
   const messagesEndRef = useRef(null);
 
@@ -99,6 +102,45 @@ const Message = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  // Initialize socket
+  useEffect(() => {
+    const newSocket = io("http://localhost:8800");
+    setSocket(newSocket);
+
+    return () => {
+      newSocket.disconnect();
+    };
+  }, []);
+
+  // Add user to socket server
+  useEffect(() => {
+    if (socket && currentUser) {
+      socket.emit("addUser", currentUser._id);
+    }
+  }, [socket, currentUser]);
+
+  // Listen for incoming messages
+  useEffect(() => {
+    if (socket) {
+      socket.on("getMessage", (data) => {
+        setArrivalMessage({
+          userId: data.senderId,
+          desc: data.message,
+          createdAt: Date.now(),
+        });
+      });
+    }
+  }, [socket]);
+
+  // Update messages when new one arrives
+  useEffect(() => {
+    if (arrivalMessage && queryClient) {
+      queryClient.setQueryData(["messages", id], (old) => {
+        return old ? [...old, arrivalMessage] : [arrivalMessage];
+      });
+    }
+  }, [arrivalMessage]);
+
   const handleAddFiles = async (e) => {
     e.preventDefault();
     const input = document.createElement("input");
@@ -124,6 +166,18 @@ const Message = () => {
 
   const mutation = useMutation({
     mutationFn: (message) => {
+      // Emit socket event
+      if (socket) {
+        const receiverId = currentUser.isSeller
+          ? id.split(currentUser._id)[1]
+          : id.split(currentUser._id)[0];
+        
+        socket.emit("sendMessage", {
+          senderId: currentUser._id,
+          receiverId,
+          message: message.desc,
+        });
+      }
       return newRequst.post(`/messages`, message);
     },
     onSuccess: () => {
@@ -211,6 +265,18 @@ const Message = () => {
             <div className="user-list">
               {Object.values(usernames)
                 .filter((user) => user._id !== currentUser._id)
+                .sort((a, b) => {
+                  // Find the latest conversation for each user
+                  const convA = conversations?.find(
+                    conv => conv.sellerId === a._id || conv.buyerId === a._id
+                  );
+                  const convB = conversations?.find(
+                    conv => conv.sellerId === b._id || conv.buyerId === b._id
+                  );
+                  
+                  // Sort by conversation updatedAt time
+                  return new Date(convB?.updatedAt || 0) - new Date(convA?.updatedAt || 0);
+                })
                 .map((user) => (
                   <div
                     className={`user-item ${
@@ -219,9 +285,27 @@ const Message = () => {
                     key={user._id}
                     onClick={() => handleUserClick(user._id)}
                   >
-                    {" "}
                     <img src={user.img || "../img/person.jpg"} alt="User" />
-                    <p>{user.username}</p>
+                    <div className="user-info">
+                      <p className="username">{user.username}</p>
+                      {/* Add last message preview if needed */}
+                      {conversations?.find(
+                        conv => conv.sellerId === user._id || conv.buyerId === user._id
+                      )?.lastMessage && (
+                        <p className="last-message">
+                          {conversations.find(
+                            conv => conv.sellerId === user._id || conv.buyerId === user._id
+                          ).lastMessage.substring(0, 20)}...
+                        </p>
+                      )}
+                      <p className="time">
+                        {moment(
+                          conversations?.find(
+                            conv => conv.sellerId === user._id || conv.buyerId === user._id
+                          )?.updatedAt
+                        ).fromNow()}
+                      </p>
+                    </div>
                   </div>
                 ))}
             </div>

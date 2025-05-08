@@ -78,51 +78,54 @@ const Messages = () => {
               </tr>
             </thead>
             <tbody>
-              {data?.map((c) => (
-                <tr
-                  className={
-                    ((currentUser.isSeller && !c.readBySeller) ||
-                      (!currentUser.isSeller && !c.readByBuyer)) &&
-                    "active"
-                  }
-                >
-                  <td className="user-info">
-                    <img
-                      src={
-                        usernames[currentUser.isSeller ? c.buyerId : c.sellerId]
-                          ?.img || "../img/person.jpg"
-                      }
-                      alt="User"
-                      className="user-image"
-                    />
+              {data
+                ?.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+                .map((c) => (
+                  <tr
+                    key={c.id} // Add key prop for React list rendering
+                    className={
+                      ((currentUser.isSeller && !c.readBySeller) ||
+                        (!currentUser.isSeller && !c.readByBuyer)) &&
+                      "active"
+                    }
+                  >
+                    <td className="user-info">
+                      <img
+                        src={
+                          usernames[currentUser.isSeller ? c.buyerId : c.sellerId]
+                            ?.img || "../img/person.jpg"
+                        }
+                        alt="User"
+                        className="user-image"
+                      />
 
-                    {usernames[currentUser.isSeller ? c.buyerId : c.sellerId]}
-                  </td>
-                  <td>
-                    <Link
-                      to={`/message/${c.id}`}
-                      className="link"
-                      state={{
-                        otherUserName:
-                          usernames[
-                            currentUser.isSeller ? c.buyerId : c.sellerId
-                          ],
-                      }}
-                    >
-                      {c?.lastMessage?.substring(0, 100)}...
-                    </Link>
-                  </td>
-                  <td>{moment(c.updatedAt).fromNow()}</td>
-                  <td>
-                    {((currentUser.isSeller && !c.readBySeller) ||
-                      (!currentUser.isSeller && !c.readByBuyer)) && (
-                      <button onClick={() => handleRead(c.id)}>
-                        Mark as Read
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                      {usernames[currentUser.isSeller ? c.buyerId : c.sellerId]}
+                    </td>
+                    <td>
+                      <Link
+                        to={`/message/${c.id}`}
+                        className="link"
+                        state={{
+                          otherUserName:
+                            usernames[
+                              currentUser.isSeller ? c.buyerId : c.sellerId
+                            ],
+                        }}
+                      >
+                        {c?.lastMessage?.substring(0, 100)}...
+                      </Link>
+                    </td>
+                    <td>{moment(c.updatedAt).fromNow()}</td>
+                    <td>
+                      {((currentUser.isSeller && !c.readBySeller) ||
+                        (!currentUser.isSeller && !c.readByBuyer)) && (
+                        <button onClick={() => handleRead(c.id)}>
+                          Mark as Read
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>

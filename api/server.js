@@ -13,6 +13,7 @@ import profileRoute from "./routes/profile.route.js"
 import categoryRoute from "./routes/category.route.js";
 import cookieParser from "cookie-parser"
 import cors from "cors"
+import { Server } from "socket.io";
 
 dotenv.config()
 const app = express()
@@ -49,9 +50,44 @@ app.use((err, req, res, next) =>{
     return res.status(errorStatus).send(errorMessage)
 }
 )
-app.listen(8800, () => {
+
+const server = app.listen(8800, () => {
     connect()
-    console.log("Running Backend yoo")
-})
+    console.log("Backend server is running!");
+});
+
+const io = new Server(server, {
+    cors: {
+        origin: "http://localhost:5173",
+        methods: ["GET", "POST"],
+    },
+});
+
+let onlineUsers = new Map();
+
+io.on("connection", (socket) => {
+    socket.on("addUser", (userId) => {
+        onlineUsers.set(userId, socket.id);
+    });
+
+    socket.on("sendMessage", ({ senderId, receiverId, message }) => {
+        const receiverSocket = onlineUsers.get(receiverId);
+        if (receiverSocket) {
+            io.to(receiverSocket).emit("getMessage", {
+                senderId,
+                message,
+            });
+        }
+    });
+
+    socket.on("disconnect", () => {
+        for (const [key, value] of onlineUsers.entries()) {
+            if (value === socket.id) {
+                onlineUsers.delete(key);
+                break;
+            }
+        }
+    });
+});
 
 
