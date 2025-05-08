@@ -2,7 +2,7 @@ import React, { useEffect, useReducer, useState } from "react";
 import "./Add.scss";
 import { gigReducer, INITIAL_STATE } from "../../reducers/gigReducers";
 import upload, { uploadAudio } from "../utils/upload";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import newRequst from "../utils/newRequst";
 import CountdownOverlay from "../../components/Extras/CountdownOverlay/CountdownOverlay.jsx";
@@ -195,6 +195,11 @@ const Add = () => {
     }, 1000);
   };
 
+  const { data: categories, isLoading: categoriesLoading } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => newRequst.get("/categories").then((res) => res.data),
+  });
+
   return (
     <>
       {isCountingDown && <CountdownOverlay countdown={countdown} />}
@@ -232,19 +237,16 @@ const Add = () => {
                 id="catagory" 
                 onChange={handleChange}
                 className={errors.catagory ? "error-input" : ""}
+                disabled={categoriesLoading}
               >
-                <option value="Logo Design">Logo Design</option>
-                <option value="Illustration">Illustration</option>
-                <option value="Web Development">Web Development</option>
-                <option value="WordPress">WordPress</option>
-                <option value="AI Artists">AI Artists</option>
-                <option value="Voice Over">Voice Over</option>
-                <option value="Video Explainer">Video Explainer</option>
-                <option value="Social Media Marketing">Social Media Marketing</option>
-                <option value="Animation">Animation</option>
-                <option value="music">Music</option>
-                <option value="SEO">SEO</option>
+                <option value="">Select a category</option>
+                {categories?.map((category) => (
+                  <option key={category._id} value={category.name}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
+              {categoriesLoading && <span>Loading categories...</span>}
               {errors.catagory && (
                 <span className="error">{errors.catagory}</span>
               )}

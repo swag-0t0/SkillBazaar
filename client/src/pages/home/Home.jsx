@@ -38,43 +38,11 @@ const Home = () => {
 
         <div className="category-section">
           <div className="cards-container">
-            {currentCards.map((card) => (
-              <CatagoryCard item={card} key={card.id} />
-            ))}
+            <CatagoryCard />
           </div>
-
-          <div className="navigation-container">
-            <div className="pagination">
-              <button
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-                disabled={currentPage === 1}
-                className="arrow-btn"
-              >
-                <ArrowBackIcon />
-              </button>
-
-              <div className="page-dots">
-                {[...Array(totalPages)].map((_, idx) => (
-                  <span
-                    key={idx}
-                    className={`dot ${currentPage === idx + 1 ? "active" : ""}`}
-                    onClick={() => setCurrentPage(idx + 1)}
-                  />
-                ))}
-              </div>
-
-              <button
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-                disabled={currentPage === totalPages}
-                className="arrow-btn"
-              >
-                <ArrowForwardIcon />
-              </button>
-            </div>
-            <Link to="/gigs" className="see-all-btn">
-              See All Gigs
-            </Link>
-          </div>
+          <Link to="/gigs" className="see-all-btn">
+            See All Gigs
+          </Link>
         </div>
 
         <div className="features">
