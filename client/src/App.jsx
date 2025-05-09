@@ -15,6 +15,7 @@ import Pay from "./pages/pay/pay.jsx";
 import Paymentsuccess from "./pages/pay/success/Success.jsx";
 import Profile from "./pages/profile/Profile.jsx";
 import EditProfile from "./pages/editprofile/EditProfile.jsx";
+import Favourites from "./pages/favourites/Favourites";
 import {
   QueryClient,
   QueryClientProvider,
@@ -97,6 +98,10 @@ const App = () => {
         {
           path: "/profile/edit/:id",
           element: <EditProfile />,
+        },
+        {
+          path: "/favourites",
+          element: <Favourites />,
         },
       ],
     },

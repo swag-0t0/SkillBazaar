@@ -11,6 +11,7 @@ import messageRoute from "./routes/message.route.js"
 import paymentRoute from "./routes/payment.route.js"
 import profileRoute from "./routes/profile.route.js"
 import categoryRoute from "./routes/category.route.js";
+import favouriteRoute from "./routes/favourite.route.js";
 import cookieParser from "cookie-parser"
 import cors from "cors"
 import { Server } from "socket.io";
@@ -43,6 +44,7 @@ app.use("/api/users", userRoute)
 app.use("/api/payment", paymentRoute)
 app.use("/api/profile", profileRoute)
 app.use("/api/categories", categoryRoute);
+app.use("/api/favourites", favouriteRoute);
 app.use((err, req, res, next) =>{
     const errorStatus = err.status || 500
     const errorMessage = err.message || "Something went Wrong"

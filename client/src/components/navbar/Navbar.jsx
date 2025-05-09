@@ -20,10 +20,10 @@ import ExploreIcon from "@mui/icons-material/Explore";
 import LanguageIcon from "@mui/icons-material/Language";
 import SellIcon from "@mui/icons-material/Sell";
 import CategoryIcon from "@mui/icons-material/Category";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import ChatIcon from "@mui/icons-material/Chat";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import SearchIcon from "@mui/icons-material/Search";
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
+import Badge from "@mui/material/Badge";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import { useQuery } from "@tanstack/react-query";
 
 const Navbar = () => {
   const [active, setActive] = useState(false);
@@ -39,7 +39,17 @@ const Navbar = () => {
 
   const navigate = useNavigate();
   const userOptionsRef = useRef(null);
-  
+
+  const { data: favCountData } = useQuery({
+    queryKey: ["favouriteCount", currentUser?._id],
+    queryFn: () =>
+      currentUser
+        ? newRequst.get("/favourites/count").then((res) => res.data.count)
+        : Promise.resolve(0),
+    enabled: !!currentUser,
+    refetchInterval: 10000, // update every 10s
+  });
+
   useEffect(() => {
     const isActive = () => {
       setActive(window.scrollY > 0);
@@ -49,14 +59,14 @@ const Navbar = () => {
 
     // Close the sidebar when clicking outside
     const handleClickOutside = (e) => {
-        if (
-            userOptionsRef.current &&
-            !userOptionsRef.current.contains(e.target) &&
-            e.target.closest('.user') === null // Prevent closing if click is inside the user area
-        ) {
-            setOpen(false);
-        }
-        if (
+      if (
+        userOptionsRef.current &&
+        !userOptionsRef.current.contains(e.target) &&
+        e.target.closest(".user") === null // Prevent closing if click is inside the user area
+      ) {
+        setOpen(false);
+      }
+      if (
         menuOpen &&
         e.target.closest(".sidebar") === null &&
         e.target.closest(".hamburger") === null
@@ -73,7 +83,6 @@ const Navbar = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [menuOpen]);
-
 
   const handleLogout = async () => {
     try {
@@ -92,8 +101,6 @@ const Navbar = () => {
     setSidebarUserOpen(false);
   };
 
-  
-
   return (
     <>
       <div className={active || pathname !== "/" ? "navbar active" : "navbar"}>
@@ -105,11 +112,29 @@ const Navbar = () => {
           </div>
           <div className="links">
             <span>English</span>
-
+            {!currentUser?.isSeller && (
+              <div
+                className="navbar-fav-icon"
+                onClick={() => navigate("/favourites")}
+                title="Favourites"
+              >
+                <Badge
+                  badgeContent={favCountData || 0}
+                  color="error"
+                  overlap="circular"
+                >
+                  <FavoriteBorderOutlinedIcon />
+                </Badge>
+              </div>
+            )}
             {!currentUser?.isSeller && <span>Become a Seller</span>}
 
             {currentUser ? (
-              <div className="user" onClick={() => setOpen(!open)} ref={userOptionsRef}>
+              <div
+                className="user"
+                onClick={() => setOpen(!open)}
+                ref={userOptionsRef}
+              >
                 <img src={currentUser.img || "/img/person.jpg"} alt="User" />
 
                 <div className="username-area">
@@ -161,42 +186,6 @@ const Navbar = () => {
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </div>
         </div>
-
-        {/* {(active || pathname !== "/") && (
-          <>
-            <hr />
-            <div className="menu-container">
-              <div className="menu">
-                {[
-                  "Graphics & Design",
-                  "Video & Animation",
-                  "Writing & Translation",
-                  "AI Services",
-                  "Digital Marketing",
-                  "Music & Audio",
-                  "Programming & Tech",
-                  "Business",
-                  "Lifestyle",
-                  "Education & Training",
-                  "Health & Wellness",
-                  "Photography",
-                  "Social Media",
-                  "Data Entry",
-                  "Virtual Assistant",
-                ].map((category) => (
-                  <Link
-                    key={category}
-                    className="link"
-                    to={`/gigs?cat=${encodeURIComponent(category)}`}
-                  >
-                    {category}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <hr />
-          </>
-        )} */}
       </div>
 
       {/* Enhanced Sidebar */}
@@ -257,12 +246,22 @@ const Navbar = () => {
                   <EmailIcon />
                   <span>Messages</span>
                 </Link>
+
+                <Link
+                  to="/favourites"
+                  className="sidebar-link"
+                  onClick={handleNavigation}
+                >
+                  <FavoriteBorderOutlinedIcon />
+                  <span>Favourites</span>
+                </Link>
+
                 <Link
                   to={`/profile/${currentUser._id}`}
                   className="sidebar-link"
                   onClick={handleNavigation}
                 >
-                  <FavoriteBorderIcon />
+                  <PersonIcon />
                   <span>Profile</span>
                 </Link>
                 <Link to="/" className="sidebar-link" onClick={handleLogout}>

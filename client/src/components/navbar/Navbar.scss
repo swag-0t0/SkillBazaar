@@ -590,3 +590,13 @@
     pointer-events: auto;
   }
 }
+
+.navbar-fav-icon {
+  transition: background 0.2s;
+  border-radius: 50%;
+  padding: 0px;
+
+  &:hover {
+    transform: scaleX(1.1) scaleY(1.1);
+  }
+}
