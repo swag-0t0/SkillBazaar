@@ -15,7 +15,11 @@ const CatagoryCard = () => {
     queryFn: () => newRequst.get("/categories").then((res) => res.data),
   });
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return (
+    <div className="loader-container">
+      <div className="loader"></div>
+    </div>
+  );
   if (error) return <div>Error loading categories</div>;
 
   const indexOfLastCard = currentPage * cardsPerPage;

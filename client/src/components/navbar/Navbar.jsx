@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import "./Navbar.scss";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import newRequst from "../../pages/utils/newRequst";
-import { cards } from "../../data";
+import { useQuery } from "@tanstack/react-query";
 
 // Import icons from Material UI
 import MenuIcon from "@mui/icons-material/Menu";
@@ -20,10 +20,9 @@ import ExploreIcon from "@mui/icons-material/Explore";
 import LanguageIcon from "@mui/icons-material/Language";
 import SellIcon from "@mui/icons-material/Sell";
 import CategoryIcon from "@mui/icons-material/Category";
-import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
+import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import Badge from "@mui/material/Badge";
 import FavoriteIcon from "@mui/icons-material/Favorite";
-import { useQuery } from "@tanstack/react-query";
 
 const Navbar = () => {
   const [active, setActive] = useState(false);
@@ -48,6 +47,11 @@ const Navbar = () => {
         : Promise.resolve(0),
     enabled: !!currentUser,
     refetchInterval: 10000, // update every 10s
+  });
+
+  const { data: categories, isLoading: categoriesLoading } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => newRequst.get("/categories").then((res) => res.data),
   });
 
   useEffect(() => {
@@ -112,7 +116,9 @@ const Navbar = () => {
           </div>
           <div className="links">
             <span>English</span>
-            {!currentUser?.isSeller && (
+            {!currentUser?.isSeller && currentUser && <span>Become a Seller</span>}
+
+            {!currentUser?.isSeller && currentUser && (
               <div
                 className="navbar-fav-icon"
                 onClick={() => navigate("/favourites")}
@@ -127,7 +133,6 @@ const Navbar = () => {
                 </Badge>
               </div>
             )}
-            {!currentUser?.isSeller && <span>Become a Seller</span>}
 
             {currentUser ? (
               <div
@@ -339,22 +344,22 @@ const Navbar = () => {
           </div>
 
           <div className={`sidebar-categories ${categoriesOpen ? "open" : ""}`}>
-            {cards.map((card) => (
+            {categoriesLoading ? (
+              <div className="loading-categories">Loading categories...</div>
+            ) : categories?.map((category) => (
               <Link
-                key={card.id}
-                to={`/gigs?cat=${encodeURIComponent(card.title)}`}
+                key={category._id}
+                to={`/gigs?cat=${encodeURIComponent(category.name)}`}
                 className="sidebar-category"
                 onClick={handleNavigation}
               >
                 <div className="category-item">
                   <div className="category-image">
-                    <img src={card.img} alt={card.title} />
+                    <img src={category.image} alt={category.name} />
                   </div>
                   <div className="category-info">
-                    <span className="category-title">{card.title}</span>
-                    <span className="category-desc">
-                      {card.desc.substring(0, 30)}...
-                    </span>
+                    <span className="category-title">{category.name}</span>
+                    <span className="category-desc">{category.title}</span>
                   </div>
                 </div>
               </Link>

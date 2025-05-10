@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: 40px;
-  background: linear-gradient(135deg, #1dbf73 0%, #0d5934 100%);
+  background: linear-gradient(135deg, #fdf4d1 0%, #fbf2f6 100%);
 
   form {
     background: white;
@@ -115,7 +115,7 @@
       button {
         width: 100%;
         padding: 14px;
-        background-color: #1dbf73;
+        background-color: #000000;
         color: white;
         border: none;
         border-radius: 8px;
@@ -125,7 +125,7 @@
         margin-top: 10px;
 
         &:hover {
-          background-color: #19a563;
+
           transform: translateY(-1px);
           box-shadow: 0 4px 12px rgba(29, 191, 115, 0.2);
         }

@@ -6,7 +6,7 @@ import PoweredBy from "../../components/poweredBy/PoweredBy.jsx";
 import CatagoryCard from "../../components/CatagoryCard/CatagoryCard.jsx";
 import TopSellers from "../../components/topsellers/TopSellers.jsx";
 
-import { cards } from "../../data";
+
 
 import { Link } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -18,8 +18,7 @@ const Home = () => {
   const cardsPerPage = 6;
   const indexOfLastCard = currentPage * cardsPerPage;
   const indexOfFirstCard = indexOfLastCard - cardsPerPage;
-  const currentCards = cards.slice(indexOfFirstCard, indexOfLastCard);
-  const totalPages = Math.ceil(cards.length / cardsPerPage);
+
 
   useEffect(() => {
     const handleResize = () => {

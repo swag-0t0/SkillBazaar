@@ -334,17 +334,36 @@
 /* Enhanced Sidebar Styling */
 .sidebar {
   position: fixed;
-  top: 10;
   right: -300px;
   width: 280px;
   height: 100vh;
-  background-color: rgba(31, 110, 90, 0.95);
+  background-color: rgba(74, 74, 74, 0.95);
   backdrop-filter: blur(10px);
   box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
   color: white;
   transition: all 0.3s ease;
-  z-index: 998;
+  z-index: 900;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
+  // Custom scrollbar for Webkit browsers
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+    
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+  }
 
   &.open {
     right: 0;
@@ -354,7 +373,7 @@
     padding: 20px 20px 30px;
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100%;
   }
 
   .sidebar-user {
@@ -513,7 +532,15 @@
     transition: max-height 0.4s ease;
 
     &.open {
-      max-height: 600px; // Adjust based on expected content height
+      max-height: calc(100vh - 400px);
+      overflow-y: auto;
+    }
+
+    .loading-categories {
+      padding: 15px;
+      text-align: center;
+      color: #777;
+      font-size: 14px;
     }
 
     .sidebar-category {
@@ -570,6 +597,11 @@
       }
     }
   }
+}
+
+// Add padding to the bottom of the last element
+.sidebar-categories .sidebar-category:last-child {
+  margin-bottom: 30px;
 }
 
 .username-link {

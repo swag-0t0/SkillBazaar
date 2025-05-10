@@ -22,6 +22,9 @@ api/.env
 .env.staging
 *.local
 
+#data file
+client/data.js
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
