@@ -1,0 +1,61 @@
+.favourites-page {
+  max-width: 1300px;
+  min-height: 60vh;
+  margin: 40px auto 0 auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 300;
+    margin-bottom: 2rem;
+    color: #222;
+    text-align: center;
+  }
+
+  .gigs-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(260px, 1fr));
+    gap: 1rem;
+    align-items:left;
+    min-height: 300px;
+  }
+
+  .empty-message {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    font-size: 1.2rem;
+    color: #b0b0b0;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  p {
+    text-align: center;
+    color: #888;
+    font-size: 1.1rem;
+    margin-top: 2rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .favourites-page {
+    padding: 10px;
+    .gigs-grid {
+      gap: 1rem;
+      grid-template-columns: 1fr;
+      min-height: 200px;
+    }
+    h1 {
+      font-size: 1.3rem;
+    }
+  }
+}

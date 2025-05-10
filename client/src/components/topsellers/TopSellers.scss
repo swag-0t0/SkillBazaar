@@ -1,0 +1,40 @@
+.top-sellers-container {
+  padding: 1rem 0;
+  background-color: rgba(249, 249, 249, 0.7); // Slightly transparent base color
+  backdrop-filter: blur(8px); // Main blur effect
+  -webkit-backdrop-filter: blur(8px);
+  h2 {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: #333;
+  }
+
+  .card-wrapper {
+    padding: 10px;
+    height: 100%;
+    @media (max-width: 768px) {
+      padding: 15px 30px;
+      display: flex;
+      justify-content: center;
+    }
+  }
+  
+  .loading,
+  .error {
+    text-align: center;
+    padding: 2rem;
+    font-size: 1.2rem;
+    color: #666;
+  }
+
+  @media (max-width: 768px) {
+    margin: 2rem 0;
+    padding: 1.5rem 0;
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+  }
+}

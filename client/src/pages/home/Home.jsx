@@ -1,0 +1,108 @@
+import React, { useState, useEffect } from "react";
+import "./Home.scss";
+import Featured from "../../components/featured/Featured.jsx";
+import PoweredBy from "../../components/poweredBy/PoweredBy.jsx";
+
+import CatagoryCard from "../../components/CatagoryCard/CatagoryCard.jsx";
+import TopSellers from "../../components/topsellers/TopSellers.jsx";
+
+
+
+import { Link } from "react-router-dom";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+
+const Home = () => {
+  const [isMobile, setIsMobile] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const cardsPerPage = 6;
+  const indexOfLastCard = currentPage * cardsPerPage;
+  const indexOfFirstCard = indexOfLastCard - cardsPerPage;
+
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 480);
+    };
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  return (
+    <>
+      <div className="home">
+        <Featured />
+        <PoweredBy />
+
+        <div className="category-section">
+          <div className="cards-container">
+            <CatagoryCard />
+          </div>
+          <Link to="/gigs" className="see-all-btn">
+            See All Gigs
+          </Link>
+        </div>
+
+        <div className="features">
+          <div className="container">
+            <div className="item">
+              <h2>A whole world of freelance at your fingertips</h2>
+              <div className="title">
+                <i className="fa fa-check" aria-hidden="false"></i>The best for
+                every budget
+              </div>
+              <p>
+                Find high-quality services at every price point. No hourly
+                rates, just project-based pricing.
+              </p>
+              <div className="title">
+                <i className="fa fa-check" aria-hidden="false"></i> Local
+                Bangladeshi talent
+              </div>
+              <p>
+                Hire skilled freelancers from Bangladesh who understand the
+                local market and cultural context.
+              </p>
+
+              <div className="title">
+                <i className="fa fa-check" aria-hidden="false"></i> Trusted by
+                many
+              </div>
+              <p>
+                SkillBazaar is trusted by numerous clients looking for
+                specialized services in the Bangladesh market.
+              </p>
+
+              <div className="title">
+                <i className="fa fa-check" aria-hidden="false"></i> Secure and
+                convenient
+              </div>
+              <p>
+                All transactions are securely processed, with smooth and
+                transparent interactions between clients and freelancers.
+              </p>
+            </div>
+
+            <div className="item">
+              <video
+                src="./img/video.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="full-width-video"
+              ></video>
+            </div>
+          </div>
+        </div>
+
+        <div className="top-sellers-section">
+          <TopSellers />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Home;

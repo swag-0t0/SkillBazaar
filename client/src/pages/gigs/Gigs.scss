@@ -1,0 +1,457 @@
+.gigs {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background-color: #f5f5dc;
+  padding: 20px;
+  box-sizing: border-box; 
+
+  .container {
+    width: 100%;
+    max-width: 1400px; 
+    padding: 40px;  
+    background-color: white;
+    border-radius: 10px; 
+    //box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Light shadow for the card
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease; 
+    margin: 0 auto; 
+    box-sizing: border-box; 
+
+    .breadcrumbs {
+      font-weight: 300;
+      text-transform: uppercase;
+      font-size: 13px;
+      color: #555;
+    }
+
+    p {
+      color: #999;
+      font-weight: 300;
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+
+      .left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #555;
+        font-weight: 300;
+
+        input {
+          padding: 10px; // Adjusted padding
+          border: 1px solid lightgrey;
+          border-radius: 5px;
+          outline: none;
+
+          &::placeholder {
+            color: #999;
+          }
+        }
+
+        button {
+          padding: 10px 20px; // Adjusted padding
+          background-color: #000000; // Black color
+          color: white;
+          border: none;
+          font-weight: 500;
+          border-radius: 5px;
+          cursor: pointer;
+
+          &:hover {
+            background-color: #333333; // Slightly lighter shade of black on hover
+          }
+        }
+      }
+
+      .right {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .sortBy {
+          color: #555;
+          font-weight: 300;
+        }
+
+        .sortType {
+          font-weight: 500;
+          cursor: pointer;
+        }
+
+        img {
+          width: 15px;
+          cursor: pointer;
+        }
+
+        .rightMenu {
+          padding: 10px;
+          background-color: rgb(255, 255, 255);
+          box-shadow: 0px 0px 5px gray;
+          border-radius: 5px;
+          position: absolute;
+          top: 30px;
+          right: 0;
+          z-index: 9;
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          color: #868282;
+
+          span {
+            &:hover {
+              color: rgb(50, 50, 50);
+            }
+            cursor: pointer;
+          }
+        }
+      }
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); // Changed from 3 to 4 columns
+      gap: 20px; // Slightly reduced gap to accommodate more cards
+      width: 100%;
+
+      .gigCard {
+        width: 100%; 
+        margin: 0; 
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        
+        &:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+      }
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin-top: 40px;
+      padding: 20px 0;
+
+      .navigationButton {
+        padding: 8px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        background-color: white;
+        font-size: 14px;
+
+        &:hover:not(.disabled) {
+          background-color: #f5f5f5;
+        }
+
+        &.disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+          
+          &:hover {
+            background-color: transparent;
+          }
+        }
+
+        svg {
+          font-size: 20px;
+        }
+      }
+
+      .pageNumbers {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+
+        .pageNumber {
+          width: 35px;
+          height: 35px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          font-size: 14px;
+          
+          &.active {
+            background-color: #000000;
+            color: white;
+          }
+
+          &:hover:not(.active) {
+            background-color: #f5f5f5;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive Styles
+@media (max-width: 1200px) {
+  .gigs {
+    padding: 25px;
+    
+    .container {
+      max-width: 900px;
+      padding: 25px;  // Make padding equal on all sides
+      margin: 0 auto; // Reinforce centering
+      transform: translateX(-10px); // Move container slightly left
+      
+      .cards {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+    }
+  }
+}
+
+@media (max-width: 992px) {
+  .gigs {
+    padding: 20px;
+    
+    .container {
+      max-width: 700px;
+      padding: 20px;  // Make padding equal on all sides
+      margin: 0 auto;
+      transform: translateX(-8px); // Move container slightly left
+      
+      .menu {
+        .left {
+          input {
+            width: 80px; // Smaller input fields
+            padding: 8px;
+          }
+          
+          button {
+            padding: 8px 15px;
+            font-size: 13px;
+          }
+        }
+      }
+      
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+
+        .gigCard {
+          .info {
+            padding: 12px;
+            
+            p {
+              font-size: 14px;
+            }
+          }
+          
+          .details {
+            padding: 12px;
+            
+            h2 {
+              font-size: 16px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .gigs {
+    padding: 15px;
+    
+    .container {
+      max-width: 500px;
+      padding: 15px;  // Make padding equal on all sides
+      margin: 0 auto;
+      transform: translateX(-5px); // Move container slightly left
+      
+      .menu {
+        flex-direction: column;
+        gap: 12px;
+        
+        .left {
+          width: 100%;
+          justify-content: center;
+          
+          input {
+            width: 70px;
+            padding: 6px;
+            font-size: 12px;
+          }
+          
+          button {
+            padding: 6px 12px;
+            font-size: 12px;
+          }
+        }
+        
+        .right {
+          width: 100%;
+          justify-content: center;
+          
+          .sortBy, .sortType {
+            font-size: 12px;
+          }
+        }
+      }
+      
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+
+        .gigCard {
+          .info {
+            padding: 10px;
+            
+            .user {
+              img {
+                width: 28px;
+                height: 28px;
+              }
+              span {
+                font-size: 13px;
+              }
+            }
+            
+            p {
+              font-size: 13px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .gigs {
+    padding: 12px;
+    
+    .container {
+      max-width: 90%;
+      padding: 12px;  // Make padding equal on all sides
+      margin: 0 auto;
+      transform: translateX(-4px); // Move container slightly left
+      
+      .menu {
+        .left {
+          gap: 8px;
+          
+          span {
+            font-size: 12px;
+          }
+          
+          input {
+            width: 60px;
+            padding: 5px;
+            font-size: 11px;
+          }
+          
+          button {
+            padding: 5px 10px;
+            font-size: 11px;
+          }
+        }
+        
+        .right {
+          .rightMenu {
+            padding: 8px;
+            top: 25px;
+            
+            span {
+              font-size: 11px;
+            }
+          }
+        }
+      }
+      
+      .breadcrumbs {
+        font-size: 11px;
+      }
+      
+      h1 {
+        font-size: 20px;
+      }
+      
+      p {
+        font-size: 13px;
+      }
+      
+      .cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        
+        .gigCard {
+          max-width: 280px; // Even smaller cards on mobile
+          margin: 0 auto;
+          
+          .info {
+            padding: 8px;
+            
+            .user {
+              img {
+                width: 24px;
+                height: 24px;
+              }
+              span {
+                font-size: 12px;
+              }
+            }
+            
+            p {
+              font-size: 12px;
+            }
+          }
+          
+          .details {
+            padding: 8px;
+            
+            h2 {
+              font-size: 14px;
+            }
+            
+            span {
+              font-size: 11px;
+            }
+          }
+        }
+      }
+      
+      .pagination {
+        margin-top: 20px;
+        gap: 10px;
+        
+        .navigationButton {
+          padding: 6px 12px;
+          font-size: 12px;
+          
+          svg {
+            font-size: 16px;
+          }
+        }
+        
+        .pageNumber {
+          width: 30px;
+          height: 30px;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}

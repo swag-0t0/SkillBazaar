@@ -1,0 +1,349 @@
+.projectCard {
+  width: 280px;
+  height: 350px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid #ddd;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  background: transparent;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-image {
+    width: 100%;
+    height: 70%;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .card-info {
+    padding: 16px;
+    text-align: center;
+
+    .username-rating {
+      display: flex;
+      align-items: left;
+      gap: 8px;
+      margin-bottom: 12px;
+
+      .username {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+
+        .star-icon {
+          font-size: 16px;
+
+          &.filled, &.half-filled {
+            color: #ffc107;
+          }
+
+          &.empty {
+            color: #ddd;
+          }
+        }
+
+        .rating-value {
+          margin-left: 4px;
+          font-size: 12px;
+      color: #555;
+        }
+      }
+    }
+
+  .stats {
+    display: flex;
+      justify-content: space-between;
+  font-size: 14px;
+  color: #555;
+
+  p {
+        margin: 0;
+
+    span {
+      font-weight: bold;
+      color: #000;
+    }
+  }
+}
+  }
+
+@media (max-width: 768px) {
+    width: 90%;
+    max-width: 320px;
+    height: auto;
+    margin: 0 auto;
+
+    .card-image {
+      height: 65%;
+  }
+
+    .card-info {
+      .username-rating {
+      flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 5px;
+
+        .username {
+          font-size: 16px;
+    }
+
+        .stars {
+          margin-top: 5px;
+  }
+}
+
+      .stats {
+        margin-top: 10px;
+        flex-direction: column;
+    gap: 5px;
+        align-items: center;
+
+        p {
+          font-size: 14px;
+          text-align: center;
+  }
+  }
+  }
+  }
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  text-decoration: none;
+
+  img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .texts {
+    h2 {
+      font-size: 12px;
+      font-weight: 300;
+      color: rgb(58, 55, 55);
+    }
+
+    span {
+      font-size: 12px;
+      font-weight: 300;
+      color: rgb(98, 94, 94);
+    }
+  }
+}
+
+.seller-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  .seller-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #FFD700;
+    color: #000;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .seller-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 15px;
+  }
+
+  .seller-details {
+    text-align: center;
+    margin-bottom: 15px;
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .specialty {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+
+      .star-icon {
+        color: #FFD700;
+      }
+    }
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 15px 0;
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+
+    .stat-item {
+      text-align: center;
+
+      .label {
+        display: block;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .value {
+        font-weight: bold;
+        font-size: 16px;
+      }
+    }
+  }
+
+  .contact-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #1dbf73;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.3s;
+
+    &:hover {
+      background: #19a463;
+    }
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  .avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .username {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+  }
+}
+
+.card-body {
+  font-size: 14px;
+  color: #555;
+
+  p {
+    margin: 8px 0;
+
+    span {
+      font-weight: bold;
+      color: #000;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .seller-card {
+    padding: 15px;
+
+    .seller-img {
+      width: 80px;
+      height: 80px;
+    }
+
+    .stats {
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .projectCard {
+    width: 90%;
+    height: auto;
+    margin: 0 0 10px 0;
+    aspect-ratio: 4/5;
+  }
+
+  .info {
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .info img {
+    width: 25px;
+    height: 25px;
+  }
+
+  .info .texts h2 {
+    font-size: 10px;
+  }
+
+  .info .texts span {
+    font-size: 10px;
+  }
+}
+
+.username-link {
+  text-decoration: none;
+  color: inherit;
+  
+  &:hover {
+    .username {
+      text-decoration: underline;
+      color: #1dbf73;
+    }
+  }
+}
