@@ -1,5 +1,5 @@
 import React from "react";
-import "./poweredBy.scss";
+import "./PoweredBy.scss";
 
 const PoweredBy = () => {
   return (
