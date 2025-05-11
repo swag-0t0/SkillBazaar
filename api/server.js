@@ -53,6 +53,10 @@ app.use((err, req, res, next) =>{
 }
 )
 
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 const server = app.listen(8800, () => {
     connect()
     console.log("Backend server is running!");

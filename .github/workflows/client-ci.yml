@@ -40,8 +40,10 @@ jobs:
       - name: Build for production
         run: yarn build
 
+      # Updated version of upload-artifact action
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v2  # Changed from v3
         with:
-          name: dist
-          path: client/dist/
+          name: build-artifacts
+          path: ./client/dist
+          retention-days: 5  # Optional: specify how long to keep the artifacts

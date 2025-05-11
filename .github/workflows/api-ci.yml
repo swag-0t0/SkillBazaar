@@ -11,6 +11,9 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./api
 
     steps:
       - name: Checkout repository
@@ -21,6 +24,7 @@ jobs:
         with:
           node-version: 18
           cache: 'yarn'
+          cache-dependency-path: './api/yarn.lock'
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -32,11 +36,20 @@ jobs:
           echo "SSLCOMMERZ_STORE_ID=${{ secrets.SSLCOMMERZ_STORE_ID }}" >> .env
           echo "SSLCOMMERZ_STORE_PASSWORD=${{ secrets.SSLCOMMERZ_STORE_PASSWORD }}" >> .env
 
-      - name: Start server
-        run: cd api && yarn start & sleep 30
+      - name: Start server and wait for health check
+        run: |
+          yarn start &
+          echo "Waiting for server to start..."
+          for i in {1..30}; do
+            if curl -f http://localhost:8800/health; then
+              echo "Server is up!"
+              exit 0
+            fi
+            echo "Attempt $i: Server not ready yet..."
+            sleep 2
+          done
+          echo "Server failed to start"
+          exit 1
         env:
           MONGO: ${{ secrets.MONGO }}
-
-      - name: Health check
-        run: |
-          curl -f http://localhost:8800/health || exit 1
+          JWT_KEY: ${{ secrets.JWT_KEY }}
