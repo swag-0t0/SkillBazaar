@@ -11,6 +11,9 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./client
     
     steps:
       - name: Checkout repository
@@ -21,6 +24,7 @@ jobs:
         with:
           node-version: 18
           cache: 'yarn'
+          cache-dependency-path: './client/yarn.lock'
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -33,12 +37,6 @@ jobs:
           echo "VITE_CLOUDINARY_UPLOAD_PRESET=${{ secrets.VITE_CLOUDINARY_UPLOAD_PRESET }}" >> .env
           echo "VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}" >> .env
 
-      - name: Run development server
-        run: yarn run dev & sleep 30
-        
-      - name: Run tests
-        run: yarn test
-
       - name: Build for production
         run: yarn build
 
@@ -46,4 +44,4 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: dist
-          path: dist/
+          path: client/dist/

@@ -33,7 +33,7 @@ jobs:
           echo "SSLCOMMERZ_STORE_PASSWORD=${{ secrets.SSLCOMMERZ_STORE_PASSWORD }}" >> .env
 
       - name: Start server
-        run: yarn start & sleep 30
+        run: cd api && yarn start & sleep 30
         env:
           MONGO: ${{ secrets.MONGO }}
 
