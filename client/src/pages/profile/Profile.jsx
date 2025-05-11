@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import SendIcon from "@mui/icons-material/Send";
 import CloseIcon from "@mui/icons-material/Close";
-import "./profile.scss";
+import "./Profile.scss";
 import newRequst from "../utils/newRequst";
 import profileupload from "../utils/profileupload";
 import getCurrentUser from "../utils/getCurrentUser";
