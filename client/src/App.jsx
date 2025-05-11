@@ -21,7 +21,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import "./App.scss";
+import "./app.scss";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 
 const App = () => {
