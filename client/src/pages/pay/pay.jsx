@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import newRequst from "../utils/newRequst";
-import "./Pay.scss";
+import "./pay.scss";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 
 
