@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 18
+          node-version: 20  # Updated from 18 to 20
           cache: 'yarn'
           cache-dependency-path: './client/yarn.lock'
 
