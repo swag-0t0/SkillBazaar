@@ -1,1 +1,1 @@
-dotenv from "dotenv";
+import dotenv from "dotenv";

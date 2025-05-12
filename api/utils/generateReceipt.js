@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import { uploadPDF } from '../../client/src/pages/utils/upload.js';
+import { uploadPDF } from './upload.js';
 import axios from 'axios';
 import Payment from '../models/payment.model.js';  // Add this import
 

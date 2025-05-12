@@ -1,5 +1,5 @@
 import User from "../models/user.model.js";
-import bcrypt from "bcrypt";
+import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken"
 import createError from "../utils/createError.js";
 import { OAuth2Client } from 'google-auth-library';
@@ -35,7 +35,7 @@ export const register = async (req, res, next) => {
             return next(createError(400, "Password must contain both uppercase-lowercase letters"));
         }
 
-        const hash = bcrypt.hashSync(password, 5)
+        const hash = bcryptjs.hashSync(password, 5)
 
         const newUser = new User({
             ...req.body,
@@ -58,7 +58,7 @@ export const login = async (req, res, next) => {
 
         if (!user) return next(createError(404, "User not found"));
 
-        const isCorrect = bcrypt.compareSync(req.body.password, user.password);
+        const isCorrect = bcryptjs.compareSync(req.body.password, user.password);
         if (!isCorrect) return next(createError(401, "Wrong password or username/email"));
 
         const token = jwt.sign(
@@ -109,7 +109,7 @@ export const googleAuth = async (req, res, next) => {
         if (!user) {
             // Create a random password for the user (they won't use it)
             const randomPassword = Math.random().toString(36).slice(-8);
-            const hashedPassword = bcrypt.hashSync(randomPassword, 5);
+            const hashedPassword = bcryptjs.hashSync(randomPassword, 5);
             
             // Generate a unique username based on name (removing spaces and adding random digits)
             let username = name.replace(/\s+/g, '').toLowerCase();

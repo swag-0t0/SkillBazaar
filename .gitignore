@@ -16,6 +16,7 @@ dist-ssr
 *.env
 client/.env
 api/.env
+.env
 .env.local
 .env.development
 .env.production

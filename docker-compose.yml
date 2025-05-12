@@ -1,0 +1,36 @@
+services:
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_UPLOAD_LINK=${VITE_UPLOAD_LINK}
+      - VITE_PDF_UPLOAD_LINK=${VITE_PDF_UPLOAD_LINK}
+      - VITE_CLOUDINARY_CLOUD_NAME=${VITE_CLOUDINARY_CLOUD_NAME}
+      - VITE_CLOUDINARY_UPLOAD_PRESET=${VITE_CLOUDINARY_UPLOAD_PRESET}
+      - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - "8800:8800"
+    environment:
+      - NODE_ENV=production
+      - MONGO=${MONGO}
+      - JWT_KEY=${JWT_KEY}
+      - SSLCOMMERZ_STORE_ID=${SSLCOMMERZ_STORE_ID}
+      - SSLCOMMERZ_STORE_PASSWORD=${SSLCOMMERZ_STORE_PASSWORD}
+      - CLIENT_URL=http://localhost:5173
+      - SERVER_URL=http://localhost:8800
+    volumes:
+      - ./api:/app
+      - /app/node_modules
