@@ -1,13 +1,15 @@
+
+.dockerignore
+
 # Dependencies
 **/node_modules
-**/yarn.lock
-**/package-lock.json
 
-# Build outputs
-**/dist
-**/build
-**/.next
-**/out
+
+# # Build outputs
+# **/dist
+# **/build
+# **/.next
+# **/out
 
 # Environment and config
 **/.env
@@ -24,27 +26,29 @@
 **/Dockerfile
 **/.dockerignore
 
-# IDE and Editor files
-**/.vscode
-**/.idea
-**/*.swp
-**/*.swo
+# # IDE and Editor files
+# **/.vscode
+# **/.idea
+# **/*.swp
+# **/*.swo
 
-# Logs
-**/npm-debug.log*
-**/yarn-debug.log*
-**/yarn-error.log*
-**/logs
-**/*.log
+# # Logs
+# **/npm-debug.log*
+# **/yarn-debug.log*
+# **/yarn-error.log*
+# **/logs
+# **/*.log
 
-# System Files
-**/.DS_Store
-**/Thumbs.db
+# # System Files
+# **/.DS_Store
+# **/Thumbs.db
 
-# Testing
-**/coverage
-**/.nyc_output
+# # Testing
+# **/coverage
+# **/.nyc_output
 
-# Documentation
-**/README.md
-**/docs
+# # Documentation
+# **/README.md
+# **/docs
+
+

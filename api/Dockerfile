@@ -13,9 +13,6 @@ COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --production \
     && yarn cache clean
     
-# Rebuild bcryptjs library
-RUN yarn add bcryptjs && yarn install --frozen-lockfile --production    
-
 # Copy the rest of the application
 COPY . .
 
