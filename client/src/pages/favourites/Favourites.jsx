@@ -18,11 +18,11 @@ const Favourites = () => {
         <p>Loading...</p>
       ) : error ? (
         <p>Something went wrong!</p>
-      ) : data.length === 0 ? (
+      ) : data?.length === 0 ? (
         <div className="empty-message">Favourite is empty now.</div>
       ) : (
         <div className="gigs-grid">
-          {data.map((fav) => (
+          {data?.map((fav) => (
             <GigCard key={fav.gigId._id} item={fav.gigId} />
           ))}
         </div>

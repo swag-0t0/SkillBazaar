@@ -32,12 +32,12 @@ const connect = async () => {
 
 app.use(express.json())
 app.use(cookieParser());
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+app.use(cors({ origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"], credentials: true }));
 
-app.use("/api/messages",messageRoute)
-app.use("/api/conversations",conversationRoute)
-app.use("/api/orders",orderRoute)       //careful to put in / also 
-app.use("/api/reviews",reviewRoute)
+app.use("/api/messages", messageRoute)
+app.use("/api/conversations", conversationRoute)
+app.use("/api/orders", orderRoute)       //careful to put in / also 
+app.use("/api/reviews", reviewRoute)
 app.use("/api/gigs", gigRoute);
 app.use("/api/auth", authRoute);
 app.use("/api/users", userRoute)
@@ -45,7 +45,7 @@ app.use("/api/payment", paymentRoute)
 app.use("/api/profile", profileRoute)
 app.use("/api/categories", categoryRoute);
 app.use("/api/favourites", favouriteRoute);
-app.use((err, req, res, next) =>{
+app.use((err, req, res, next) => {
     const errorStatus = err.status || 500
     const errorMessage = err.message || "Something went Wrong"
 
@@ -54,17 +54,20 @@ app.use((err, req, res, next) =>{
 )
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
+    res.status(200).json({ status: 'ok' });
 });
 
-const server = app.listen(8800, () => {
-    connect()
-    console.log("Backend server is running!");
+const PORT = process.env.PORT || 8800;
+
+const server = app.listen(PORT, () => {
+    connect();
+    console.log(`Backend server is running on port ${PORT}`);
 });
+
 
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173",
+        origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"],
         methods: ["GET", "POST"],
     },
 });

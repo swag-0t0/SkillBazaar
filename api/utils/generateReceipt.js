@@ -2,11 +2,13 @@ import PDFDocument from 'pdfkit';
 import { uploadPDF } from './upload.js';
 import axios from 'axios';
 import Payment from '../models/payment.model.js';  // Add this import
+import dotenv from "dotenv";
+dotenv.config();
 
 // Helper functions to fetch data
 const fetchUserInfo = async (userId) => {
   try {
-    const response = await axios.get(`http://localhost:8800/api/users/${userId}`);
+    const response = await axios.get(`${process.env.SERVER_URL}/api/users/${userId}`);
     return response.data;
   } catch (error) {
     console.error(`Error fetching user info for ${userId}:`, error);
@@ -16,7 +18,7 @@ const fetchUserInfo = async (userId) => {
 
 const fetchGigInfo = async (gigId) => {
   try {
-    const response = await axios.get(`http://localhost:8800/api/gigs/${gigId}`);
+    const response = await axios.get(`${process.env.SERVER_URL}/api/gigs/${gigId}`);
     return response.data;
   } catch (error) {
     console.error(`Error fetching gig info for ${gigId}:`, error);
@@ -24,11 +26,9 @@ const fetchGigInfo = async (gigId) => {
   }
 };
 
-// Modify the fetchPaymentInfo function
 const fetchPaymentInfo = async (transactionId) => {
   try {
-    const response = await axios.get(`http://localhost:8800/api/payment/${transactionId}`);
-    console.log('Payment info fetched:', response.data);
+    const response = await axios.get(`${process.env.SERVER_URL}/api/payment/${transactionId}`);
     return response.data;
   } catch (error) {
     console.error(`Error fetching payment info for ${transactionId}:`, error);

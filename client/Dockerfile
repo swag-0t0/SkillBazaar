@@ -1,18 +1,22 @@
-FROM node:20-alpine
+# Build Stage
+FROM node:20-alpine as builder
 
 WORKDIR /app
 
-# Copy package files
 COPY package.json yarn.lock ./
+RUN yarn install
 
-# Install dependencies
-RUN yarn install --frozen-lockfile
-
-# Copy the rest of the application
 COPY . .
+RUN yarn build
 
-# Expose Vite's default port
-EXPOSE 5173
+# Production Stage
+FROM nginx:alpine
 
-# Start the development server
-CMD ["yarn", "dev", "--host"]
+# Copy build output to nginx html folder
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Expose port 80
+EXPOSE 80
+
+# Run nginx
+CMD ["nginx", "-g", "daemon off;"]

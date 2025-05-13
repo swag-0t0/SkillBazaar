@@ -7,7 +7,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client(process.env.VITE_GOOGLE_CLIENT_ID);
 
 // Helper function to validate email format
 const isValidEmail = (email) => {
@@ -90,7 +90,7 @@ export const googleAuth = async (req, res, next) => {
         const { credential } = req.body;
         const ticket = await googleClient.verifyIdToken({
             idToken: credential,
-            audience: process.env.GOOGLE_CLIENT_ID
+            audience: process.env.VITE_GOOGLE_CLIENT_ID
         });
         
         const payload = ticket.getPayload();

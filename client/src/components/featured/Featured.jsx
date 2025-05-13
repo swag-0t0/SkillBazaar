@@ -16,7 +16,7 @@ const Featured = () => {
   const fetchSuggestions = useCallback(
     debounce(async (query) => {
       if (query.length > 0) {
-        const response = await axios.get(`http://localhost:8800/api/suggestions?q=${query}`);
+        const response = await axios.get(`${import.meta.env.VITE_SERVER_URL}/api/suggestions?q=${query}`);
         setSuggestions(response.data);
       } else {
         setSuggestions([]);
@@ -49,7 +49,7 @@ const Featured = () => {
     const fetchPopularCategories = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:8800/api/orders/popular-categories"
+          `${import.meta.env.VITE_SERVER_URL}/api/orders/popular-categories`
         );
        // console.log(response.data);
         setPopularCategories(response.data);
