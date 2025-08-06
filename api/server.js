@@ -16,7 +16,7 @@ import cookieParser from "cookie-parser"
 import cors from "cors"
 import { Server } from "socket.io";
 
-dotenv.config()
+dotenv.config({path: "../.env"})
 const app = express()
 
 

@@ -78,7 +78,7 @@ export const login = async (req, res, next) => {
             secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
             sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Provides some CSRF protection
             maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
-        }).status(200).send(info);
+        }).status(200).send({ ...info, token }); // Add token to response body
     } catch (err) {
         next(createError(500, "Something went wrong"));
     }
@@ -156,12 +156,15 @@ export const googleAuth = async (req, res, next) => {
        
         const { password, ...info } = user._doc;
         
+        console.log("Google auth token being sent:", token); // Debug log
+        console.log("Google auth response data:", { ...info, token }); // Debug log
+
         res.cookie("accessToken", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
             sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Provides some CSRF protection
             maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
-        }).status(200).send(info);
+        }).status(200).send({ ...info, token }); // Add token to response body
         
     } catch (err) {
         console.error("Google auth error:", err);

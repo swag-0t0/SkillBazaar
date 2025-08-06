@@ -46,7 +46,7 @@ const Login = () => {
 
       // Store both in localStorage AND cookies as fallback
       localStorage.setItem("currentUser", JSON.stringify(res.data));
-      localStorage.setItem("token", res.data.token); // Store token separately
+      localStorage.setItem("token", res.data.token); // This will now work
 
       handleLoginSuccess();
     } catch (err) {
@@ -71,7 +71,7 @@ const Login = () => {
       });
 
       localStorage.setItem("currentUser", JSON.stringify(res.data));
-      localStorage.setItem("token", res.data.accessToken);
+      localStorage.setItem("token", res.data.token); // Change from accessToken to token
       handleLoginSuccess();
     } catch (err) {
       console.error("Google login error:", err);
