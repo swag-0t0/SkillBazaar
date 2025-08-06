@@ -2,7 +2,7 @@ import User from "../models/user.model.js";
 import Gig from "../models/gig.model.js"; 
 import jwt from "jsonwebtoken";
 import createError from "../utils/createError.js";
-
+import bcrypt from "bcrypt";
 
 //Function to delete a user
 export const deleteUser = async (req, res,next) => {
@@ -51,30 +51,32 @@ export const updateUser = async (req, res, next) => {
     return next(createError(403, "You can only update your own account!"));
   }
   try {
-    // Prepare fields to update, excluding password changes here
-    const updateData = { ...req.body };
-    delete updateData.password; // Prevent password update through this endpoint
+    // If there's a password change request
+    if (req.body.oldPassword && req.body.password) {
+      const user = await User.findById(req.userId);
+      
+      // Verify old password
+      const isCorrect = await bcrypt.compare(req.body.oldPassword, user.password);
+      if (!isCorrect) {
+        return next(createError(400, "Current password is incorrect"));
+      }
+
+      // Hash new password
+      const salt = await bcrypt.genSalt(10);
+      req.body.password = await bcrypt.hash(req.body.password, salt);
+    }
 
     const updatedUser = await User.findByIdAndUpdate(
-      req.params.id,
+      req.userId,
       {
-        $set: updateData,
+        $set: req.body
       },
-      { new: true, runValidators: true } // Return updated doc & run schema validators
+      { new: true }
     );
 
-    if (!updatedUser) {
-      return next(createError(404, "User not found"));
-    }
-
-    const { password, ...userInfo } = updatedUser._doc;
-    res.status(200).send(userInfo);
-
+    const { password, ...info } = updatedUser._doc;
+    res.status(200).json(info);
   } catch (err) {
-    // Handle potential validation errors (e.g., unique email)
-    if (err.code === 11000) { // MongoDB duplicate key error
-        return next(createError(400, "Email or Username already exists."));
-    }
     next(err);
   }
 };

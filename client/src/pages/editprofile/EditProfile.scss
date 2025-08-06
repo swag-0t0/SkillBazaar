@@ -112,6 +112,53 @@
           resize: vertical;
           min-height: 120px;
         }
+
+        .password-fields {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+
+          .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            label {
+              font-weight: 500;
+              color: #444;
+              font-size: 14px;
+            }
+
+            input[type="password"] {
+              width: 100%;
+              padding: 12px 15px;
+              border: 1px solid #ddd;
+              border-radius: 6px;
+              font-size: 14px;
+              background-color: #fcfcfc;
+              transition: border-color 0.2s ease, box-shadow 0.2s ease;
+              color: #333;
+
+              &:focus {
+                border-color: #555;
+                background-color: #fff;
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+              }
+
+              &.error {
+                border-color: #e53e3e;
+                background-color: #fff5f5;
+              }
+            }
+
+            .error-message {
+              color: #e53e3e;
+              font-size: 13px;
+              margin-top: 4px;
+            }
+          }
+        }
       }
 
       button.save-button {
@@ -189,16 +236,6 @@
 
       &::placeholder {
         color: #999;
-      }
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  .social-links-inputs {
-    .input-group {
-      input {
-        width: 100%;
       }
     }
   }

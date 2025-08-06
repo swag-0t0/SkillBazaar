@@ -57,17 +57,17 @@
     animation: gradientFlow 25s ease-in-out infinite;
   }
 
-  @keyframes gradientMovement {
-    0% {
-      background-position: 0% 0%;
-    }
-    50% {
-      background-position: 100% 100%;
-    }
-    100% {
-      background-position: 0% 0%;
-    }
-  }
+  // @keyframes gradientMovement {
+  //   0% {
+  //     background-position: 0% 0%;
+  //   }
+  //   50% {
+  //     background-position: 100% 100%;
+  //   }
+  //   100% {
+  //     background-position: 0% 0%;
+  //   }
+  // }
 
   @keyframes gradientFlow {
     0% {
@@ -175,14 +175,14 @@
       padding: 0%;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-left: 10%;
+     // margin-left: 10%;
       margin-right: 1%;
     }
     @media (max-width: 500px) {
       padding: 0%;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-left: 8%;
+    //  margin-left: 8%;
       margin-right: 1%;
     }
 

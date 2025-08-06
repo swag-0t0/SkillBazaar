@@ -61,7 +61,7 @@ const ProjectCard = ({ seller }) => {
       <div className="card-image">
         <a href={`/profile/${seller.id}`} onClick={(e) => handleProfileClick(e, seller.id)}>
           <img
-            src={seller.avatar || 'https://via.placeholder.com/150'}
+            src={seller.avatar || 'img/person.jpg'}
             alt={`${seller.username || 'Seller'}'s avatar`}
           />
         </a>

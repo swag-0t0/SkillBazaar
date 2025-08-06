@@ -28,9 +28,19 @@ const EditProfile = () => {
       facebook: '',
       instagram: '',
       linkedin: ''
-    }
+    },
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: ''
   });
   const [isUploading, setIsUploading] = useState(false);
+
+  // Add a new state for password-related errors
+  const [passwordErrors, setPasswordErrors] = useState({
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
 
   // Fetch current user data
   const { isLoading: isLoadingUser, error: errorUser, data: userData } = useQuery({
@@ -116,62 +126,102 @@ const EditProfile = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsUploading(true);
-    let profileImageUrl = formData.img;
-    let coverImageUrl = formData.coverPhoto;
 
     try {
-      // Upload profile picture if a new one is selected
-      if (profileFile) {
-        profileImageUrl = await profileupload(profileFile);
-      }
-      // Upload cover photo if a new one is selected
-      if (coverFile) {
-        coverImageUrl = await profileupload(coverFile);
-      }
+        // Password validation
+        if (formData.oldPassword || formData.newPassword || formData.confirmPassword) {
+            if (!formData.oldPassword) {
+                setPasswordErrors(prev => ({...prev, oldPassword: 'Current password is required'}));
+                setIsUploading(false);
+                return;
+            }
+            if (formData.newPassword !== formData.confirmPassword) {
+                setPasswordErrors(prev => ({...prev, confirmPassword: 'Passwords do not match'}));
+                setIsUploading(false);
+                return;
+            }
+            if (formData.newPassword.length < 6) {
+                setPasswordErrors(prev => ({...prev, newPassword: 'Password must be at least 6 characters'}));
+                setIsUploading(false);
+                return;
+            }
+        }
 
-      // --- Prepare data for updates --- 
-      const userDataToUpdate = {
-          username: formData.username,
-          email: formData.email,
-          country: formData.country,
-          desc: formData.desc,
-          img: profileImageUrl, // Use potentially new URL
-      };
+        // Upload profile picture if changed
+        let profileImageUrl = formData.img;
+        if (profileFile) {
+            const profileData = new FormData();
+            profileData.append("file", profileFile);
+            try {
+                const profileRes = await profileupload.upload(profileData);
+                profileImageUrl = profileRes.data.url;
+            } catch (err) {
+                console.error("Profile image upload failed:", err);
+                throw new Error("Profile image upload failed");
+            }
+        }
 
-      const profileDataToUpdate = {
-          coverPhoto: coverImageUrl, // Use potentially new URL
-          socialLinks: formData.socialLinks
-      };
+        // Prepare user data update
+        const userDataToUpdate = {
+            username: formData.username,
+            email: formData.email,
+            country: formData.country,
+            desc: formData.desc,
+            img: profileImageUrl,
+        };
 
-      // --- Execute mutations --- 
-      // Update User data first
-      await userMutation.mutateAsync(userDataToUpdate);
-      
-      // Then update Profile data (cover photo)
-      await profileMutation.mutateAsync(profileDataToUpdate);
+        // Add password fields if being updated
+        if (formData.newPassword) {
+            userDataToUpdate.oldPassword = formData.oldPassword;
+            userDataToUpdate.password = formData.newPassword;
+        }
 
-      // --- Handle Success --- 
-      // Invalidate queries to refetch data on the profile page
-      queryClient.invalidateQueries(['user', id]);
-      queryClient.invalidateQueries(['profile', id]); 
-      queryClient.invalidateQueries(['profileData', id]);
+        // Update user data
+        await userMutation.mutateAsync(userDataToUpdate);
 
-      // Update current user in localStorage if username or img changed
-      if (currentUser && (currentUser.username !== formData.username || currentUser.img !== profileImageUrl)){
-          const updatedCurrentUser = { ...currentUser, username: formData.username, img: profileImageUrl };
-          localStorage.setItem("currentUser", JSON.stringify(updatedCurrentUser));
-      }
-      
-      setIsUploading(false);
-      alert('Profile updated successfully!');
-      navigate(`/profile/${id}`); // Navigate back to the profile page
+        // Update profile data
+        if (coverFile || formData.socialLinks) {
+            let coverPhotoUrl = formData.coverPhoto;
+            if (coverFile) {
+                const coverData = new FormData();
+                coverData.append("file", coverFile);
+                const coverRes = await profileupload.upload(coverData);
+                coverPhotoUrl = coverRes.data.url;
+            }
 
+            await profileMutation.mutateAsync({
+                coverPhoto: coverPhotoUrl,
+                socialLinks: formData.socialLinks
+            });
+        }
+
+        // Clear password fields after successful update
+        setFormData(prev => ({
+            ...prev,
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+        }));
+
+        setPasswordErrors({
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+        });
+
+        // Show success message
+        alert("Profile updated successfully!");
+        navigate(`/profile/${id}`); 
+        
     } catch (err) {
-      setIsUploading(false);
-      console.error("Update failed:", err);
-      // Display more specific error from backend if available
-      const errorMessage = err.response?.data?.message || err.message || "An error occurred during update.";
-      alert(`Update failed: ${errorMessage}`);
+        console.error("Update error:", err);
+        if (err.response?.data?.message?.includes('password')) {
+            setPasswordErrors(prev => ({...prev, oldPassword: 'Current password is incorrect'}));
+        } else {
+            alert(err.response?.data?.message || "Update failed. Please try again.");
+        }
+    } finally {
+        setIsUploading(false);
     }
   };
 
@@ -246,7 +296,55 @@ const EditProfile = () => {
               onChange={handleChange}
               required
             />
+            <h2>Change Password</h2>
+            <div className="password-fields">
+              <div className="input-group">
+                <label htmlFor="oldPassword">Current Password</label>
+                <input
+                  type="password"
+                  id="oldPassword"
+                  name="oldPassword"
+                  value={formData.oldPassword}
+                  onChange={handleChange}
+                  className={passwordErrors.oldPassword ? "error" : ""}
+                />
+                {passwordErrors.oldPassword && (
+                  <span className="error-message">{passwordErrors.oldPassword}</span>
+                )}
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="newPassword">New Password</label>
+                <input
+                  type="password"
+                  id="newPassword"
+                  name="newPassword"
+                  value={formData.newPassword}
+                  onChange={handleChange}
+                  className={passwordErrors.newPassword ? "error" : ""}
+                />
+                {passwordErrors.newPassword && (
+                  <span className="error-message">{passwordErrors.newPassword}</span>
+                )}
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="confirmPassword">Confirm New Password</label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={passwordErrors.confirmPassword ? "error" : ""}
+                />
+                {passwordErrors.confirmPassword && (
+                  <span className="error-message">{passwordErrors.confirmPassword}</span>
+                )}
+              </div>
+            </div>
           </div>
+
 
           <div className="form-section">
             <h2>About Me</h2>
@@ -330,6 +428,9 @@ const EditProfile = () => {
               </div>
             </div>
           </div>
+
+          
+          
 
           <button type="submit" disabled={isUploading || userMutation.isLoading || profileMutation.isLoading} className="save-button">
             <Save sx={{ fontSize: 20, marginRight: '8px' }} />

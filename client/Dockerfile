@@ -1,22 +1,20 @@
 # Build Stage
-FROM node:20-alpine as builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
-
 COPY package.json yarn.lock ./
-RUN yarn install
-
+RUN yarn install --frozen-lockfile
 COPY . .
 RUN yarn build
 
-# Production Stage
+# Production Stage (NGINX)
 FROM nginx:alpine
-
-# Copy build output to nginx html folder
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Expose port 80
-EXPOSE 80
+# Optional: Add custom NGINX config if needed
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Run nginx
+# COPY nginx.conf /etc/nginx/nginx.conf
+
+EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

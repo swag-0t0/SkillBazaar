@@ -5,7 +5,7 @@ import userRoute from "./routes/user.route.js"
 import authRoute from "./routes/auth.route.js"
 import gigRoute from "./routes/gig.route.js"
 import reviewRoute from "./routes/review.route.js"
-import orderRoute from "./routes/order.route.js"           //server e route dei na ar barbar error khai
+import orderRoute from "./routes/order.route.js"                     //server e route dei na ar barbar error khai
 import conversationRoute from "./routes/conversation.route.js"
 import messageRoute from "./routes/message.route.js"
 import paymentRoute from "./routes/payment.route.js"
@@ -32,11 +32,17 @@ const connect = async () => {
 
 app.use(express.json())
 app.use(cookieParser());
-app.use(cors({ origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"], credentials: true }));
+app.use(cors({
+    origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+    exposedHeaders: ["set-cookie"]
 
+}));
 app.use("/api/messages", messageRoute)
 app.use("/api/conversations", conversationRoute)
-app.use("/api/orders", orderRoute)       //careful to put in / also 
+app.use("/api/orders", orderRoute)
 app.use("/api/reviews", reviewRoute)
 app.use("/api/gigs", gigRoute);
 app.use("/api/auth", authRoute);
@@ -68,7 +74,7 @@ const server = app.listen(PORT, () => {
 const io = new Server(server, {
     cors: {
         origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"],
-        methods: ["GET", "POST"],
+        methods: ["GET", "POST", "PUT", "DELETE"],
     },
 });
 

@@ -5,6 +5,7 @@ import Gig from "../models/gig.model.js";
 import Review from "../models/review.model.js";
 import createError from "../utils/createError.js";
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 export const getProfile = async (req, res, next) => {
   try {
@@ -88,6 +89,22 @@ export const updateProfile = async (req, res, next) => {
     const profile = await Profile.findOne({ userId: req.userId });
     if (!profile) return next(createError(404, "Profile not found"));
 
+    // If password update is requested
+    if (req.body.oldPassword && req.body.password) {
+      const user = await User.findById(req.userId);
+      const isCorrect = await bcrypt.compare(req.body.oldPassword, user.password);
+      
+      if (!isCorrect) {
+        return next(createError(400, "Current password is incorrect"));
+      }
+
+      // Update password in User model
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(req.body.password, salt);
+      await User.findByIdAndUpdate(req.userId, { password: hashedPassword });
+    }
+
+    // Update profile
     const updatedProfile = await Profile.findByIdAndUpdate(
       profile._id,
       { $set: req.body },

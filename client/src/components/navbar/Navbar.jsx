@@ -116,7 +116,9 @@ const Navbar = () => {
           </div>
           <div className="links">
             <span>English</span>
-            {!currentUser?.isSeller && currentUser && <span>Become a Seller</span>}
+            {!currentUser?.isSeller && currentUser && (
+              <span>Become a Seller</span>
+            )}
 
             {!currentUser?.isSeller && currentUser && (
               <div
@@ -308,22 +310,6 @@ const Navbar = () => {
                 <span>Become a Seller</span>
               </Link>
             )}
-            <Link
-              to="/business"
-              className="sidebar-link"
-              onClick={handleNavigation}
-            >
-              <BusinessIcon />
-              <span>Business</span>
-            </Link>
-            <Link
-              to="/explore"
-              className="sidebar-link"
-              onClick={handleNavigation}
-            >
-              <ExploreIcon />
-              <span>Explore</span>
-            </Link>
             <div className="sidebar-link">
               <LanguageIcon />
               <span>English</span>
@@ -346,24 +332,26 @@ const Navbar = () => {
           <div className={`sidebar-categories ${categoriesOpen ? "open" : ""}`}>
             {categoriesLoading ? (
               <div className="loading-categories">Loading categories...</div>
-            ) : categories?.map((category) => (
-              <Link
-                key={category._id}
-                to={`/gigs?cat=${encodeURIComponent(category.name)}`}
-                className="sidebar-category"
-                onClick={handleNavigation}
-              >
-                <div className="category-item">
-                  <div className="category-image">
-                    <img src={category.image} alt={category.name} />
+            ) : (
+              categories?.map((category) => (
+                <Link
+                  key={category._id}
+                  to={`/gigs?cat=${encodeURIComponent(category.name)}`}
+                  className="sidebar-category"
+                  onClick={handleNavigation}
+                >
+                  <div className="category-item">
+                    <div className="category-image">
+                      <img src={category.image} alt={category.name} />
+                    </div>
+                    <div className="category-info">
+                      <span className="category-title">{category.name}</span>
+                      <span className="category-desc">{category.title}</span>
+                    </div>
                   </div>
-                  <div className="category-info">
-                    <span className="category-title">{category.name}</span>
-                    <span className="category-desc">{category.title}</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))
+            )}
           </div>
         </div>
       </div>

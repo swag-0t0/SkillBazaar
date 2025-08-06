@@ -61,11 +61,25 @@ const Pay = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === "phoneNumber") {
+      // Allow only digits and max 11 characters
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 11);
+      setFormData({
+        ...formData,
+        [name]: digitsOnly
+      });
+      if (formErrors[name]) {
+        setFormErrors({
+          ...formErrors,
+          [name]: ""
+        });
+      }
+      return;
+    }
     setFormData({
       ...formData,
       [name]: value
     });
-    // Clear error when user starts typing
     if (formErrors[name]) {
       setFormErrors({
         ...formErrors,
@@ -184,6 +198,8 @@ const Pay = () => {
               value={formData.phoneNumber}
               onChange={handleChange}
               required
+              maxLength={11}
+              pattern="\d{11}"
               className={formErrors.phoneNumber ? "error" : ""}
             />
             {formErrors.phoneNumber && (

@@ -76,7 +76,7 @@ export const login = async (req, res, next) => {
         res.cookie("accessToken", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
-            sameSite: 'lax', // Provides some CSRF protection
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Provides some CSRF protection
             maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
         }).status(200).send(info);
     } catch (err) {
@@ -135,7 +135,6 @@ export const googleAuth = async (req, res, next) => {
             
             await user.save();
         } else if (!user.googleId) {
-            // If user exists but doesn't have a googleId (registered via email), link the accounts
             user.googleId = sub;
             user.authProvider = 'google';
             if (!user.img && picture) {
@@ -154,14 +153,13 @@ export const googleAuth = async (req, res, next) => {
             { expiresIn: '2h' }
         );
         
-        // Return user info and set cookie
+       
         const { password, ...info } = user._doc;
         
-        // Set cookie with better security options
         res.cookie("accessToken", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
-            sameSite: 'lax', // Provides some CSRF protection
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Provides some CSRF protection
             maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
         }).status(200).send(info);
         

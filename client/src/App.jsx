@@ -16,6 +16,7 @@ import Paymentsuccess from "./pages/pay/success/Success.jsx";
 import Profile from "./pages/profile/Profile.jsx";
 import EditProfile from "./pages/editprofile/EditProfile.jsx";
 import Favourites from "./pages/favourites/Favourites.jsx";
+
 import {
   QueryClient,
   QueryClientProvider,

@@ -12,6 +12,8 @@
 # **/out
 
 # Environment and config
+client/.env
+api/.env
 **/.env
 **/.env.local
 **/.env.development

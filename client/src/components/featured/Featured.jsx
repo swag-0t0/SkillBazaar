@@ -38,11 +38,10 @@ const Featured = () => {
     navigate(`/gigs?search=${suggestion}`);
   };
 
-  // Modified: Navigate using the 'cat' parameter for category filtering
   const handleCategoryClick = (catagory) => {
     // We don't need to set the input field when clicking a category filter
     // setInput(catagory);
-    navigate(`/gigs?cat=${encodeURIComponent(catagory)}`); // Use 'cat' parameter
+    navigate(`/gigs?cat=${encodeURIComponent(catagory)}`); 
   };
 
   useEffect(() => {
