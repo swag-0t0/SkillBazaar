@@ -156,8 +156,8 @@ export const googleAuth = async (req, res, next) => {
        
         const { password, ...info } = user._doc;
         
-        console.log("Google auth token being sent:", token); // Debug log
-        console.log("Google auth response data:", { ...info, token }); // Debug log
+        // console.log("Google auth token being sent:", token); // Debug log
+        // console.log("Google auth response data:", { ...info, token }); // Debug log
 
         res.cookie("accessToken", token, {
             httpOnly: true,

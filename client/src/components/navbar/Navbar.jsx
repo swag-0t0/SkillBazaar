@@ -115,10 +115,10 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="links">
-            <span>English</span>
+            {/* <span>English</span>
             {!currentUser?.isSeller && currentUser && (
               <span>Become a Seller</span>
-            )}
+            )} */}
 
             {!currentUser?.isSeller && currentUser && (
               <div
@@ -310,10 +310,10 @@ const Navbar = () => {
                 <span>Become a Seller</span>
               </Link>
             )}
-            <div className="sidebar-link">
+            {/* <div className="sidebar-link">
               <LanguageIcon />
               <span>English</span>
-            </div>
+            </div> */}
           </div>
 
           {/* Categories Section with Expand/Collapse */}
