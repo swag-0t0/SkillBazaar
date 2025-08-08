@@ -50,7 +50,6 @@ const Profile = () => {
 
         if (totalReviews === 0) return;
 
-        // Count reviews by rating
         const ratingCounts = [0, 0, 0, 0, 0]; // Index 0 = 1 star, Index 4 = 5 stars
 
         allReviews.forEach((review) => {
@@ -60,12 +59,10 @@ const Profile = () => {
           }
         });
 
-        // Calculate percentages
         const ratingPercentages = ratingCounts.map(
           (count) => (count / totalReviews) * 100
         );
 
-        // Update state with new data (in reverse order: 5 stars first)
         setRatingStats([
           {
             stars: 5,
@@ -253,13 +250,12 @@ const Profile = () => {
     }
   };
 
-  // Function to open/close the reply section
   const toggleReplySection = (blogId) => {
     setActiveReplyPostId(activeReplyPostId === blogId ? null : blogId);
-    setReplyText(""); // Clear reply text when opening/closing
+    setReplyText(""); 
   };
 
-  // Function to handle reply submission
+
   const handleCreateReply = async (blogId) => {
     if (!replyText.trim()) return;
 
@@ -278,7 +274,7 @@ const Profile = () => {
       // Only show error alert if the query invalidation fails
       if (!err.response || err.response.status !== 201) {
         console.error("Error posting reply:", err);
-        alert("Failed to post reply. Please try again.");
+        // alert("Failed to post reply. Please try again.");
       } else {
       
         setReplyText("");
@@ -288,12 +284,10 @@ const Profile = () => {
     }
   };
 
-  // Check if the currently logged-in user is viewing their own profile
   const isOwnProfile = currentUser?._id === id;
 
-  // --- Modal Handlers --- 
   const openImageModal = () => {
-      if (user?.img) { // Only open if there's an image
+      if (user?.img) { 
           setIsImageModalOpen(true);
       }
   };
