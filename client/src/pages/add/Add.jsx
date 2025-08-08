@@ -45,13 +45,13 @@ const Add = () => {
 
   const handleFeature = (e) => {
     e.preventDefault();
-    const feature = e.target.elements[0].value.trim(); // Safely retrieve input value
+    const feature = e.target.elements[0].value.trim(); 
     if (feature) {
       dispatch({
         type: "ADD_FEATURE",
         payload: feature,
       });
-      e.target.elements[0].value = ""; // Clear the input field
+      e.target.elements[0].value = ""; 
     }
   };
 
@@ -142,10 +142,11 @@ const Add = () => {
   const handleSubmit = () => {
     const gigData = {
         ...state,
-        audio: state.audio // Ensure audio URL is included
+        audio: state.audio 
     };
-    //console.log("Submitting gig data:", gigData); // Add this log
+    //console.log("Submitting gig data:", gigData); 
     mutation.mutate(gigData);
+   
 };
 
   const startCountdownAndSubmit = (e) => {
@@ -188,6 +189,7 @@ const Add = () => {
         if (prev <= 1) {
           clearInterval(timer);
           setIsCountingDown(false);
+          handleSubmit();
           return 0;
         }
         return prev - 1;

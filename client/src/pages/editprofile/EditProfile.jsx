@@ -147,46 +147,34 @@ const EditProfile = () => {
             }
         }
 
-        // Upload profile picture if changed
-        let profileImageUrl = formData.img;
-        if (profileFile) {
-            const profileData = new FormData();
-            profileData.append("file", profileFile);
-            try {
-                const profileRes = await profileupload.upload(profileData);
-                profileImageUrl = profileRes.data.url;
-            } catch (err) {
-                console.error("Profile image upload failed:", err);
-                throw new Error("Profile image upload failed");
-            }
-        }
-
-        // Prepare user data update
+        // Update user data
         const userDataToUpdate = {
             username: formData.username,
             email: formData.email,
             country: formData.country,
-            desc: formData.desc,
-            img: profileImageUrl,
+            desc: formData.desc
         };
 
-        // Add password fields if being updated
-        if (formData.newPassword) {
-            userDataToUpdate.oldPassword = formData.oldPassword;
-            userDataToUpdate.password = formData.newPassword;
+        // Handle profile picture upload
+        if (profileFile) {
+            const profileUrl = await profileupload(profileFile); // FIXED: Call profileupload directly
+            userDataToUpdate.img = profileUrl;
         }
 
-        // Update user data
+        // Handle password update if provided
+        if (formData.oldPassword && formData.newPassword) {
+            userDataToUpdate.oldPassword = formData.oldPassword;
+            userDataToUpdate.newPassword = formData.newPassword;
+        }
+
         await userMutation.mutateAsync(userDataToUpdate);
 
         // Update profile data
         if (coverFile || formData.socialLinks) {
             let coverPhotoUrl = formData.coverPhoto;
             if (coverFile) {
-                const coverData = new FormData();
-                coverData.append("file", coverFile);
-                const coverRes = await profileupload.upload(coverData);
-                coverPhotoUrl = coverRes.data.url;
+                // FIXED: Call profileupload directly instead of profileupload.upload
+                coverPhotoUrl = await profileupload(coverFile);
             }
 
             await profileMutation.mutateAsync({

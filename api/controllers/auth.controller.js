@@ -127,7 +127,7 @@ export const googleAuth = async (req, res, next) => {
                 email,
                 password: hashedPassword,
                 img: picture,
-                country: "Bangladesh", // Required field, so we need a default
+                country: "Bangladesh", 
                 isSeller: false,
                 authProvider: 'google',
                 googleId: sub
@@ -161,10 +161,10 @@ export const googleAuth = async (req, res, next) => {
 
         res.cookie("accessToken", token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Provides some CSRF protection
-            maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
-        }).status(200).send({ ...info, token }); // Add token to response body
+            secure: process.env.NODE_ENV === 'production', 
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', 
+            maxAge: 2 * 60 * 60 * 1000, 
+        }).status(200).send({ ...info, token }); 
         
     } catch (err) {
         console.error("Google auth error:", err);

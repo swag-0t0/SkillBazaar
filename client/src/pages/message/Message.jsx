@@ -15,6 +15,32 @@ const fetchUser = async (id) => {
   return response.data;
 };
 
+// Add this helper function to check if a message is an image
+const isImageMessage = (message) => {
+  if (!message) return false;
+  
+  // Check if it's a Cloudinary URL with image resource type
+  if (message.includes('cloudinary.com') && message.includes('/image/upload/')) {
+    return true;
+  }
+  
+  // Check for common image file extensions
+  const imageExtensions = /\.(jpeg|jpg|gif|png|webp|svg|bmp|tiff)$/i;
+  return imageExtensions.test(message);
+};
+
+// Add this function to format the last message display
+const formatLastMessage = (message) => {
+  if (!message) return '';
+  
+  if (isImageMessage(message)) {
+    return '📷 Image';
+  }
+  
+  // For text messages, truncate if too long
+  return message.length > 20 ? message.substring(0, 20) + '...' : message;
+};
+
 const Message = () => {
   const { id } = useParams();
   const location = useLocation();
@@ -203,7 +229,14 @@ const Message = () => {
   };
 
   const isImageUrl = (url) => {
-    return url.match(/\.(jpeg|jpg|gif|png)$/) != null;
+    // Check if it's a Cloudinary URL with image resource type
+    if (url.includes('cloudinary.com') && url.includes('/image/upload/')) {
+      return true;
+    }
+    
+    // Check for common image file extensions
+    const imageExtensions = /\.(jpeg|jpg|gif|png|webp|svg|bmp|tiff)$/i;
+    return imageExtensions.test(url);
   };
 
   const handleUserClick = (userId) => {
@@ -266,7 +299,6 @@ const Message = () => {
               {Object.values(usernames)
                 .filter((user) => user._id !== currentUser._id)
                 .sort((a, b) => {
-                  // Find the latest conversation for each user
                   const convA = conversations?.find(
                     conv => conv.sellerId === a._id || conv.buyerId === a._id
                   );
@@ -274,7 +306,6 @@ const Message = () => {
                     conv => conv.sellerId === b._id || conv.buyerId === b._id
                   );
                   
-                  // Sort by conversation updatedAt time
                   return new Date(convB?.updatedAt || 0) - new Date(convA?.updatedAt || 0);
                 })
                 .map((user) => (
@@ -288,14 +319,15 @@ const Message = () => {
                     <img src={user.img || "../img/person.jpg"} alt="User" />
                     <div className="user-info">
                       <p className="username">{user.username}</p>
-                      {/* Add last message preview if needed */}
                       {conversations?.find(
                         conv => conv.sellerId === user._id || conv.buyerId === user._id
                       )?.lastMessage && (
                         <p className="last-message">
-                          {conversations.find(
-                            conv => conv.sellerId === user._id || conv.buyerId === user._id
-                          ).lastMessage.substring(0, 20)}...
+                          {formatLastMessage(
+                            conversations.find(
+                              conv => conv.sellerId === user._id || conv.buyerId === user._id
+                            ).lastMessage
+                          )}
                         </p>
                       )}
                       <p className="time">
