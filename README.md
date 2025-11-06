@@ -228,7 +228,6 @@ SkillBazaar/
 </p>
 <h4>Profile</h4>
 <p>
-  <img src="images/image4.png" alt="Profile" width="45%" />
   <img src="images/image5.png" alt="Profile" width="45%" />
   <img src="images/image6.png" alt="Profile" width="45%" />
   <img src="images/image38.png" alt="Profile" width="45%" />
