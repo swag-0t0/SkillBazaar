@@ -223,25 +223,25 @@ SkillBazaar/
   <img src="images/image26.png" alt="Orders" width="45%" />
   <img src="images/image27.png" alt="Orders" width="45%" />
   <img src="images/image28.png" alt="Orders" width="45%" />
-  <img src="images/images29.png" alt="Orders" width="45%" />
-  <img src="images/images30.png" alt="Orders" width="45%" />
+  <img src="images/image29.png" alt="Orders" width="45%" />
+  <img src="images/image30.png" alt="Orders" width="45%" />
 </p>
 <h4>Profile</h4>
 <p>
-  <img src="images/images4.png" alt="Profile" width="45%" />
-  <img src="images/images5.png" alt="Profile" width="45%" />
-  <img src="images/images6.png" alt="Profile" width="45%" />
-  <img src="images/images38.png" alt="Profile" width="45%" />
-  <img src="images/images39.png" alt="Profile" width="45%" />
-  <img src="images/images40.png" alt="Profile" width="45%" />
+  <img src="images/image4.png" alt="Profile" width="45%" />
+  <img src="images/image5.png" alt="Profile" width="45%" />
+  <img src="images/image6.png" alt="Profile" width="45%" />
+  <img src="images/image38.png" alt="Profile" width="45%" />
+  <img src="images/image39.png" alt="Profile" width="45%" />
+  <img src="images/image40.png" alt="Profile" width="45%" />
 </p>
 <h4>Messaging</h4>
 <p>
-  <img src="images/images34.png" alt="Messaging" width="45%" />
+  <img src="images/image34.png" alt="Messaging" width="45%" />
 </p>
 <h4>Responsive UI</h4>
 <p>
-  <img src="images/images18.png" alt="Responsiveness" width="45%" />
+  <img src="images/image18.png" alt="Responsiveness" width="45%" />
 </p>
 
 
