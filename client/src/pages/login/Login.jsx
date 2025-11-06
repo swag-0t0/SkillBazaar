@@ -172,7 +172,7 @@ const Login = () => {
           </div>
 
           <div className="form-actions">
-            <div className="remember-forgot">
+            {/* <div className="remember-forgot">
               <div className="remember">
                 <input type="checkbox" id="remember" />
                 <label htmlFor="remember">Remember me</label>
@@ -180,7 +180,7 @@ const Login = () => {
               <a href="/forgot-password" className="forgot-link">
                 Forgot password?
               </a>
-            </div>
+            </div> */}
 
             <button type="submit" className="login-button">
               Sign In

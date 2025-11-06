@@ -83,7 +83,7 @@ export const updateUser = async (req, res, next) => {
 
 export const getTopRatedSellers = async (req, res) => {
   try {
-    // Add debug log for initial check
+
     //console.log("Starting top sellers query...");
 
     const topSellers = await Gig.aggregate([
@@ -104,14 +104,14 @@ export const getTopRatedSellers = async (req, res) => {
       },
       {
         $match: {
-          // Ensure we only get sellers with at least one gig
+          
           gigCount: { $gt: 0 }
         }
       },
       {
         $sort: { 
           avgRating: -1,
-          totalReviews: -1  // Secondary sort by number of reviews
+          totalReviews: -1  
         }
       },
       {
@@ -144,10 +144,9 @@ export const getTopRatedSellers = async (req, res) => {
       })
     );
 
-    // Filter out any null values from sellers without user records
     const validSellerDetails = sellerDetails.filter(seller => seller !== null);
 
-    // Final debug log
+
     //console.log("Final sellers count:", validSellerDetails.length);
 
     res.status(200).json(validSellerDetails);
