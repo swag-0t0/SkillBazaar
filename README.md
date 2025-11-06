@@ -204,20 +204,53 @@ SkillBazaar/
 ```
 
 ## Screenshots
-
+<h4>Login & signup</h4>
+<p>
+  <img src="images/image16.png" alt="LoginPage" width="45%" />
+  <img src="images/image113.png" alt="LoginPage" width="45%" />
+</p>
+<h4>Homepage and Gig Details</h4>
 <p>
   <img src="images/image2.png" alt="Homepage" width="45%" />
-  <img src="images/image3.png" alt="Gig Details" width="45%" />
+  <img src="images/image3.png" alt="Homepage" width="45%" />
+  <img src="images/image20.png" alt="Homepage" width="45%" />
+  <img src="images/image7.png" alt="Gig Details" width="45%" />
+  <img src="images/image8.png" alt="Gig Details" width="45%" />
+  <img src="images/image9.png" alt="Gig Details" width="45%" />
+  <img src="images/image13.png" alt="Gig Details" width="45%" />
 </p>
+<h4>Ordering process</h4>
 <p>
-  <img src="images/image4.png" alt="Orders" width="45%" />
-  <img src="images/image5.png" alt="Messages" width="45%" />
+  <img src="images/image10.png" alt="Orders" width="45%" />
+  <img src="images/image14.png" alt="Orders" width="45%" />
+  <img src="images/image25.png" alt="Orders" width="45%" />
+  <img src="images/image26.png" alt="Orders" width="45%" />
+  <img src="images/image27.png" alt="Orders" width="45%" />
+  <img src="images/image28.png" alt="Orders" width="45%" />
+  <img src="images/images29.png" alt="Orders" width="45%" />
+  <img src="images/images30.png" alt="Orders" width="45%" />
 </p>
+<h4>Profile</h4>
+<p>
+  <img src="images/images4.png" alt="Profile" width="45%" />
+  <img src="images/images5.png" alt="Profile" width="45%" />
+  <img src="images/images6.png" alt="Profile" width="45%" />
+  <img src="images/images38.png" alt="Profile" width="45%" />
+  <img src="images/images39.png" alt="Profile" width="45%" />
+  <img src="images/images40.png" alt="Profile" width="45%" />
+</p>
+<h4>Messaging</h4>
+<p>
+  <img src="images/images34.png" alt="Messaging" width="45%" />
+</p>
+<h4>Responsive UI</h4>
+<p>
+  <img src="images/images18.png" alt="Responsiveness" width="45%" />
+</p>
+
 
 > More visuals are available in the `images/` directory.
 
-## License
 
-This project is licensed under the MIT License.
 
 
