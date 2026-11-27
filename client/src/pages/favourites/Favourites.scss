@@ -1,61 +1,62 @@
-.favourites-page {
-  max-width: 1300px;
-  min-height: 60vh;
-  margin: 40px auto 0 auto;
-  padding: 24px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-  display: flex;
-  flex-direction: column;
+@use "../../styles/tokens" as *;
 
-  h1 {
-    font-size: 2rem;
-    font-weight: 300;
-    margin-bottom: 2rem;
-    color: #222;
-    text-align: center;
+.favourites-page {
+  background-color: var(--sb-bg);
+  padding: 36px 0 64px;
+  min-height: calc(100vh - 76px);
+
+  .container {
+    @include sb-container(1280px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .fav-header {
+    h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      color: var(--sb-slate-900);
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: var(--sb-slate-500);
+      margin-top: 4px;
+    }
   }
 
   .gigs-grid {
-    flex: 1;
     display: grid;
-    grid-template-columns: repeat(4, minmax(260px, 1fr));
-    gap: 1rem;
-    align-items:left;
-    min-height: 300px;
-  }
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
 
-  .empty-message {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 300px;
-    font-size: 1.2rem;
-    color: #b0b0b0;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-  }
-
-  p {
-    text-align: center;
-    color: #888;
-    font-size: 1.1rem;
-    margin-top: 2rem;
-  }
-}
-
-@media (max-width: 700px) {
-  .favourites-page {
-    padding: 10px;
-    .gigs-grid {
-      gap: 1rem;
-      grid-template-columns: 1fr;
-      min-height: 200px;
+    @media (max-width: 1180px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    h1 {
-      font-size: 1.3rem;
+
+    @media (max-width: 840px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .empty-message,
+  .state-box {
+    @include sb-card(48px 24px);
+    text-align: center;
+    font-size: 1rem;
+    color: var(--sb-slate-500);
+    border-style: dashed;
+
+    &.error {
+      color: var(--sb-danger-dark);
+      background: var(--sb-danger-soft);
+      border-color: rgba(239, 68, 68, 0.3);
     }
   }
 }

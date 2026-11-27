@@ -9,29 +9,23 @@ import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 const MyGigs = () => {
   const currentUser = getCurrentUser();
   const navigate = useNavigate();
- // console.log("Current User:", currentUser);
 
-  const { isLoading, error, data} = useQuery({
+  const { isLoading, error, data } = useQuery({
     queryKey: ["mygigs"],
     queryFn: () =>
-      newRequst.get(`/gigs?userId=${currentUser._id}`).then((res) => {
-       // console.log("Response:", res);
-        return res.data;
-      }),
+      newRequst.get(`/gigs?userId=${currentUser._id}`).then((res) => res.data),
   });
-  //console.log(data)
 
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: (id) => {
-     // console.log(`Deleting gig at endpoint: /gigs/${id}`);
-      return newRequst.delete(`/gigs/${id}`);
-    },
+    mutationFn: (id) => newRequst.delete(`/gigs/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries(["mygigs"]);
     },
-    onError: (error) => { console.error("Delete failed", error); },
+    onError: (err) => {
+      console.error("Delete failed", err);
+    },
   });
 
   const handleDelete = (e, id) => {
@@ -45,55 +39,76 @@ const MyGigs = () => {
 
   return (
     <div className="myGigs">
-      {isLoading ? (
-        <LoadingSpinner />
-      ) : error ? (
-        "Something Went Wrong"
-      ) : (
-        <div className="container">
-          <div className="title">
-            <h1>Gigs</h1>
-            <Link to="/add">
-              <button>Add New Gig</button>
-            </Link>
+      <div className="container">
+        <div className="title">
+          <div>
+            <h1>My Gigs</h1>
+            <p className="subtitle">Manage your published services and track sales</p>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Title</th>
-                <th>Price</th>
-                <th>Sales</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((gig) => (
-                <tr key={gig._id} onClick={() => handleRowClick(gig._id)} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <img
-                      className="image"
-                      src={gig.cover || "https://images.pexels.com/photos/270408/pexels-photo-270408.jpeg?auto=compress&cs=tinysrgb&w=1600"}
-                      alt="Gig Cover"
-                    />
-                  </td>
-                  <td>{gig.title}</td>
-                  <td>{gig.price}</td>
-                  <td>{gig.sales}</td>
-                  <td>
-                    <img
-                      className="delete"
-                      src="././img/delete.png"
-                      alt="Delete"
-                      onClick={(e) => handleDelete(e, gig._id)}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Link to="/add" className="link">
+            <button type="button">Add New Gig</button>
+          </Link>
         </div>
-      )}
+
+        {isLoading ? (
+          <LoadingSpinner />
+        ) : error ? (
+          <div className="mygigs-state error">Something went wrong loading your gigs.</div>
+        ) : !data?.length ? (
+          <div className="mygigs-state empty">
+            You haven&apos;t published any gigs yet. Click &quot;Add New Gig&quot; to get started.
+          </div>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Title</th>
+                  <th>Price</th>
+                  <th>Sales</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((gig) => (
+                  <tr
+                    key={gig._id}
+                    onClick={() => handleRowClick(gig._id)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <td>
+                      <img
+                        className="image"
+                        src={
+                          gig.cover ||
+                          "https://images.pexels.com/photos/270408/pexels-photo-270408.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                        }
+                        alt="Gig Cover"
+                      />
+                    </td>
+                    <td className="gig-title">{gig.title}</td>
+                    <td className="gig-price">&#x09F3;{gig.price}</td>
+                    <td>
+                      <span className="sales-badge">{gig.sales}</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="delete-btn"
+                        onClick={(e) => handleDelete(e, gig._id)}
+                        title="Delete Gig"
+                      >
+                        <img className="delete" src="/img/delete.png" alt="Delete" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

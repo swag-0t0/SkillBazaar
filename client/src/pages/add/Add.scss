@@ -1,114 +1,113 @@
+@use "../../styles/tokens" as *;
+
 .add {
-  display: flex;
-  justify-content: center;
-  background-color: #f5f5dc; // Light brown background
-  padding: 20px;
+  background-color: var(--sb-bg);
+  padding: 36px 0 64px;
 
   .container {
-    width: 100%;
-    max-width: 800px; // Smaller maximum width
-    padding: 50px 20px;
-    background-color: white;
-    border-radius: 10px; // Rounded corners for the card
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Light shadow for the card
+    @include sb-container(960px);
+    @include sb-card(32px, var(--sb-radius-xl));
+    box-shadow: var(--sb-shadow-md);
+
+    h1 {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 800;
+      color: var(--sb-slate-900);
+      margin-bottom: 20px;
+    }
 
     .instructions {
-      margin-bottom: 30px;
-      padding: 20px;
-      background-color: #f8f9fa;
-      border-radius: 8px;
-      border-left: 4px solid #000;
+      margin-bottom: 28px;
+      padding: 18px 22px;
+      background-color: var(--sb-accent-tint);
+      border-radius: var(--sb-radius-md);
+      border: 1px solid var(--sb-accent-soft);
+      border-left: 4px solid var(--sb-accent);
 
       h3 {
-        color: #333;
-        margin-bottom: 15px;
-        font-size: 18px;
+        color: var(--sb-slate-900);
+        margin-bottom: 10px;
+        font-size: 0.98rem;
+        font-weight: 700;
       }
 
       ol {
-        padding-left: 20px;
-        
+        padding-left: 18px;
+        margin: 0;
+
         li {
-          color: #555;
-          margin-bottom: 8px;
-          line-height: 1.4;
-          font-size: 14px;
+          color: var(--sb-slate-700);
+          margin-bottom: 5px;
+          line-height: 1.5;
+          font-size: 0.875rem;
         }
       }
     }
 
-    h1 {
-      width: max-content;
-      margin-bottom: 20px;
-      color: gray;
-      font-weight: 300;
-    }
-
     .sections {
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      gap: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
 
       label {
-        color: gray;
-        font-size: 18px;
+        color: var(--sb-slate-700);
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: -8px;
       }
 
       .info,
       .details {
-        flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 20px;
-        
+        gap: 14px;
+
         input,
         select,
         textarea {
-          padding: 10px; // Smaller padding
-          border: 1px solid #ccc;
-          width: 80%;
-          border-radius: 5px;
-          background-color: white; // White background for input forms
+          @include sb-input;
+        }
+
+        input[type="file"] {
+          padding: 9px 12px;
+          background: var(--sb-bg);
+          cursor: pointer;
         }
 
         .error-input {
-          border-color: #e74c3c;
-          background-color: #fff8f8;
+          border-color: var(--sb-danger);
+          background-color: var(--sb-danger-soft);
         }
 
         .error {
-          color: #e74c3c;
-          font-size: 12px;
-          margin-top: 5px;
-          margin-bottom: 10px;
-          display: block;
+          color: var(--sb-danger-dark);
+          font-size: 0.78rem;
+          font-weight: 500;
+          margin-top: -6px;
         }
 
         .images {
+          padding: 16px;
+          border-radius: var(--sb-radius-md);
+          background: var(--sb-bg);
+          border: 1px dashed var(--sb-border-strong);
           display: flex;
           flex-direction: column;
-          gap: 10px;
+          gap: 14px;
 
           .imagesInputs {
             display: flex;
             flex-direction: column;
-            gap: 20px;
-          }
-
-          .error {
-            color: #e74c3c;
-            font-size: 12px;
-            margin-top: 5px;
+            gap: 12px;
           }
 
           .upload-success {
-            color: #27ae60;
-            font-size: 12px;
-            margin-top: 5px;
-            display: flex;
+            color: var(--sb-success-dark);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
           }
         }
 
@@ -116,101 +115,69 @@
           display: flex;
           flex-direction: column;
           gap: 10px;
-          margin-bottom: 20px;
-
-          label {
-            color: gray;
-            font-size: 18px;
-          }
-
-          input {
-            width: 80%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            background-color: white;
-          }
 
           .audio-preview {
-            margin-top: 10px;
-            padding: 10px;
-            background: transparent;
-            border-radius: 5px;
             display: flex;
             align-items: center;
             gap: 10px;
 
             audio {
+              flex: 1;
               max-width: 100%;
             }
 
             button {
-              padding: 5px 10px;
-              background: #ff4444;
-              color: white;
-              border: none;
-              border-radius: 3px;
-              cursor: pointer;
-
-              &:hover {
-                background: #cc0000;
-              }
+              @include sb-btn-secondary;
+              padding: 6px 10px;
+              color: var(--sb-danger-dark);
+              border-color: rgba(239, 68, 68, 0.3);
             }
           }
         }
 
         button {
+          @include sb-btn-primary;
           align-self: flex-start;
-          margin-left: 0; 
-          width: auto; 
-          padding: 10px 20px; 
-          border: none;
-          border-radius: 5px;
-          color: white; 
-          font-weight: 500;
-          font-size: 15px;
-          background-color: #000000; 
-          cursor: pointer;
-        
-          &:hover {
-            background-color: #333333; // Slightly lighter shade of black on hover
-          }
+          padding: 10px 18px;
+          font-size: 0.875rem;
         }
-        
-        
 
         .add-item {
           display: flex;
-          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
 
           input {
-            width: 100%;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            flex: 1;
           }
         }
 
         .addedFeatures {
           display: flex;
-          gap: 10px;
-          flex-wrap: wrap; // Make features wrap to a new line
-          
+          gap: 8px;
+          flex-wrap: wrap;
+
           .featureButton {
-            padding: 5px 10px;
-            background: #f0f0f0; // Light gray background
-            color: rgb(177, 18, 18);
-            font-weight: 300;
-            font-size: 0.8rem;
-            border: 1px solid lightgray;
-            border-radius: 5px;
-            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--sb-slate-100);
+            color: var(--sb-slate-800);
+            font-weight: 600;
+            font-size: 0.82rem;
+            border: 1px solid var(--sb-border-strong);
+            border-radius: var(--sb-radius-pill);
+            cursor: pointer;
 
             span {
-              font-weight: 500;
-              position: absolute;
-              right: 5px;
-              top: 50%;
-              transform: translateY(-50%);
+              color: var(--sb-danger-dark);
+              font-weight: 700;
+            }
+
+            &:hover {
+              background: var(--sb-danger-soft);
+              border-color: rgba(239, 68, 68, 0.35);
             }
           }
         }
@@ -220,126 +187,27 @@
     .create-button-container {
       display: flex;
       justify-content: center;
-      margin-top: 40px;
-      width: 100%;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--sb-border);
 
       button {
-        padding: 12px 20px;
-        background-color: #000;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        width: 20%;
-        &:hover {
-          background-color: #333;
-          transform: translateY(-2px);
-        }
-
-        &:disabled {
-          background-color: #ccc;
-          cursor: not-allowed;
-          transform: none;
-        }
+        @include sb-btn-accent;
+        min-width: 240px;
+        padding: 13px 28px;
+        font-size: 1rem;
       }
     }
   }
 
-  .error {
-    color: #e74c3c;
-    font-size: 12px;
-    margin-top: 5px;
-    margin-bottom: 10px;
-    display: block;
-  }
+  @media (max-width: 820px) {
+    padding: 24px 0 48px;
 
-  input, select, textarea {
-    &:invalid {
-      border-color: #e74c3c;
-    }
-  }
-}
-
-// Media Queries for responsiveness
-@media (max-width: 768px) {
-  .add {
-    padding: 10px;
-    
     .container {
-      padding: 20px;
-
-      .instructions {
-        padding: 15px;
-        
-        h3 {
-          font-size: 16px;
-        }
-        
-        ol li {
-          font-size: 13px;
-        }
-      }
-      
-      .sections {
-        flex-direction: column;
-        gap: 30px;
-      }
-      
-      .info,
-      .details {
-        input,
-        select,
-        textarea {
-          padding: 8px;
-        }
-
-        button {
-          padding: 8px 16px;
-          font-size: 14px;
-        }
-
-        .add-item {
-          input {
-            padding: 8px;
-          }
-        }
-      }
-    }
-  }
-}
-
-@media (max-width: 480px) {
-  .add {
-    padding: 5px;
-    
-    .container {
-      padding: 10px;
+      padding: 22px 18px;
 
       .sections {
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .info,
-      .details {
-        input,
-        select,
-        textarea {
-          padding: 6px;
-        }
-
-        button {
-          padding: 6px 12px;
-          font-size: 13px;
-        }
-
-        .add-item {
-          input {
-            padding: 6px;
-          }
-        }
+        grid-template-columns: 1fr;
       }
     }
   }

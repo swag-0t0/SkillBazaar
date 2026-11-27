@@ -214,14 +214,13 @@ const EditProfile = () => {
   };
 
   // Conditional rendering based on loading/error state
-  if (isLoadingUser || isLoadingProfile) return <div>Loading editor...</div>;
-  if (errorUser || errorProfile) return <div>Error loading data. {errorUser?.message || errorProfile?.message}</div>;
+  if (isLoadingUser || isLoadingProfile) return <div className="edit-profile"><div className="container">Loading editor...</div></div>;
+  if (errorUser || errorProfile) return <div className="edit-profile"><div className="container">Error loading data. {errorUser?.message || errorProfile?.message}</div></div>;
   if (currentUser?._id !== id) {
-      return <div>You are not authorized to edit this profile.</div>;
+      return <div className="edit-profile"><div className="container">You are not authorized to edit this profile.</div></div>;
   }
-  // Only render the form once loading is complete and no errors
-  if (!userData) { // Add an extra check just in case data is still null after loading
-      return <div>Could not load user data.</div>
+  if (!userData) {
+      return <div className="edit-profile"><div className="container">Could not load user data.</div></div>;
   }
 
   return (
@@ -244,7 +243,7 @@ const EditProfile = () => {
           <div className="form-section">
             <h2>Cover Photo</h2>
             <div className="image-preview cover-preview">
-                 <img src={coverFile ? URL.createObjectURL(coverFile) : formData.coverPhoto || '../../../img/cover-image.png'} alt="Cover Preview" />
+                 <img src={coverFile ? URL.createObjectURL(coverFile) : formData.coverPhoto || '/img/cover-image.jpg'} alt="Cover Preview" />
             </div>
             <label htmlFor="coverPhoto" className="file-upload-label">
               <UploadFile sx={{ fontSize: 18, marginRight: '5px' }} />

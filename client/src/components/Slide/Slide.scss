@@ -1,14 +1,24 @@
+@use "../../styles/tokens" as *;
+
 .slide {
   display: flex;
   justify-content: center;
-  padding: 40px 0px;
+  padding: 20px 0;
   background: transparent;
-  
+
   .container {
-    width: 90%;
-    max-width: 1400px;
+    width: 100%;
+    max-width: 1280px;
     position: relative;
-    padding: 0 20px;  // Reduced side padding
+    padding: 0 40px;
+
+    @media (max-width: 768px) {
+      padding: 0 28px;
+    }
+
+    @media (max-width: 480px) {
+      padding: 0 18px;
+    }
   }
 
   .carousel-initialized {
@@ -19,81 +29,43 @@
   .carousel-next {
     width: 40px;
     height: 40px;
-    background-color: white;
+    background-color: var(--sb-surface);
+    color: var(--sb-slate-900);
+    border: 1px solid var(--sb-border);
     border-radius: 50%;
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
-    border: none;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    z-index: 2;  // Ensure buttons stay above content
+    box-shadow: var(--sb-shadow-md);
+    z-index: 3;
+    transition: all var(--sb-transition);
+
+    &:hover {
+      background-color: var(--sb-slate-900);
+      color: var(--sb-accent-bright);
+      border-color: var(--sb-slate-900);
+    }
+
+    @media (max-width: 640px) {
+      width: 34px;
+      height: 34px;
+    }
   }
 
   .carousel-prev {
-    left: 5px;  // Move inside container
+    left: 2px;
   }
 
   .carousel-next {
-    right: 5px;  // Move inside container
+    right: 2px;
   }
 
   .carousel-track {
     display: flex;
-    
+
     .carousel-item {
-      padding: 10px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    padding: 40px 0;
-    
-    .container {
-      width: 95%;
-      padding: 0 15px;
-    }
-
-    .carousel-prev,
-    .carousel-next {
-      width: 35px;
-      height: 35px;
-      background-color: rgba(255, 255, 255, 0.9);  // Slightly transparent
-    }
-
-    .carousel-prev { left: 0; }
-    .carousel-next { right: 0; }
-  }
-
-  @media (max-width: 500px) {
-    padding: 30px 0;
-    
-    .container {
-      width: 100%;
-      padding: 0 10px;
-    }
-
-    .carousel-prev,
-    .carousel-next {
-      width: 30px;
-      height: 30px;
-    }
-  }
-}
-
-// Very small screens
-@media (max-width: 375px) {
-  .slide {
-    padding: 30px 0;
-    
-    .container {
-      padding: 0 15px;
-      
-      .carousel-prev,
-      .carousel-next {
-        width: 20px;
-        height: 20px;
-      }
+      padding: 6px;
     }
   }
 }

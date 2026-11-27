@@ -1,45 +1,90 @@
+@use "../../styles/tokens" as *;
+
 .projectCard {
-  width: 280px;
-  height: 350px;
-  border-radius: 8px;
+  width: 100%;
+  max-width: 280px;
+  border-radius: var(--sb-radius-lg);
   overflow: hidden;
-  cursor: pointer;
-  border: 1px solid #ddd;
-  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
-  background: transparent;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid var(--sb-border);
+  box-shadow: var(--sb-shadow-sm);
+  background: var(--sb-surface);
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--sb-transition), box-shadow var(--sb-transition), border-color var(--sb-transition);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+    box-shadow: var(--sb-shadow-lg);
+    border-color: var(--sb-accent);
+
+    .card-image img {
+      transform: scale(1.05);
+    }
   }
 
   .card-image {
+    position: relative;
     width: 100%;
-    height: 70%;
+    height: 210px;
     overflow: hidden;
+    background: var(--sb-slate-100);
+
+    a {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .top-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: var(--sb-radius-pill);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--sb-accent-bright);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
     }
   }
 
   .card-info {
     padding: 16px;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 
     .username-rating {
       display: flex;
-      align-items: left;
-      gap: 8px;
-      margin-bottom: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+
+      .username-link {
+        text-decoration: none;
+        color: inherit;
+
+        &:hover .username {
+          color: var(--sb-accent-hover);
+        }
+      }
 
       .username {
-        font-size: 18px;
-        font-weight: bold;
-        color: #333;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--sb-slate-900);
+        transition: color var(--sb-transition);
       }
 
       .stars {
@@ -50,300 +95,50 @@
         .star-icon {
           font-size: 16px;
 
-          &.filled, &.half-filled {
-            color: #ffc107;
+          &.filled,
+          &.half-filled {
+            color: var(--sb-accent);
           }
 
           &.empty {
-            color: #ddd;
+            color: var(--sb-slate-300);
           }
         }
 
         .rating-value {
-          margin-left: 4px;
-          font-size: 12px;
-      color: #555;
+          margin-left: 5px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--sb-slate-600);
         }
       }
     }
 
-  .stats {
-    display: flex;
-      justify-content: space-between;
-  font-size: 14px;
-  color: #555;
-
-  p {
-        margin: 0;
-
-    span {
-      font-weight: bold;
-      color: #000;
-    }
-  }
-}
-  }
-
-@media (max-width: 768px) {
-    width: 90%;
-    max-width: 320px;
-    height: auto;
-    margin: 0 auto;
-
-    .card-image {
-      height: 65%;
-  }
-
-    .card-info {
-      .username-rating {
-      flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 5px;
-
-        .username {
-          font-size: 16px;
-    }
-
-        .stars {
-          margin-top: 5px;
-  }
-}
-
-      .stats {
-        margin-top: 10px;
-        flex-direction: column;
-    gap: 5px;
-        align-items: center;
-
-        p {
-          font-size: 14px;
-          text-align: center;
-  }
-  }
-  }
-  }
-}
-
-.info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  text-decoration: none;
-
-  img {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .texts {
-    h2 {
-      font-size: 12px;
-      font-weight: 300;
-      color: rgb(58, 55, 55);
-    }
-
-    span {
-      font-size: 12px;
-      font-weight: 300;
-      color: rgb(98, 94, 94);
-    }
-  }
-}
-
-.seller-card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  position: relative;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-  }
-
-  .seller-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: #FFD700;
-    color: #000;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-  }
-
-  .seller-img {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-bottom: 15px;
-  }
-
-  .seller-details {
-    text-align: center;
-    margin-bottom: 15px;
-
-    h2 {
-      font-size: 18px;
-      margin-bottom: 5px;
-    }
-
-    .specialty {
-      color: #666;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-
-    .rating {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-
-      .star-icon {
-        color: #FFD700;
-      }
-    }
-  }
-
-  .stats {
-    display: flex;
-    justify-content: space-around;
-    margin: 15px 0;
-    padding: 10px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
-
-    .stat-item {
-      text-align: center;
-
-      .label {
-        display: block;
-        font-size: 12px;
-        color: #666;
-      }
-
-      .value {
-        font-weight: bold;
-        font-size: 16px;
-      }
-    }
-  }
-
-  .contact-btn {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    border-radius: 6px;
-    background: #1dbf73;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background 0.3s;
-
-    &:hover {
-      background: #19a463;
-    }
-  }
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-
-  .avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .username {
-    font-size: 18px;
-    font-weight: bold;
-    color: #333;
-  }
-}
-
-.card-body {
-  font-size: 14px;
-  color: #555;
-
-  p {
-    margin: 8px 0;
-
-    span {
-      font-weight: bold;
-      color: #000;
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  .seller-card {
-    padding: 15px;
-
-    .seller-img {
-      width: 80px;
-      height: 80px;
-    }
-
     .stats {
-      flex-direction: column;
-      gap: 10px;
-    }
-  }
-}
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
 
-@media (max-width: 500px) {
-  .projectCard {
-    width: 90%;
-    height: auto;
-    margin: 0 0 10px 0;
-    aspect-ratio: 4/5;
-  }
+      .stat-pill {
+        background: var(--sb-slate-100);
+        border-radius: var(--sb-radius-sm);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
 
-  .info {
-    gap: 5px;
-    padding: 8px;
-  }
+        .stat-label {
+          font-size: 0.72rem;
+          color: var(--sb-slate-500);
+          font-weight: 500;
+        }
 
-  .info img {
-    width: 25px;
-    height: 25px;
-  }
-
-  .info .texts h2 {
-    font-size: 10px;
-  }
-
-  .info .texts span {
-    font-size: 10px;
-  }
-}
-
-.username-link {
-  text-decoration: none;
-  color: inherit;
-  
-  &:hover {
-    .username {
-      text-decoration: underline;
-      color: #1dbf73;
+        .stat-val {
+          font-size: 0.92rem;
+          font-weight: 700;
+          color: var(--sb-slate-900);
+        }
+      }
     }
   }
 }

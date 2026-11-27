@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { CheckCircle, Download } from "@mui/icons-material";
 import "./Success.scss";
-import LoadingSpinner from "../../../components/loadingspinner/LoadingSpinner";
 
 const Success = () => {
   const navigate = useNavigate();
@@ -13,9 +12,7 @@ const Success = () => {
   const receiptUrl = params.get("receipt");
   const [isDownloading, setIsDownloading] = useState(false);
 
-  useEffect(() => {
-    //console.log("Receipt URL:", receiptUrl); // Debug log
-  }, [receiptUrl]);
+  useEffect(() => {}, [receiptUrl]);
 
   const handleDownloadReceipt = async () => {
     if (receiptUrl) {
@@ -23,19 +20,19 @@ const Success = () => {
         setIsDownloading(true);
         const response = await fetch(receiptUrl);
         const blob = await response.blob();
-        
+
         const downloadUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = downloadUrl;
         link.download = `SB_Receipt_${tranId}.pdf`;
-        
+
         document.body.appendChild(link);
         link.click();
-        
+
         document.body.removeChild(link);
         window.URL.revokeObjectURL(downloadUrl);
-      } catch (error) {
-        console.error("Error downloading receipt:", error);
+      } catch (err) {
+        console.error("Error downloading receipt:", err);
       } finally {
         setIsDownloading(false);
       }
@@ -51,22 +48,29 @@ const Success = () => {
           <CheckCircle className="icon" />
         </div>
         <h1>Payment Successful!</h1>
-        <p>Transaction ID: {tranId}</p>
+        <p className="tran-id">
+          Transaction ID: <span>{tranId}</span>
+        </p>
 
         {receiptUrl && (
-          <button 
-            className="download-btn" 
+          <button
+            className="download-btn"
             onClick={handleDownloadReceipt}
             disabled={isDownloading}
           >
-            <Download /> 
-            {isDownloading ? 'Downloading...' : 'Download Receipt'}
+            <Download fontSize="small" />
+            <span>{isDownloading ? "Downloading..." : "Download Receipt"}</span>
           </button>
         )}
 
         <div className="button-group">
-          <button onClick={() => navigate("/orders")}>View Orders</button>
-          <button onClick={() => navigate(`/gig/${gigId}`)}>
+          <button className="primary-btn" onClick={() => navigate("/orders")}>
+            View Orders
+          </button>
+          <button
+            className="secondary-btn"
+            onClick={() => navigate(`/gig/${gigId}`)}
+          >
             Return to Gig
           </button>
         </div>

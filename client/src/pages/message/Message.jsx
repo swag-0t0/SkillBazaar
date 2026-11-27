@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import "./Message.scss";
 import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
 import moment from "moment";
@@ -6,131 +6,145 @@ import newRequst from "../utils/newRequst";
 import upload from "../utils/upload";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
-import AddToPhotosIcon from '@mui/icons-material/AddToPhotos';
+import AddToPhotosIcon from "@mui/icons-material/AddToPhotos";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import SearchIcon from "@mui/icons-material/Search";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 import { io } from "socket.io-client";
 
-// Function to fetch user details by ID
-const fetchUser = async (id) => {
-  const response = await newRequst.get(`/users/${id}`);
+const fetchUser = async (uid) => {
+  const response = await newRequst.get(`/users/${uid}`);
   return response.data;
 };
 
-// Add this helper function to check if a message is an image
 const isImageMessage = (message) => {
   if (!message) return false;
-  
-  // Check if it's a Cloudinary URL with image resource type
-  if (message.includes('cloudinary.com') && message.includes('/image/upload/')) {
+  if (message.includes("cloudinary.com") && message.includes("/image/upload/")) {
     return true;
   }
-  
-  // Check for common image file extensions
   const imageExtensions = /\.(jpeg|jpg|gif|png|webp|svg|bmp|tiff)$/i;
   return imageExtensions.test(message);
 };
 
-// Add this function to format the last message display
 const formatLastMessage = (message) => {
-  if (!message) return '';
-  
+  if (!message) return "No messages yet";
   if (isImageMessage(message)) {
-    return '📷 Image';
+    return "📷 Image";
   }
-  
-  // For text messages, truncate if too long
-  return message.length > 20 ? message.substring(0, 20) + '...' : message;
+  return message.length > 32 ? message.substring(0, 32) + "..." : message;
 };
 
 const Message = () => {
-  const { id } = useParams();
+  const { id: routeId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { otherUserName, otherUserId } = location.state || {}; // Get the other user's name and ID from state
+  const queryClient = useQueryClient();
+  const { otherUserName, otherUserId } = location.state || {};
 
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-  const { isLoading, error, data } = useQuery({
-    queryKey: ["messages", id],
-    queryFn: () =>
-      newRequst
-        .get(`/messages/${id}`)
-        .then((res) => {
-          //console.log(res.data);
-          return res.data;
-        })
-        .catch((err) => {
-          console.error("Error fetching messages:", err);
-          throw err;
-        }),
-  });
+  const [usersMap, setUsersMap] = useState({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [messageText, setMessageText] = useState("");
+  const [socket, setSocket] = useState(null);
+  const [arrivalMessage, setArrivalMessage] = useState(null);
+  const [mobileShowChat, setMobileShowChat] = useState(Boolean(routeId));
 
-  const { data: conversations, error: convError } = useQuery({
+  const messagesEndRef = useRef(null);
+
+  const {
+    data: conversations,
+    isLoading: convLoading,
+    error: convError,
+  } = useQuery({
     queryKey: ["conversations"],
     queryFn: () =>
       newRequst
         .get(`/conversations`)
-        .then((res) => {
-         // console.log(res.data);
-          return res.data;
-        })
+        .then((res) => res.data)
         .catch((err) => {
           console.error("Error fetching conversations:", err);
           throw err;
         }),
+    enabled: !!currentUser,
   });
 
-  const [usernames, setUsernames] = useState({});
-  const [selectedUserId, setSelectedUserId] = useState(null);
-  const [socket, setSocket] = useState(null);
-  const [arrivalMessage, setArrivalMessage] = useState(null);
+  const sortedConversations = useMemo(() => {
+    if (!Array.isArray(conversations)) return [];
+    return [...conversations].sort(
+      (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
+    );
+  }, [conversations]);
 
-  const messagesEndRef = useRef(null);
+  const activeId = routeId || sortedConversations[0]?.id || null;
+
+  useEffect(() => {
+    if (routeId) {
+      setMobileShowChat(true);
+    }
+  }, [routeId]);
+
+  const {
+    isLoading,
+    error,
+    data: messagesData,
+  } = useQuery({
+    queryKey: ["messages", activeId],
+    queryFn: () =>
+      newRequst
+        .get(`/messages/${activeId}`)
+        .then((res) => res.data)
+        .catch((err) => {
+          console.error("Error fetching messages:", err);
+          throw err;
+        }),
+    enabled: !!activeId,
+  });
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
-      const messageContainer = messagesEndRef.current.parentElement;
-      messageContainer.scrollTop = messageContainer.scrollHeight;
+      const container = messagesEndRef.current.parentElement;
+      if (container) {
+        container.scrollTop = container.scrollHeight;
+      }
     }
   };
 
   useEffect(() => {
-    if (conversations) {
+    if (conversations && currentUser) {
       const userIds = new Set();
       conversations.forEach((conv) => {
         userIds.add(conv.sellerId);
         userIds.add(conv.buyerId);
       });
-      userIds.forEach(async (id) => {
+      if (otherUserId) {
+        userIds.add(otherUserId);
+      }
+      userIds.forEach(async (uid) => {
+        if (!uid || usersMap[uid]) return;
         try {
-          const user = await fetchUser(id);
-          setUsernames((prev) => ({ ...prev, [id]: user }));
+          const user = await fetchUser(uid);
+          setUsersMap((prev) => ({ ...prev, [uid]: user }));
         } catch (err) {
           console.error("Error fetching user:", err);
         }
       });
     }
-  }, [conversations]);
-
-  useEffect(() => {
-    if (otherUserId) {
-      setSelectedUserId(otherUserId);
-    }
-  }, [otherUserId]);
+  }, [conversations, otherUserId]);
 
   useEffect(() => {
     scrollToBottom();
-  }, [data]);
+  }, [messagesData, activeId]);
 
-  // Add this useEffect for initial scroll
   useEffect(() => {
-    // Small delay to ensure messages are rendered
-    const timer = setTimeout(scrollToBottom, 100);
+    const timer = setTimeout(scrollToBottom, 120);
     return () => clearTimeout(timer);
-  }, []);
+  }, [activeId]);
 
-  // Initialize socket
   useEffect(() => {
-    const newSocket = io("http://localhost:8800");
+    const newSocket = io(
+      import.meta.env.VITE_SERVER_URL || "http://localhost:8800"
+    );
     setSocket(newSocket);
 
     return () => {
@@ -138,118 +152,160 @@ const Message = () => {
     };
   }, []);
 
-  // Add user to socket server
   useEffect(() => {
     if (socket && currentUser) {
       socket.emit("addUser", currentUser._id);
     }
   }, [socket, currentUser]);
 
-  // Listen for incoming messages
   useEffect(() => {
-    if (socket) {
-      socket.on("getMessage", (data) => {
-        setArrivalMessage({
-          userId: data.senderId,
-          desc: data.message,
-          createdAt: Date.now(),
-        });
+    if (!socket) return;
+    const handleGetMessage = (incoming) => {
+      setArrivalMessage({
+        userId: incoming.senderId,
+        desc: incoming.message,
+        createdAt: Date.now(),
       });
-    }
+    };
+    socket.on("getMessage", handleGetMessage);
+    return () => {
+      socket.off("getMessage", handleGetMessage);
+    };
   }, [socket]);
 
-  // Update messages when new one arrives
   useEffect(() => {
     if (arrivalMessage && queryClient) {
-      queryClient.setQueryData(["messages", id], (old) => {
-        return old ? [...old, arrivalMessage] : [arrivalMessage];
-      });
+      if (activeId && arrivalMessage.userId === derivedOtherUserId) {
+        queryClient.setQueryData(["messages", activeId], (old) =>
+          old ? [...old, arrivalMessage] : [arrivalMessage]
+        );
+      }
+      queryClient.invalidateQueries(["conversations"]);
     }
   }, [arrivalMessage]);
 
-  const handleAddFiles = async (e) => {
-    e.preventDefault();
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.onchange = async (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        console.log("File selected:");
-        const imageUrl = await upload(file);
-       // console.log("Uploaded image URL:", imageUrl);
-        // You can now use the imageUrl to send a message with the image
-        mutation.mutate({
-          conversationId: id,
-          desc: imageUrl, // Send the image URL as the message
-        });
-      }
-    };
-    input.click();
+  const markReadMutation = useMutation({
+    mutationFn: (convId) => newRequst.put(`/conversations/${convId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["conversations"]);
+    },
+  });
+
+  const activeConversation = sortedConversations.find(
+    (c) => c.id === activeId
+  );
+
+  const getOtherUserId = (conv) => {
+    if (!conv || !currentUser) return null;
+    return conv.sellerId === currentUser._id ? conv.buyerId : conv.sellerId;
   };
 
-  const queryClient = useQueryClient();
+  const derivedOtherUserId = useMemo(() => {
+    if (activeConversation) return getOtherUserId(activeConversation);
+    if (otherUserId) return otherUserId;
+    if (activeId && currentUser) {
+      return currentUser.isSeller
+        ? activeId.split(currentUser._id)[1]
+        : activeId.split(currentUser._id)[0];
+    }
+    return null;
+  }, [activeConversation, otherUserId, activeId, currentUser]);
+
+  const otherUser = derivedOtherUserId ? usersMap[derivedOtherUserId] : null;
+
+  useEffect(() => {
+    if (!activeConversation || !currentUser) return;
+    const isUnread =
+      (currentUser.isSeller && !activeConversation.readBySeller) ||
+      (!currentUser.isSeller && !activeConversation.readByBuyer);
+
+    if (isUnread && !markReadMutation.isPending) {
+      markReadMutation.mutate(activeConversation.id);
+    }
+  }, [activeConversation?.id]);
 
   const mutation = useMutation({
     mutationFn: (message) => {
-      // Emit socket event
-      if (socket) {
-        const receiverId = currentUser.isSeller
-          ? id.split(currentUser._id)[1]
-          : id.split(currentUser._id)[0];
-        
+      if (socket && derivedOtherUserId && currentUser) {
         socket.emit("sendMessage", {
           senderId: currentUser._id,
-          receiverId,
+          receiverId: derivedOtherUserId,
           message: message.desc,
         });
       }
       return newRequst.post(`/messages`, message);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["messages"]);
+      queryClient.invalidateQueries(["messages", activeId]);
+      queryClient.invalidateQueries(["conversations"]);
     },
-    onError: (error) => {
-      console.error("Error in mutation:", error);
+    onError: (err) => {
+      console.error("Error sending message:", err);
     },
   });
 
+  const handleAddFiles = async (e) => {
+    e.preventDefault();
+    if (!activeId) return;
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = async (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const imageUrl = await upload(file);
+        if (imageUrl) {
+          mutation.mutate({
+            conversationId: activeId,
+            desc: imageUrl,
+          });
+        }
+      }
+    };
+    input.click();
+  };
+
+  const sendCurrentMessage = () => {
+    const trimmed = messageText.trim();
+    if (!trimmed || !activeId) return;
+    mutation.mutate({
+      conversationId: activeId,
+      desc: trimmed,
+    });
+    setMessageText("");
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const message = e.target.message.value.trim();
-    if (!message) {
-      console.error("Message cannot be empty!");
-      return;
+    sendCurrentMessage();
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendCurrentMessage();
     }
-    mutation.mutate({
-      conversationId: id,
-      desc: message,
+  };
+
+  const handleConversationSelect = (conv) => {
+    const partnerId = getOtherUserId(conv);
+    const partner = usersMap[partnerId];
+    setMobileShowChat(true);
+
+    const isUnread =
+      (currentUser?.isSeller && !conv.readBySeller) ||
+      (!currentUser?.isSeller && !conv.readByBuyer);
+    if (isUnread) {
+      markReadMutation.mutate(conv.id);
+    }
+
+    navigate(`/message/${conv.id}`, {
+      state: {
+        otherUserName: partner?.username,
+        otherUserId: partnerId,
+      },
     });
-    e.target.message.value = "";
-  };
-
-  const isImageUrl = (url) => {
-    // Check if it's a Cloudinary URL with image resource type
-    if (url.includes('cloudinary.com') && url.includes('/image/upload/')) {
-      return true;
-    }
-    
-    // Check for common image file extensions
-    const imageExtensions = /\.(jpeg|jpg|gif|png|webp|svg|bmp|tiff)$/i;
-    return imageExtensions.test(url);
-  };
-
-  const handleUserClick = (userId) => {
-    setSelectedUserId(userId);
-    const conversation = conversations.find(
-      (conv) => conv.sellerId === userId || conv.buyerId === userId
-    );
-    if (conversation) {
-      navigate(`/message/${conversation.sellerId + conversation.buyerId}`, {
-        //passing the correct id(concatenated)
-        state: { otherUserName: usernames[userId]?.username },
-      });
-    }
   };
 
   const handleDownload = async (url) => {
@@ -262,16 +318,11 @@ const Message = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    } catch (error) {
-      console.error("Error downloading the image:", error);
+    } catch (err) {
+      console.error("Error downloading the image:", err);
     }
   };
-  const otherUser =
-    usernames[
-      currentUser.isSeller
-        ? id.split(currentUser._id)[1]
-        : id.split(currentUser._id)[0]
-    ];
+
   const isToday = (date) => {
     const today = new Date();
     const messageDate = new Date(date);
@@ -281,137 +332,268 @@ const Message = () => {
       today.getFullYear() === messageDate.getFullYear()
     );
   };
+
+  const filteredConversations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return sortedConversations;
+    return sortedConversations.filter((conv) => {
+      const partner = usersMap[getOtherUserId(conv)];
+      const nameMatch = partner?.username?.toLowerCase().includes(q);
+      const msgMatch = conv.lastMessage?.toLowerCase().includes(q);
+      return nameMatch || msgMatch;
+    });
+  }, [sortedConversations, searchQuery, usersMap]);
+
+  if (!currentUser) {
+    return (
+      <div className="messenger-page">
+        <div className="messenger-empty-state">
+          <ChatBubbleOutlineIcon className="empty-icon" />
+          <h2>Sign in to view your messages</h2>
+          <Link to="/login" className="empty-cta">
+            Go to Sign In
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="message">
-      <div className="container">
-        <span className="breadcrumbs">
-          <Link to="/messages">MESSAGE</Link> &#8250;{" "}
-          {otherUserName || "Unknown"} &#8250;
-        </span>
-
-        {isLoading ? (
-         <LoadingSpinner />
-        ) : error ? (
-          "Something Went wrong"
-        ) : (
-          <>
-            <div className="user-list">
-              {Object.values(usernames)
-                .filter((user) => user._id !== currentUser._id)
-                .sort((a, b) => {
-                  const convA = conversations?.find(
-                    conv => conv.sellerId === a._id || conv.buyerId === a._id
-                  );
-                  const convB = conversations?.find(
-                    conv => conv.sellerId === b._id || conv.buyerId === b._id
-                  );
-                  
-                  return new Date(convB?.updatedAt || 0) - new Date(convA?.updatedAt || 0);
-                })
-                .map((user) => (
-                  <div
-                    className={`user-item ${
-                      selectedUserId === user._id ? "selected" : ""
-                    }`}
-                    key={user._id}
-                    onClick={() => handleUserClick(user._id)}
-                  >
-                    <img src={user.img || "../img/person.jpg"} alt="User" />
-                    <div className="user-info">
-                      <p className="username">{user.username}</p>
-                      {conversations?.find(
-                        conv => conv.sellerId === user._id || conv.buyerId === user._id
-                      )?.lastMessage && (
-                        <p className="last-message">
-                          {formatLastMessage(
-                            conversations.find(
-                              conv => conv.sellerId === user._id || conv.buyerId === user._id
-                            ).lastMessage
-                          )}
-                        </p>
-                      )}
-                      <p className="time">
-                        {moment(
-                          conversations?.find(
-                            conv => conv.sellerId === user._id || conv.buyerId === user._id
-                          )?.updatedAt
-                        ).fromNow()}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+    <div className="messenger-page">
+      <div className={`chat-workspace ${mobileShowChat ? "show-chat" : ""}`}>
+        <aside className="user-list">
+          <div className="sidebar-header">
+            <div className="sidebar-title-row">
+              <h2>Messages</h2>
+              <span className="conv-count">{sortedConversations.length}</span>
             </div>
-            <div className="messages">
-              <div className="user-info">
-                <img src={otherUser?.img || "../img/person.jpg"} alt="User" />
-                <p>{otherUser?.username} </p>
-                <p className="smaller">{otherUser?.email}</p>
-                <p className="smaller">{otherUser?.country}</p>
-              </div>
+            <div className="sidebar-search">
+              <SearchIcon className="search-icon" fontSize="small" />
+              <input
+                type="text"
+                placeholder="Search conversations..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
 
-              {data?.map((m,index) => (
-                <React.Fragment key={m._id}>
-                  {index === 0 || !isToday(data[index - 1].createdAt) ? (
-                    <div className="date-separator">
-                      {isToday(m.createdAt)
-                        ? "Today"
-                        : moment(m.createdAt).format("MMMM D, YYYY")}
-                    </div>
-                  ) : null}
+          <div className="user-items-scroll">
+            {convLoading ? (
+              <LoadingSpinner />
+            ) : convError ? (
+              <div className="sidebar-state error">
+                Could not load conversations
+              </div>
+            ) : filteredConversations.length === 0 ? (
+              <div className="sidebar-state">
+                {searchQuery
+                  ? "No matching conversations"
+                  : "No conversations yet"}
+              </div>
+            ) : (
+              filteredConversations.map((conv) => {
+                const partnerId = getOtherUserId(conv);
+                const partner = usersMap[partnerId];
+                const isSelected = conv.id === activeId;
+                const isUnread =
+                  (currentUser.isSeller && !conv.readBySeller) ||
+                  (!currentUser.isSeller && !conv.readByBuyer);
+
+                return (
                   <div
-                    className={
-                      m.userId === currentUser._id ? "owner item" : "item"
-                    }
+                    className={`user-item ${isSelected ? "selected" : ""} ${
+                      isUnread ? "unread" : ""
+                    }`}
+                    key={conv.id}
+                    onClick={() => handleConversationSelect(conv)}
                   >
                     <img
-                      src={usernames[m.userId]?.img || "../img/person.jpg"}
-                      alt="User"
+                      src={partner?.img || "/img/person.jpg"}
+                      alt={partner?.username || "User"}
                     />
-                    {isImageUrl(m.desc) ? (
-                      <div className="image-container">
-                        <a
-                          href={m.desc}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <img className="up-image" src={m.desc} alt="Image" />
-                        </a>
-                        <button
-                          className="download-button"
-                          onClick={() => handleDownload(m.desc)}
-                        >
-                          <img src="../../../img/download.png" alt="" />
-                        </button>
+                    <div className="user-info">
+                      <div className="user-top-line">
+                        <p className="username">
+                          {partner?.username || "Loading..."}
+                        </p>
+                        {conv.updatedAt && (
+                          <span className="time">
+                            {moment(conv.updatedAt).fromNow()}
+                          </span>
+                        )}
                       </div>
-                    ) : (
-                      <p>{m.desc}</p>
-                    )}
+                      <div className="user-bottom-line">
+                        <p className="last-message">
+                          {formatLastMessage(conv.lastMessage)}
+                        </p>
+                        {isUnread && <span className="unread-dot" />}
+                      </div>
+                    </div>
                   </div>
-                </React.Fragment>
-              ))}
-              <div ref={messagesEndRef} />
+                );
+              })
+            )}
+          </div>
+        </aside>
+
+        <section className="chat-main">
+          {!activeId ? (
+            <div className="messenger-empty-state">
+              <ChatBubbleOutlineIcon className="empty-icon" />
+              <h2>Your Messenger</h2>
+              <p>
+                Select a conversation from the left or message a seller from any
+                gig or profile page to start chatting.
+              </p>
+              <Link to="/gigs" className="empty-cta">
+                Browse Gigs
+              </Link>
             </div>
-          </>
-        )}
+          ) : (
+            <>
+              <div className="chat-partner-header">
+                <div className="partner-left">
+                  <button
+                    type="button"
+                    className="mobile-back-btn"
+                    onClick={() => setMobileShowChat(false)}
+                    aria-label="Back to conversations"
+                  >
+                    <ArrowBackIcon fontSize="small" />
+                  </button>
+                  <img
+                    src={otherUser?.img || "/img/person.jpg"}
+                    alt={otherUser?.username || otherUserName || "User"}
+                  />
+                  <div className="partner-meta">
+                    <h3>
+                      {otherUser?.username || otherUserName || "Conversation"}
+                    </h3>
+                    <p>
+                      {[otherUser?.email, otherUser?.country]
+                        .filter(Boolean)
+                        .join(" · ") || "Direct Message"}
+                    </p>
+                  </div>
+                </div>
 
-        <form className="write" onSubmit={handleSubmit}>
-          <button type="button" className="add-files" onClick={handleAddFiles}>
-            <AddToPhotosIcon className="add-icon" />
-          </button>
+                {derivedOtherUserId && (
+                  <Link
+                    to={`/profile/${derivedOtherUserId}`}
+                    className="view-profile-btn"
+                  >
+                    View Profile
+                  </Link>
+                )}
+              </div>
 
-          <textarea
-            name="message"
-            placeholder="write something"
-            id=""
-            cols={30}
-            rows={10}
-            required
-          ></textarea>
+              <div className="chat-messages">
+                {isLoading ? (
+                  <LoadingSpinner />
+                ) : error ? (
+                  <div className="chat-error">
+                    Something went wrong loading messages.
+                  </div>
+                ) : messagesData?.length === 0 ? (
+                  <div className="chat-start-hint">
+                    Say hello to{" "}
+                    <strong>
+                      {otherUser?.username || otherUserName || "your partner"}
+                    </strong>{" "}
+                    below!
+                  </div>
+                ) : (
+                  messagesData?.map((m, index) => (
+                    <React.Fragment key={m._id || index}>
+                      {(index === 0 ||
+                        !isToday(messagesData[index - 1].createdAt)) && (
+                        <div className="date-separator">
+                          <span>
+                            {isToday(m.createdAt)
+                              ? "Today"
+                              : moment(m.createdAt).format("MMMM D, YYYY")}
+                          </span>
+                        </div>
+                      )}
+                      <div
+                        className={
+                          m.userId === currentUser._id ? "owner item" : "item"
+                        }
+                      >
+                        <img
+                          className="msg-avatar"
+                          src={usersMap[m.userId]?.img || "/img/person.jpg"}
+                          alt="User"
+                        />
+                        {isImageMessage(m.desc) ? (
+                          <div className="image-container">
+                            <a
+                              href={m.desc}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <img
+                                className="up-image"
+                                src={m.desc}
+                                alt="Attachment"
+                              />
+                            </a>
+                            <button
+                              type="button"
+                              className="download-button"
+                              onClick={() => handleDownload(m.desc)}
+                              title="Download image"
+                            >
+                              <img src="/img/download.png" alt="Download" />
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="bubble">{m.desc}</p>
+                        )}
+                      </div>
+                    </React.Fragment>
+                  ))
+                )}
+                <div ref={messagesEndRef} />
+              </div>
 
-          <button type="submit" className="send-button">
-            <img src="../img/send.png" alt="Send" className="send-icon" />
-          </button>
-        </form>
+              <form className="write" onSubmit={handleSubmit}>
+                <button
+                  type="button"
+                  className="add-files"
+                  onClick={handleAddFiles}
+                  title="Attach image"
+                >
+                  <AddToPhotosIcon className="add-icon" />
+                </button>
+
+                <textarea
+                  name="message"
+                  placeholder="Type a message... (Enter to send, Shift+Enter for new line)"
+                  rows={1}
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  required
+                />
+
+                <button
+                  type="submit"
+                  className="send-button"
+                  title="Send message"
+                  disabled={!messageText.trim() || mutation.isPending}
+                >
+                  <img
+                    src="/img/send.png"
+                    alt="Send"
+                    className="send-icon"
+                  />
+                </button>
+              </form>
+            </>
+          )}
+        </section>
       </div>
     </div>
   );

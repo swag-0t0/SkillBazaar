@@ -1,7 +1,71 @@
-* {
-  .link {
-    text-decoration: none;
-    color: inherit;
+@use "./styles/tokens" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--sb-bg);
+  color: var(--sb-slate-900);
+  font-family: var(--sb-font-sans);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--sb-font-display);
+  color: var(--sb-slate-900);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sb-bg);
+
+  > :nth-child(2) {
+    flex: 1 0 auto;
   }
 }
-@import "@fortawesome/fontawesome-free/css/all.css";
+
+.link {
+  text-decoration: none;
+  color: inherit;
+}
+
+::selection {
+  background-color: var(--sb-accent-soft);
+  color: var(--sb-slate-950);
+}

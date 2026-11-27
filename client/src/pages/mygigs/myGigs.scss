@@ -1,147 +1,169 @@
+@use "../../styles/tokens" as *;
+
 .myGigs {
-  display: flex;
-  justify-content: center;
-  color: #555;
+  background-color: var(--sb-bg);
+  padding: 36px 0 64px;
+  min-height: calc(100vh - 76px);
 
   .container {
-    width: 100%;
-    max-width: 1200px;
-    padding: 50px 20px;
-    background-color: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
- 
+    @include sb-container(1200px);
+    @include sb-card(28px, var(--sb-radius-xl));
+    box-shadow: var(--sb-shadow-md);
 
     .title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--sb-border);
+
+      h1 {
+        font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+        font-weight: 800;
+        color: var(--sb-slate-900);
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+        color: var(--sb-slate-500);
+        margin-top: 4px;
+      }
 
       button {
-        background-color: #000000;
-        color: white;
-        font-weight: 500;
-        border: none;
+        @include sb-btn-accent;
         padding: 10px 20px;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.3s;
-
-        &:hover {
-          background-color: #706b6b;
-        }
       }
+    }
+
+    .mygigs-state {
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: var(--sb-radius-md);
+      background: var(--sb-bg);
+      border: 1px dashed var(--sb-border-strong);
+      color: var(--sb-slate-500);
+
+      &.error {
+        color: var(--sb-danger-dark);
+        background: var(--sb-danger-soft);
+      }
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
+      min-width: 600px;
 
       th,
       td {
-        padding: 15px;
-        transition: background-color 0.3s;
+        padding: 14px 16px;
+        text-align: left;
+        vertical-align: middle;
+
+        &:last-child {
+          text-align: center;
+        }
       }
 
-      tr {
-        height: 50px;
+      thead tr {
+        background-color: var(--sb-slate-100);
+        border-bottom: 1px solid var(--sb-border);
 
         th {
-          text-align: left;
-          background-color: #f8f8f8;
-          font-weight: 600;
+          font-size: 0.75rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--sb-slate-600);
+        }
+      }
+
+      tbody tr {
+        border-bottom: 1px solid var(--sb-border);
+        transition: background-color var(--sb-transition);
+
+        &:hover {
+          background-color: var(--sb-bg);
         }
 
         td {
-          sup {
-            font-size: 12px;
+          font-size: 0.92rem;
+          color: var(--sb-slate-700);
+
+          &.gig-title {
+            font-weight: 600;
+            color: var(--sb-slate-900);
+          }
+
+          &.gig-price {
+            font-weight: 700;
+            color: var(--sb-slate-900);
+          }
+
+          .sales-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            padding: 3px 10px;
+            border-radius: var(--sb-radius-pill);
+            background: var(--sb-success-soft);
+            color: var(--sb-success-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
           }
 
           .image {
-            width: 50px;
-            height: 25px;
+            width: 64px;
+            height: 40px;
             object-fit: cover;
-            border-radius: 5px;
+            border-radius: var(--sb-radius-xs);
+            border: 1px solid var(--sb-border);
+            display: block;
           }
 
-          .delete {
-            width: 20px;
+          .delete-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--sb-border);
+            background: var(--sb-surface);
             cursor: pointer;
-            transition: transform 0.3s;
+            transition: all var(--sb-transition);
 
             &:hover {
-              transform: scale(1.2);
+              background: var(--sb-danger-soft);
+              border-color: rgba(239, 68, 68, 0.4);
+              transform: scale(1.06);
+            }
+
+            .delete {
+              width: 16px;
+              height: 16px;
+              object-fit: contain;
             }
           }
         }
-
-        &:nth-child(even) {
-          background-color: #1dbf730f;
-        }
-
-        &:hover {
-          background-color: #1dbf731f;
-        }
       }
     }
   }
-}
 
-@media (max-width: 768px) {
-  .myGigs {
+  @media (max-width: 640px) {
+    padding: 20px 0 48px;
+
     .container {
-      padding: 20px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-      .title {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-
-        button {
-          padding: 10px 15px;
-        }
-      }
-
-      table {
-        th,
-        td {
-          padding: 10px;
-        }
-
-        .image {
-          width: 40px;
-          height: 20px;
-        }
-      }
-    }
-  }
-}
-
-@media (max-width: 480px) {
-  .myGigs {
-    .container {
-      padding: 10px;
-
-      .title {
-        button {
-          padding: 8px 12px;
-        }
-      }
-
-      table {
-        th,
-        td {
-          padding: 8px;
-          font-size: 12px;
-        }
-
-        .image {
-          width: 30px;
-          height: 15px;
-        }
-      }
+      padding: 18px 14px;
     }
   }
 }

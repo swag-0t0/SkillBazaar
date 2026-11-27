@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import newRequst from "../../pages/utils/newRequst";
 import { useQuery } from "@tanstack/react-query";
 
-// Import icons from Material UI
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
@@ -15,14 +14,10 @@ import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import EmailIcon from "@mui/icons-material/Email";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import BusinessIcon from "@mui/icons-material/Business";
-import ExploreIcon from "@mui/icons-material/Explore";
-import LanguageIcon from "@mui/icons-material/Language";
 import SellIcon from "@mui/icons-material/Sell";
 import CategoryIcon from "@mui/icons-material/Category";
 import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import Badge from "@mui/material/Badge";
-import FavoriteIcon from "@mui/icons-material/Favorite";
 
 const Navbar = () => {
   const [active, setActive] = useState(false);
@@ -32,8 +27,6 @@ const Navbar = () => {
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const { pathname } = useLocation();
-
-  // Use localStorage directly
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
   const navigate = useNavigate();
@@ -46,7 +39,7 @@ const Navbar = () => {
         ? newRequst.get("/favourites/count").then((res) => res.data.count)
         : Promise.resolve(0),
     enabled: !!currentUser,
-    refetchInterval: 10000, // update every 10s
+    refetchInterval: 10000,
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery({
@@ -56,17 +49,17 @@ const Navbar = () => {
 
   useEffect(() => {
     const isActive = () => {
-      setActive(window.scrollY > 0);
+      setActive(window.scrollY > 12);
     };
 
+    isActive();
     window.addEventListener("scroll", isActive);
 
-    // Close the sidebar when clicking outside
     const handleClickOutside = (e) => {
       if (
         userOptionsRef.current &&
         !userOptionsRef.current.contains(e.target) &&
-        e.target.closest(".user") === null // Prevent closing if click is inside the user area
+        e.target.closest(".user") === null
       ) {
         setOpen(false);
       }
@@ -84,7 +77,6 @@ const Navbar = () => {
     return () => {
       window.removeEventListener("scroll", isActive);
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [menuOpen]);
 
@@ -92,14 +84,15 @@ const Navbar = () => {
     try {
       await newRequst.post("/auth/logout");
       localStorage.removeItem("currentUser");
+      localStorage.removeItem("token");
       navigate("/");
       setMenuOpen(false);
+      setOpen(false);
     } catch (err) {
       console.log(err);
     }
   };
 
-  // Close sidebar when navigating
   const handleNavigation = () => {
     setMenuOpen(false);
     setSidebarUserOpen(false);
@@ -107,18 +100,18 @@ const Navbar = () => {
 
   return (
     <>
-      <div className={active || pathname !== "/" ? "navbar active" : "navbar"}>
+      <header className={active || pathname !== "/" ? "navbar active" : "navbar"}>
         <div className="container">
           <div className="logo">
             <Link to="/" className="link">
               <img src="/img/SkillBazaar4.png" alt="SkillBazaar Logo" />
             </Link>
           </div>
-          <div className="links">
-            {/* <span>English</span>
-            {!currentUser?.isSeller && currentUser && (
-              <span>Become a Seller</span>
-            )} */}
+
+          <nav className="links">
+            <Link to="/gigs" className="link nav-text-link">
+              Explore
+            </Link>
 
             {!currentUser?.isSeller && currentUser && (
               <div
@@ -154,49 +147,63 @@ const Navbar = () => {
                     {currentUser?.isSeller && (
                       <>
                         <Link to="/mygigs" className="link">
-                          Gigs
+                          <ShoppingBagIcon fontSize="small" />
+                          <span>My Gigs</span>
                         </Link>
                         <Link to="/add" className="link">
-                          Add New Gigs
+                          <AddCircleOutlineIcon fontSize="small" />
+                          <span>Add New Gig</span>
                         </Link>
                       </>
                     )}
                     <Link to="/orders" className="link">
-                      Orders
+                      <ListAltIcon fontSize="small" />
+                      <span>Orders</span>
                     </Link>
                     <Link to="/messages" className="link">
-                      Messages
+                      <EmailIcon fontSize="small" />
+                      <span>Messages</span>
                     </Link>
                     <Link to={`/profile/${currentUser._id}`} className="link">
-                      Profile
+                      <PersonIcon fontSize="small" />
+                      <span>Profile</span>
                     </Link>
-                    <Link to="/" className="link" onClick={handleLogout}>
-                      Log Out
+                    <div className="options-divider" />
+                    <Link to="/" className="link logout-link" onClick={handleLogout}>
+                      <ExitToAppIcon fontSize="small" />
+                      <span>Log Out</span>
                     </Link>
                   </div>
                 )}
               </div>
             ) : (
               <>
-                <Link to="/login" className="link">
+                <Link to="/login" className="link nav-text-link">
                   Sign in
                 </Link>
                 <Link to="/register" className="link">
-                  <button>Join</button>
+                  <button className="join-btn">Join</button>
                 </Link>
               </>
             )}
-          </div>
+          </nav>
 
-          {/* Hamburger Icon */}
-          <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
+          <button
+            type="button"
+            className="hamburger"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </div>
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Enhanced Sidebar */}
-      <div className={`sidebar ${menuOpen ? "open" : ""}`}>
+      {menuOpen && (
+        <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />
+      )}
+
+      <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
         <div className="sidebar-content">
           {currentUser ? (
             <div className="sidebar-user">
@@ -209,6 +216,7 @@ const Navbar = () => {
                   <Link
                     to={`/profile/${currentUser._id}`}
                     className="username-link"
+                    onClick={handleNavigation}
                   >
                     <span className="username">{currentUser?.username}</span>
                   </Link>
@@ -253,7 +261,6 @@ const Navbar = () => {
                   <EmailIcon />
                   <span>Messages</span>
                 </Link>
-
                 <Link
                   to="/favourites"
                   className="sidebar-link"
@@ -262,7 +269,6 @@ const Navbar = () => {
                   <FavoriteBorderOutlinedIcon />
                   <span>Favourites</span>
                 </Link>
-
                 <Link
                   to={`/profile/${currentUser._id}`}
                   className="sidebar-link"
@@ -292,14 +298,18 @@ const Navbar = () => {
                 className="sidebar-btn"
                 onClick={handleNavigation}
               >
-                Join
+                Join SkillBazaar
               </Link>
             </div>
           )}
 
-          <div className="sidebar-divider"></div>
+          <div className="sidebar-divider" />
 
           <div className="sidebar-menu">
+            <Link to="/gigs" className="sidebar-link" onClick={handleNavigation}>
+              <ShoppingBagIcon />
+              <span>Explore Gigs</span>
+            </Link>
             {!currentUser?.isSeller && (
               <Link
                 to="/register?seller=true"
@@ -310,14 +320,10 @@ const Navbar = () => {
                 <span>Become a Seller</span>
               </Link>
             )}
-            {/* <div className="sidebar-link">
-              <LanguageIcon />
-              <span>English</span>
-            </div> */}
           </div>
 
-          {/* Categories Section with Expand/Collapse */}
-          <div className="sidebar-divider"></div>
+          <div className="sidebar-divider" />
+
           <div
             className="sidebar-category-header"
             onClick={() => setCategoriesOpen(!categoriesOpen)}
@@ -354,7 +360,7 @@ const Navbar = () => {
             )}
           </div>
         </div>
-      </div>
+      </aside>
     </>
   );
 };

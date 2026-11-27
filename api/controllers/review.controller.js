@@ -4,33 +4,48 @@ import Gig from "../models/gig.model.js";
 import User from "../models/user.model.js";
 
 export const createReview = async (req, res, next) => {
-  if (req.isSeller)
-    return next(createError(403, "Sellers can't create a review!"));
-
-  const newReview = new Review({
-    userId: req.userId,
-    gigId: req.body.gigId,
-    desc: req.body.desc,
-    star: req.body.star,
-  });
-
   try {
-    const review = await Review.findOne({
-      gigId: req.body.gigId,
+    const { gigId, desc, star } = req.body;
+    const starNum = Number(star);
+
+    if (!gigId || !desc || !desc.trim()) {
+      return next(createError(400, "Please write a review comment."));
+    }
+
+    if (!Number.isInteger(starNum) || starNum < 1 || starNum > 5) {
+      return next(createError(400, "Rating must be between 1 and 5 stars."));
+    }
+
+    const gig = await Gig.findById(gigId);
+    if (!gig) return next(createError(404, "Gig not found!"));
+
+    if (gig.userId === req.userId) {
+      return next(createError(403, "You cannot review your own gig!"));
+    }
+
+    const existingReview = await Review.findOne({
+      gigId,
       userId: req.userId,
     });
 
-    if (review)
+    if (existingReview)
       return next(
         createError(403, "You have already created a review for this gig!")
       );
 
     //TODO: check if the user purchased the gig using ordermodel
 
+    const newReview = new Review({
+      userId: req.userId,
+      gigId,
+      desc: desc.trim(),
+      star: starNum,
+    });
+
     const savedReview = await newReview.save();
 
-    await Gig.findByIdAndUpdate(req.body.gigId, {
-      $inc: { totalStars: req.body.star, starNumber: 1 },
+    await Gig.findByIdAndUpdate(gigId, {
+      $inc: { totalStars: starNum, starNumber: 1 },
     });
     res.status(201).send(savedReview);
   } catch (err) {

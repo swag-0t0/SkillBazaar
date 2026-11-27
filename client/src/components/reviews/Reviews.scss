@@ -1,121 +1,220 @@
-.reviews {
-  margin-top: 25%;
-  max-width: 700px;
-  background-color: white;
-  border-radius: 6px;
-  padding: 5px;
+@use "../../styles/tokens" as *;
 
-  h2 {
-    font-size: 18px;
-    margin-bottom: 10px;
-    color: #333;
+.reviews {
+  @include sb-card(24px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .reviews-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    .title-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--sb-slate-900);
+      }
+
+      .avg-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: var(--sb-radius-pill);
+        background: var(--sb-accent-soft);
+        color: var(--sb-accent-hover);
+        font-size: 0.85rem;
+      }
+    }
+
+    .review-count {
+      padding: 4px 10px;
+      border-radius: var(--sb-radius-pill);
+      background: var(--sb-slate-100);
+      color: var(--sb-slate-600);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
   }
 
   .add {
-    margin-top: 10px;
+    padding: 18px;
+    border-radius: var(--sb-radius-md);
+    background: var(--sb-bg);
+    border: 1px solid var(--sb-border);
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 10%;
+    gap: 12px;
 
     h3 {
-      padding: 1%;
-      width: 19%;
-      font-size: 15px;
-      color: #ffffff;
-      margin-bottom: 6px;
-      background-color: rgb(228, 207, 74);
-      border-radius: 5%;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--sb-slate-900);
+    }
+
+    .review-auth-prompt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+
+      p {
+        font-size: 0.88rem;
+        color: var(--sb-slate-600);
+      }
+
+      .login-prompt-btn {
+        @include sb-btn-primary;
+        padding: 8px 18px;
+        font-size: 0.85rem;
+        border-radius: var(--sb-radius-pill);
+      }
+    }
+
+    .review-notice {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--sb-radius-sm);
+      font-size: 0.86rem;
+      font-weight: 500;
+
+      &.info {
+        background: var(--sb-slate-100);
+        color: var(--sb-slate-700);
+      }
+
+      &.error {
+        background: var(--sb-danger-soft);
+        color: var(--sb-danger-dark);
+        border: 1px solid rgba(220, 38, 38, 0.2);
+      }
+
+      &.success {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid rgba(4, 120, 87, 0.2);
+      }
     }
 
     form {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 12px;
 
-      input {
-        flex: 1;
-        padding: 8px;
-        font-size: 14px;
-        border: 1px solid #ffffff;
-        border-radius: 4px;
+      .star-picker-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        .picker-label {
+          font-size: 0.86rem;
+          font-weight: 600;
+          color: var(--sb-slate-700);
+        }
+
+        .star-buttons {
+          display: inline-flex;
+          align-items: center;
+          gap: 2px;
+
+          .star-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            border: none;
+            background: transparent;
+            color: var(--sb-slate-300);
+            cursor: pointer;
+            transition: transform 0.12s ease, color 0.12s ease;
+
+            &.filled {
+              color: #f59e0b;
+            }
+
+            &:hover {
+              transform: scale(1.12);
+            }
+          }
+        }
+
+        .star-text-badge {
+          font-size: 0.8rem;
+          font-weight: 600;
+          padding: 3px 10px;
+          border-radius: var(--sb-radius-pill);
+          background: var(--sb-accent-soft);
+          color: var(--sb-accent-hover);
+        }
+      }
+
+      textarea {
+        @include sb-input;
+        width: 100%;
+        resize: vertical;
+        min-height: 82px;
+        font-family: inherit;
+        line-height: 1.5;
       }
 
       .controls {
         display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
 
-        select {
-          padding: 8px;
-          font-size: 14px;
-          border: 1px solid #ffffff;
-          border-radius: 4px;
+        .helper-text {
+          font-size: 0.78rem;
+          color: var(--sb-slate-500);
         }
 
         button {
-          padding: 8px 8px;
-          font-size: 14px;
-          background-color: #000000;
-          color: white;
-          border: none;
-          border-radius: 4px;
-          cursor: pointer;
-          transition: background-color 0.2s;
-
-          &:hover {
-            background-color: #36443e;
-          }
+          @include sb-btn-primary;
+          padding: 10px 22px;
+          border-radius: var(--sb-radius-pill);
         }
       }
     }
   }
 
-  hr {
-    height: 0;
-    border: 0.5px solid lightgray;
-    margin: 5px 30%;
-  }
+  .reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 
-  @media (max-width: 768px) {
-    padding: 10px;
+    .state-msg {
+      color: var(--sb-slate-500);
+      font-size: 0.92rem;
+      padding: 12px 0;
 
-    .add {
-      h3 {
-        align-self: center;
-        width: 40%;
-      }
-      form {
-        gap: 6px;
-        input {
-          width: 100%;
-        }
-        .controls {
-          width: 100%;
-          justify-content: flex-end;
-        }
+      &.error {
+        color: var(--sb-danger-dark);
       }
     }
   }
 
-  @media (max-width: 480px) {
-    margin-top: 15px;
+  @media (max-width: 560px) {
+    padding: 18px;
 
-    .add {
-      width: 100%;
-      h3 {
-        align-self: center;
-        width: 45%;
-      }
-      form {
-        input,
-        .controls select,
-        .controls button {
-          width: 100%;
-          padding: 8px;
-          font-size: 14px;
-        }
+    .add form .controls {
+      flex-direction: column;
+      align-items: stretch;
+
+      button {
+        width: 100%;
       }
     }
   }

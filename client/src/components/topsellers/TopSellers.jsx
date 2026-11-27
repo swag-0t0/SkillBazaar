@@ -11,9 +11,15 @@ const TopSellers = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const getSlidesToShow = () => {
-    return window.innerWidth <= 768 ? 1 :
-           window.innerWidth <= 1024 ? 3 :
-           window.innerWidth <= 1200 ? 4 : 4;
+    const base =
+      window.innerWidth <= 768
+        ? 1
+        : window.innerWidth <= 1024
+        ? 2
+        : window.innerWidth <= 1200
+        ? 3
+        : 4;
+    return Math.max(1, Math.min(base, topSellers.length || 1));
   };
 
   const fetchTopSellers = async () => {
@@ -24,7 +30,7 @@ const TopSellers = () => {
       const processedSellers = data.map((seller) => ({
         id: seller._id || seller.id,
         username: seller.username || "Unknown Seller",
-        avatar: seller.avatar || "https://via.placeholder.com/150",
+        avatar: seller.avatar || "/img/person.jpg",
         rating: (seller.avgRating || seller.rating || 0).toString(),
         reviewCount: seller.totalReviews || seller.reviewCount || 0,
         totalSales: seller.totalSales || 0,
@@ -36,12 +42,10 @@ const TopSellers = () => {
       const sortedSellers = processedSellers.sort((a, b) => {
         const rateA = parseFloat(a.successRate);
         const rateB = parseFloat(b.successRate);
-
         return rateB - rateA;
       });
 
       setTopSellers(sortedSellers);
-     // console.log("Sorted Sellers:", sortedSellers);
     } catch (err) {
       console.error("Error fetching top sellers:", err);
       setError(err);
@@ -54,28 +58,54 @@ const TopSellers = () => {
     fetchTopSellers();
   }, []);
 
-  if (isLoading) return <div className="loading"><LoadingSpinner/></div>;
-  if (error) return <div className="error">Error loading top sellers</div>;
+  if (isLoading)
+    return (
+      <div className="top-sellers-container">
+        <div className="loading">
+          <LoadingSpinner />
+        </div>
+      </div>
+    );
+  if (error)
+    return (
+      <div className="top-sellers-container">
+        <div className="error">Error loading top sellers</div>
+      </div>
+    );
   if (!topSellers.length) return null;
 
   return (
     <div className="top-sellers-container">
-      <h2>Top Rated Sellers</h2>
-      <Slide
-        slidesToShow={getSlidesToShow()}
-        arrowsScroll={1}
-        autoplay={true}
-        autoplaySpeed={3000}
-      >
-        {topSellers.map((seller) => (
-          <div className="card-wrapper" key={seller.id}>
-            <ProjectCard seller={seller} />
-          </div>
-        ))}
-      </Slide>
+      <div className="sellers-header">
+        <span className="section-eyebrow">Featured Talent</span>
+        <h2>Top Rated Sellers</h2>
+        <p>Work with our highest-rated specialists across completed projects</p>
+      </div>
+
+      {topSellers.length <= 3 ? (
+        <div className="sellers-static-grid">
+          {topSellers.map((seller) => (
+            <div className="card-wrapper" key={seller.id}>
+              <ProjectCard seller={seller} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Slide
+          slidesToShow={getSlidesToShow()}
+          arrowsScroll={1}
+          autoplay={true}
+          autoplaySpeed={3500}
+        >
+          {topSellers.map((seller) => (
+            <div className="card-wrapper" key={seller.id}>
+              <ProjectCard seller={seller} />
+            </div>
+          ))}
+        </Slide>
+      )}
     </div>
   );
 };
 
 export default TopSellers;
-

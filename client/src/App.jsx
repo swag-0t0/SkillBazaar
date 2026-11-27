@@ -6,7 +6,6 @@ import Gigs from "./pages/gigs/Gigs";
 import Gig from "./pages/gig/Gig";
 import Add from "./pages/add/Add";
 import Orders from "./pages/orders/Orders";
-import Messages from "./pages/messages/Messages";
 import Message from "./pages/message/Message";
 import MyGigs from "./pages/mygigs/myGigs";
 import Login from "./pages/login/Login.jsx";
@@ -21,20 +20,30 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { GoogleOAuthProvider } from '@react-oauth/google';
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./app.scss";
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 
 const App = () => {
   const queryClient = new QueryClient();
 
   const Layout = () => {
+    const { pathname } = useLocation();
+    const isMessengerPage =
+      pathname === "/messages" || pathname.startsWith("/message/");
+
     return (
       <div className="app">
         <QueryClientProvider client={queryClient}>
           <Navbar />
           <Outlet />
-          <Footer />
+          {!isMessengerPage && <Footer />}
         </QueryClientProvider>
       </div>
     );
@@ -75,7 +84,7 @@ const App = () => {
         },
         {
           path: "/messages",
-          element: <Messages />,
+          element: <Message />,
         },
         {
           path: "/login",
@@ -89,8 +98,9 @@ const App = () => {
           path: "/pay/:id",
           element: <Pay />,
         },
-        { path: "/paymentsuccess/:tranId", 
-          element: <Paymentsuccess /> 
+        {
+          path: "/paymentsuccess/:tranId",
+          element: <Paymentsuccess />,
         },
         {
           path: "/profile/:id",
@@ -109,7 +119,7 @@ const App = () => {
   ]);
 
   return (
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>   
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
       <div>
         <RouterProvider router={router} />
       </div>

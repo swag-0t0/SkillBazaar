@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import newRequst from "../utils/newRequst";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import "./Login.scss";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -30,7 +30,6 @@ const Login = () => {
     e.preventDefault();
     setError(null);
 
-    // Check if form fields are filled
     if (!validateForm()) {
       return;
     }
@@ -44,14 +43,12 @@ const Login = () => {
         }
       );
 
-      // Store both in localStorage AND cookies as fallback
       localStorage.setItem("currentUser", JSON.stringify(res.data));
-      localStorage.setItem("token", res.data.token); // This will now work
+      localStorage.setItem("token", res.data.token);
 
       handleLoginSuccess();
     } catch (err) {
       console.error("Login error:", err);
-      // Handle different error scenarios
       if (err.response && err.response.data) {
         setError(err.response.data);
       } else {
@@ -62,16 +59,13 @@ const Login = () => {
 
   const handleGoogleLoginSuccess = async (credentialResponse) => {
     try {
-      console.log("Google Auth Success:");
-
-      // Sending    Google token to backend for verification and login
       const res = await newRequst.post("/auth/google", {
         credential: credentialResponse.credential,
-        withCredentials: true ,
+        withCredentials: true,
       });
 
       localStorage.setItem("currentUser", JSON.stringify(res.data));
-      localStorage.setItem("token", res.data.token); // Change from accessToken to token
+      localStorage.setItem("token", res.data.token);
       handleLoginSuccess();
     } catch (err) {
       console.error("Google login error:", err);
@@ -86,9 +80,6 @@ const Login = () => {
   };
 
   const handleGoogleLoginError = (errorResponse) => {
-    console.error("Google Sign-In Error:");
-
-    // Display a more specific error message based on the error
     let errorMessage = "Google sign in was unsuccessful. Please try again.";
 
     if (errorResponse) {
@@ -105,12 +96,7 @@ const Login = () => {
     setError({ message: errorMessage });
   };
 
-  const handleFacebookLogin = () => {
-    // pore korbo
-  };
-
   const handleLoginSuccess = () => {
-    // Redirect to the page user came from, or home if none specified
     const redirectTo = location.state?.from || "/";
     window.location.href = redirectTo;
     navigate(redirectTo);
@@ -119,10 +105,15 @@ const Login = () => {
   return (
     <div className="login-container">
       <div className="login-image-section">
-        <img src="../../img/login_cover1.jpg" alt="SkillBazaar Login" />
+        <img src="/img/login_cover1.jpg" alt="SkillBazaar Login" />
+        <div className="image-scrim" />
         <div className="overlay">
-          <h2>Welcome to SkillBazaar</h2>
-          <p>Find the perfect freelance services for your business</p>
+          <span className="auth-badge">SkillBazaar Marketplace</span>
+          <h2>Welcome back to SkillBazaar</h2>
+          <p>
+            Connect with verified freelance specialists and manage your orders,
+            gigs, and messages in one place.
+          </p>
         </div>
       </div>
 
@@ -130,12 +121,13 @@ const Login = () => {
         <form onSubmit={handleSubmit}>
           <h1>Sign in to your account</h1>
           <p className="form-subtitle">
-            Enter your credentials to access your account
+            Enter your credentials to access your dashboard
           </p>
 
           <div className="input-group">
             <label htmlFor="username">Username or Email</label>
             <input
+              id="username"
               name="username"
               type="text"
               placeholder="Enter your username or email"
@@ -155,6 +147,7 @@ const Login = () => {
           <div className="input-group">
             <label htmlFor="password">Password</label>
             <input
+              id="password"
               name="password"
               type="password"
               placeholder="Enter your password"
@@ -172,16 +165,6 @@ const Login = () => {
           </div>
 
           <div className="form-actions">
-            {/* <div className="remember-forgot">
-              <div className="remember">
-                <input type="checkbox" id="remember" />
-                <label htmlFor="remember">Remember me</label>
-              </div>
-              <a href="/forgot-password" className="forgot-link">
-                Forgot password?
-              </a>
-            </div> */}
-
             <button type="submit" className="login-button">
               Sign In
             </button>
@@ -189,7 +172,7 @@ const Login = () => {
 
           {error && (
             <div className="error-message">
-              {error.message || "Incorrect username or password!"}
+              {error.message || (typeof error === "string" ? error : "Incorrect username or password!")}
             </div>
           )}
 
@@ -212,7 +195,7 @@ const Login = () => {
           </div>
 
           <p className="signup-link">
-            Don't have an account? <a href="/register">Sign up</a>
+            Don&apos;t have an account? <Link to="/register">Sign up</Link>
           </p>
         </form>
       </div>

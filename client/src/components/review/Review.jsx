@@ -34,13 +34,9 @@ const Review = ({ review, gigData }) => {
   const { isLoading, error, data } = useQuery({
     queryKey: ["reviewUser", review.userId],
     queryFn: () =>
-      newRequst.get(`/users/${review.userId}`).then((res) => {
-        //console.log("user fetched");
-        return res.data;
-      }),
+      newRequst.get(`/users/${review.userId}`).then((res) => res.data),
   });
 
-  // Add user query for the gig owner
   const { data: ownerData } = useQuery({
     queryKey: ["user", gigData?.userId],
     queryFn: () =>
@@ -48,18 +44,11 @@ const Review = ({ review, gigData }) => {
     enabled: !!gigData?.userId,
   });
 
-  // Remove the gig query and use useEffect instead
-  React.useEffect(() => {
+  useEffect(() => {
     if (gigData && currentUser) {
-      const isOwner = gigData.userId === currentUser._id;
-      setIsGigOwner(isOwner);
+      setIsGigOwner(gigData.userId === currentUser._id);
     }
   }, [gigData, currentUser]);
-
-  // Add useEffect to monitor isGigOwner changes
-  React.useEffect(() => {
-    //console.log("isGigOwner updated:", isGigOwner);
-  }, [isGigOwner]);
 
   const handleLikeDislike = async (action) => {
     if (!currentUser) {
@@ -100,8 +89,7 @@ const Review = ({ review, gigData }) => {
   };
 
   const handleReplySubmit = async (e) => {
-    e.preventDefault(); // Prevent default form submission behavior
-
+    e.preventDefault();
     if (!replyText.trim()) return;
 
     try {
@@ -109,7 +97,6 @@ const Review = ({ review, gigData }) => {
         text: replyText,
       });
 
-      // Update the review state with the new reply
       setReview((prevReview) => ({
         ...prevReview,
         replies: [...prevReview.replies, res.data.replies.slice(-1)[0]],
@@ -143,13 +130,13 @@ const Review = ({ review, gigData }) => {
   const handleLikesCountClick = () => {
     fetchLikedByUsers();
     setShowLikesBox((prev) => !prev);
-    setShowDislikesBox(false); // Hide dislikes box if it's open
+    setShowDislikesBox(false);
   };
 
   const handleDislikesCountClick = () => {
     fetchDislikedByUsers();
     setShowDislikesBox((prev) => !prev);
-    setShowLikesBox(false); // Hide likes box if it's open
+    setShowLikesBox(false);
   };
 
   const handleClickOutside = (event) => {
@@ -173,69 +160,79 @@ const Review = ({ review, gigData }) => {
 
   const handleProfileClick = (e, userId) => {
     e.preventDefault();
-    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-    
-    if (!currentUser) {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+
+    if (!user) {
       alert("Please log in first to view user profile.");
-      navigate("/login", { 
-        state: { from: `/profile/${userId}` }
+      navigate("/login", {
+        state: { from: `/profile/${userId}` },
       });
       return;
     }
-    
+
     navigate(`/profile/${userId}`);
   };
 
   return (
     <div className="review">
-      {isLoading ? (
-       < LoadingSpinner/>
-      ) : error ? (
-        "Error Here!"
-      ) : (
-        <div className="user">
-          <img 
-            src={data?.img || "../img/person.jpg"} 
-            alt="User"
-            className="user-avatar"
-            onClick={(e) => handleProfileClick(e, data?._id)}
-          />
-          <div className="info">
-            <a
-              href={`/profile/${data?._id}`}
+      <div className="review-top">
+        {isLoading ? (
+          <LoadingSpinner />
+        ) : error ? (
+          <span className="error-message">Could not load reviewer</span>
+        ) : (
+          <div className="user">
+            <img
+              src={data?.img || "/img/person.jpg"}
+              alt="User"
+              className="user-avatar"
               onClick={(e) => handleProfileClick(e, data?._id)}
-              className="username-link"
-            >
-              <span>{data?.username}</span>
-            </a>
-            <div className="country">
-              <span>{data?.country}</span>
+            />
+            <div className="info">
+              <a
+                href={`/profile/${data?._id}`}
+                onClick={(e) => handleProfileClick(e, data?._id)}
+                className="username-link"
+              >
+                <span>{data?.username}</span>
+              </a>
+              <div className="country">
+                <span>{data?.country || "Bangladesh"}</span>
+              </div>
             </div>
           </div>
+        )}
+
+        <div className="stars">
+          {Array(reviewState.star)
+            .fill()
+            .map((_, i) => (
+              <span key={i}>&#9733;</span>
+            ))}
+          <span className="star-score">{reviewState.star}.0</span>
         </div>
-      )}
-      <div className="stars">
-        {Array(reviewState.star)
-          .fill()
-          .map((_, i) => (
-            <span key={i}>&#9733;</span>
-          ))}
-        <span>{reviewState.star}</span>
       </div>
-      <p>{reviewState.desc}</p>
-      <p className="date">{new Date(data?.createdAt).toLocaleString()}</p>
-      
+
+      <p className="review-body">{reviewState.desc}</p>
+      <p className="date">
+        {new Date(reviewState.createdAt || data?.createdAt).toLocaleString()}
+      </p>
+
       <div className="actions">
         <div className="like-dislike-group">
           <div className="like-container" ref={likesBoxRef}>
-            <img
-              className={hasLiked ? "active" : ""}
-              src="https://img.icons8.com/forma-light/24/facebook-like.png"
-              alt="Like"
+            <button
+              type="button"
+              className={`reaction-btn ${hasLiked ? "active" : ""}`}
               onClick={() => handleLikeDislike("like")}
-            />
-            <span className="count" onClick={handleLikesCountClick}>{likes}</span>
-            {showLikesBox && (
+              aria-label="Like review"
+            >
+              <ThumbUp sx={{ fontSize: 16 }} />
+            </button>
+            <span className="count" onClick={handleLikesCountClick}>
+              {likes}
+            </span>
+            {showLikesBox && likedByUsers.length > 0 && (
               <div className="floating-box">
                 {likedByUsers.map((user) => (
                   <div key={user._id} className="user-item">
@@ -245,15 +242,20 @@ const Review = ({ review, gigData }) => {
               </div>
             )}
           </div>
+
           <div className="dislike-container" ref={dislikesBoxRef}>
-            <img
-              className={hasDisliked ? "active" : ""}
-              src="https://img.icons8.com/material-outlined/24/thumbs-down.png"
-              alt="Dislike"
+            <button
+              type="button"
+              className={`reaction-btn dislike ${hasDisliked ? "active" : ""}`}
               onClick={() => handleLikeDislike("dislike")}
-            />
-            <span className="count" onClick={handleDislikesCountClick}>{dislikes}</span>
-            {showDislikesBox && (
+              aria-label="Dislike review"
+            >
+              <ThumbDown sx={{ fontSize: 16 }} />
+            </button>
+            <span className="count" onClick={handleDislikesCountClick}>
+              {dislikes}
+            </span>
+            {showDislikesBox && dislikedByUsers.length > 0 && (
               <div className="floating-box">
                 {dislikedByUsers.map((user) => (
                   <div key={user._id} className="user-item">
@@ -264,20 +266,26 @@ const Review = ({ review, gigData }) => {
             )}
           </div>
         </div>
+
         {isGigOwner && (
           <div className="reply-container">
-            <Reply
-              className={`reply-icon ${replyVisible ? "active" : ""}`}
+            <button
+              type="button"
+              className={`reply-toggle ${replyVisible ? "active" : ""}`}
               onClick={handleReplyClick}
-            />
+            >
+              <Reply sx={{ fontSize: 16 }} />
+              <span>Reply</span>
+            </button>
           </div>
         )}
       </div>
+
       {replyVisible && (
         <div className="reply-box">
           <div className="reply-header">
             <img
-              src={ownerData?.img || "../img/person.jpg"}
+              src={ownerData?.img || "/img/person.jpg"}
               alt="Owner"
               className="owner-avatar"
             />
@@ -291,31 +299,32 @@ const Review = ({ review, gigData }) => {
               placeholder="Write your reply..."
               rows={2}
             />
-            <button className="reply-button" type="submit">
+            <button className="reply-button" type="submit" aria-label="Send reply">
               <Send className="send-icon" />
             </button>
           </form>
         </div>
       )}
-      {reviewState.replies && reviewState.replies.map((reply, index) => (
-        <div key={index} className="seller-reply">
-          <div className="reply-header">
-            <img
-              src={ownerData?.img || "../img/person.jpg"}
-              alt="Owner"
-              className="owner-avatar"
-            />
-            <div className="reply-info">
-              <span className="owner-name">{ownerData?.username}</span>
-              <span className="reply-date">
-                {new Date(reply.createdAt).toLocaleString()}
-              </span>
+
+      {reviewState.replies &&
+        reviewState.replies.map((reply, index) => (
+          <div key={index} className="seller-reply">
+            <div className="reply-header">
+              <img
+                src={ownerData?.img || "/img/person.jpg"}
+                alt="Owner"
+                className="owner-avatar"
+              />
+              <div className="reply-info">
+                <span className="owner-name">{ownerData?.username} · Seller</span>
+                <span className="reply-date">
+                  {new Date(reply.createdAt).toLocaleString()}
+                </span>
+              </div>
             </div>
+            <p className="reply-text">{reply.text}</p>
           </div>
-          <p className="reply-text">{reply.text}</p>
-        </div>
-      ))}
-      <hr />
+        ))}
     </div>
   );
 };
