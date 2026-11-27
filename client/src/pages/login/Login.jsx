@@ -59,10 +59,11 @@ const Login = () => {
 
   const handleGoogleLoginSuccess = async (credentialResponse) => {
     try {
-      const res = await newRequst.post("/auth/google", {
-        credential: credentialResponse.credential,
-        withCredentials: true,
-      });
+      const res = await newRequst.post(
+        "/auth/google",
+        { credential: credentialResponse.credential },
+        { withCredentials: true }
+      );
 
       localStorage.setItem("currentUser", JSON.stringify(res.data));
       localStorage.setItem("token", res.data.token);

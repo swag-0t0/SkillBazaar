@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import SendIcon from "@mui/icons-material/Send";
 import CloseIcon from "@mui/icons-material/Close";
@@ -9,16 +9,27 @@ import ThumbDownOutlinedIcon from "@mui/icons-material/ThumbDownOutlined";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import StarRoundedIcon from "@mui/icons-material/StarRounded";
+import StarBorderRoundedIcon from "@mui/icons-material/StarBorderRounded";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import "./Profile.scss";
 import newRequst from "../utils/newRequst";
 import profileupload from "../utils/profileupload";
 import getCurrentUser from "../utils/getCurrentUser";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
 
+const STAR_LABELS = {
+  1: "Poor",
+  2: "Fair",
+  3: "Good",
+  4: "Very Good",
+  5: "Excellent",
+};
+
 const Profile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("info");
+  const [activeTab, setActiveTab] = useState("overview");
   const [newBlogPost, setNewBlogPost] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -33,7 +44,6 @@ const Profile = () => {
     { stars: 1, count: 0, percentage: 0 },
   ]);
 
-  const [expandedGigId, setExpandedGigId] = useState(null);
   const queryClient = useQueryClient();
   const currentUser = getCurrentUser();
 
@@ -41,10 +51,59 @@ const Profile = () => {
   const [replyText, setReplyText] = useState("");
   const [modalImageUrl, setModalImageUrl] = useState(null);
 
+  const [selectedReviewGigId, setSelectedReviewGigId] = useState("");
+  const [reviewStar, setReviewStar] = useState(5);
+  const [reviewHoverStar, setReviewHoverStar] = useState(0);
+  const [reviewDesc, setReviewDesc] = useState("");
+  const [reviewError, setReviewError] = useState("");
+  const [reviewSuccess, setReviewSuccess] = useState("");
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["profile", id],
     queryFn: () => newRequst.get(`/profile/${id}`).then((res) => res.data),
   });
+
+  const reviewMutation = useMutation({
+    mutationFn: (payload) => newRequst.post("/reviews", payload),
+    onSuccess: (_, variables) => {
+      setReviewDesc("");
+      setReviewStar(5);
+      setReviewError("");
+      setReviewSuccess("Your rating and review have been published!");
+      queryClient.invalidateQueries(["profile", id]);
+      queryClient.invalidateQueries(["reviews", variables.gigId]);
+      queryClient.invalidateQueries(["gig", variables.gigId]);
+    },
+    onError: (err) => {
+      const msg =
+        err?.response?.data?.message ||
+        (typeof err?.response?.data === "string" ? err.response.data : null) ||
+        "Could not submit review. Please try again.";
+      setReviewSuccess("");
+      setReviewError(msg);
+    },
+  });
+
+  useEffect(() => {
+    setActiveTab("overview");
+  }, [id]);
+
+  useEffect(() => {
+    if (Array.isArray(data?.gigs) && data.gigs.length > 0) {
+      const hasValidSelection = data.gigs.some(
+        (g) => g._id === selectedReviewGigId
+      );
+      if (!hasValidSelection) {
+        const firstUnreviewed = data.gigs.find(
+          (g) =>
+            !g.reviews?.some(
+              (r) => (r.userId?._id || r.userId) === currentUser?._id
+            )
+        );
+        setSelectedReviewGigId((firstUnreviewed || data.gigs[0])._id);
+      }
+    }
+  }, [data?.gigs, currentUser?._id, selectedReviewGigId]);
 
   useEffect(() => {
     if (data && data.rating && data.rating.reviews) {
@@ -101,6 +160,7 @@ const Profile = () => {
     : 0;
 
   const showSellerFeatures = user.isSeller;
+  const isOwnProfile = currentUser?._id === id;
 
   const handleVote = async (blogId, type) => {
     if (!currentUser) {
@@ -174,14 +234,6 @@ const Profile = () => {
       console.error("Error deleting post:", err);
       alert("Failed to delete post. Please try again.");
     }
-  };
-
-  const toggleGigDetails = (gigId, event) => {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    setExpandedGigId(expandedGigId === gigId ? null : gigId);
   };
 
   const handleContact = async () => {
@@ -268,13 +320,317 @@ const Profile = () => {
     }
   };
 
-  const isOwnProfile = currentUser?._id === id;
+  const scrollToRateSeller = () => {
+    setActiveTab("reviews");
+    setTimeout(() => {
+      const el = document.getElementById("profile-rate-seller");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 60);
+  };
+
+  const reviewedGigIds = new Set(
+    Array.isArray(gigs) && currentUser?._id
+      ? gigs
+          .filter((g) =>
+            g.reviews?.some(
+              (r) => (r.userId?._id || r.userId) === currentUser._id
+            )
+          )
+          .map((g) => g._id)
+      : []
+  );
+
+  const selectedGigAlreadyReviewed = Boolean(
+    selectedReviewGigId && reviewedGigIds.has(selectedReviewGigId)
+  );
+  const allGigsReviewedByUser = Boolean(
+    Array.isArray(gigs) &&
+      gigs.length > 0 &&
+      currentUser?._id &&
+      gigs.every((g) => reviewedGigIds.has(g._id))
+  );
+  const activeReviewStar = reviewHoverStar || reviewStar;
+
+  const handleProfileReviewSubmit = (e) => {
+    e.preventDefault();
+    setReviewError("");
+    setReviewSuccess("");
+
+    if (!currentUser) {
+      navigate("/login", { state: { from: `/profile/${id}` } });
+      return;
+    }
+
+    if (!selectedReviewGigId) {
+      setReviewError("Please select one of this seller's services to review.");
+      return;
+    }
+
+    if (!reviewDesc.trim()) {
+      setReviewError("Please write a short comment before submitting.");
+      return;
+    }
+
+    reviewMutation.mutate({
+      gigId: selectedReviewGigId,
+      desc: reviewDesc.trim(),
+      star: reviewStar,
+    });
+  };
 
   const filteredBlogs = Array.isArray(blogs)
     ? feedFilter === "photos"
       ? blogs.filter((b) => Boolean(b.image))
       : blogs
     : [];
+
+  const renderGigCard = (gig) => {
+    const gigAvg =
+      gig.starNumber > 0
+        ? (gig.totalStars / gig.starNumber).toFixed(1)
+        : null;
+
+    return (
+      <Link key={gig._id} to={`/gig/${gig._id}`} className="showcase-gig-card">
+        <div className="gig-thumb-wrap">
+          <img
+            src={gig.cover || "/img/cover-image.jpg"}
+            alt={gig.title}
+          />
+          <span className="gig-cat-tag">{gig.catagory}</span>
+          {gigAvg && (
+            <span className="gig-rating-tag">
+              ★ {gigAvg} ({gig.starNumber})
+            </span>
+          )}
+        </div>
+
+        <div className="gig-card-body">
+          <h3>{gig.title}</h3>
+          <p className="gig-summary">
+            {gig.shortDesc ||
+              gig.desc?.substring(0, 95) ||
+              "View full service scope, deliverables, and packages."}
+          </p>
+
+          <div className="gig-card-meta">
+            <span className="gig-price">&#x09F3;{gig.price}</span>
+            <span className="gig-sales">
+              {gig.sales || 0} sales · {gig.deliveryTime}d delivery
+            </span>
+          </div>
+        </div>
+      </Link>
+    );
+  };
+
+  const renderReviewsList = (items) => {
+    if (!items || items.length === 0) {
+      return (
+        <div className="empty-reviews-state">
+          No client reviews yet.
+        </div>
+      );
+    }
+
+    return (
+      <div className="reviews-stream">
+        {items.map((rev) => (
+          <div key={rev._id} className="review-stream-row">
+            <img
+              src={rev.userId?.img || "/img/person.jpg"}
+              alt={rev.userId?.username || "Buyer"}
+              className="reviewer-avatar"
+            />
+            <div className="review-stream-body">
+              <div className="review-stream-top">
+                <div className="reviewer-meta">
+                  <strong>{rev.userId?.username || "Buyer"}</strong>
+                  {rev.createdAt && (
+                    <span className="review-date">
+                      {moment(rev.createdAt).fromNow()}
+                    </span>
+                  )}
+                </div>
+                <span className="review-star-pill">★ {rev.star}.0</span>
+              </div>
+              <p className="review-copy">{rev.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const renderReviewComposer = () => {
+    if (isOwnProfile) return null;
+
+    return (
+      <div className="profile-review-box" id="profile-rate-seller">
+        <div className="review-box-head">
+          <h3>Rate &amp; Review {user.username}</h3>
+          <p>
+            Share your feedback on one of this seller&apos;s services to help
+            other buyers.
+          </p>
+        </div>
+
+        {!gigs || gigs.length === 0 ? (
+          <div className="review-notice info">
+            This seller hasn&apos;t published any services yet.
+          </div>
+        ) : !currentUser ? (
+          <div className="review-auth-prompt">
+            <span>Log in to leave a star rating and written review.</span>
+            <button
+              type="button"
+              className="login-review-btn"
+              onClick={() =>
+                navigate("/login", { state: { from: `/profile/${id}` } })
+              }
+            >
+              Log In to Review
+            </button>
+          </div>
+        ) : allGigsReviewedByUser ? (
+          <div className="review-notice success">
+            <CheckCircleOutlineIcon sx={{ fontSize: 18 }} />
+            <span>
+              {reviewSuccess ||
+                "You have already reviewed all published services from this seller. Thank you!"}
+            </span>
+          </div>
+        ) : (
+          <form onSubmit={handleProfileReviewSubmit} className="profile-review-form">
+            <div className="form-row-top">
+              <div className="gig-select-group">
+                <label htmlFor="profile-review-gig">Service / Gig</label>
+                <select
+                  id="profile-review-gig"
+                  value={selectedReviewGigId}
+                  onChange={(e) => {
+                    setSelectedReviewGigId(e.target.value);
+                    setReviewError("");
+                    setReviewSuccess("");
+                  }}
+                >
+                  {gigs.map((gig) => {
+                    const reviewed = reviewedGigIds.has(gig._id);
+                    return (
+                      <option key={gig._id} value={gig._id}>
+                        {gig.title}
+                        {reviewed ? " (Already reviewed)" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div className="star-picker-group">
+                <span className="picker-label">Your rating</span>
+                <div className="star-picker-inline">
+                  <div
+                    className="star-buttons"
+                    onMouseLeave={() => setReviewHoverStar(0)}
+                  >
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={`star-btn ${
+                          value <= activeReviewStar ? "filled" : ""
+                        }`}
+                        onMouseEnter={() => setReviewHoverStar(value)}
+                        onClick={() => setReviewStar(value)}
+                        aria-label={`Rate ${value} out of 5 stars`}
+                      >
+                        {value <= activeReviewStar ? (
+                          <StarRoundedIcon sx={{ fontSize: 26 }} />
+                        ) : (
+                          <StarBorderRoundedIcon sx={{ fontSize: 26 }} />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="star-label-pill">
+                    {activeReviewStar}/5 · {STAR_LABELS[activeReviewStar]}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {selectedGigAlreadyReviewed ? (
+              <div className="review-notice info">
+                <CheckCircleOutlineIcon sx={{ fontSize: 18 }} />
+                <span>
+                  You&apos;ve already reviewed this gig. Choose another service
+                  above if you want to leave an additional review.
+                </span>
+              </div>
+            ) : (
+              <>
+                <textarea
+                  rows={3}
+                  value={reviewDesc}
+                  onChange={(e) => {
+                    setReviewDesc(e.target.value);
+                    if (reviewError) setReviewError("");
+                  }}
+                  placeholder={`How was your experience working with ${user.username}?`}
+                />
+
+                {reviewError && (
+                  <div className="review-notice error">{reviewError}</div>
+                )}
+                {reviewSuccess && (
+                  <div className="review-notice success">
+                    <CheckCircleOutlineIcon sx={{ fontSize: 18 }} />
+                    <span>{reviewSuccess}</span>
+                  </div>
+                )}
+
+                <div className="review-form-actions">
+                  <span className="helper-note">
+                    Updates both the selected gig and {user.username}&apos;s
+                    overall rating.
+                  </span>
+                  <button
+                    type="submit"
+                    className="submit-profile-review-btn"
+                    disabled={reviewMutation.isPending}
+                  >
+                    {reviewMutation.isPending ? "Submitting..." : "Submit Review"}
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        )}
+      </div>
+    );
+  };
+
+  const renderRatingBarsBlock = () => (
+    <div className="rating-bars">
+      {ratingStats.map((stat) => (
+        <div key={stat.stars} className="rating-bar-row">
+          <div className="rating-label">
+            <span>{stat.stars}</span>
+            <i className="fas fa-star" />
+          </div>
+          <div className="rating-bar-wrapper">
+            <div
+              className="rating-bar"
+              style={{ width: `${stat.percentage}%` }}
+            />
+          </div>
+          <div className="rating-count">{stat.count}</div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="profile">
@@ -301,9 +657,7 @@ const Profile = () => {
               <div className="identity-meta">
                 <div className="name-row">
                   <h1>{user.username}</h1>
-                  {user.isSeller && (
-                    <span className="seller-pill">Seller</span>
-                  )}
+                  {user.isSeller && <span className="seller-pill">Seller</span>}
                   {profile?.status && (
                     <span className={`status-pill ${profile.status}`}>
                       {profile.status}
@@ -344,99 +698,22 @@ const Profile = () => {
                 >
                   Edit Profile
                 </Link>
-              ) : currentUser ? (
-                <button className="message-btn" onClick={handleContact}>
-                  <i className="far fa-envelope" /> Message
-                </button>
               ) : (
-                <button
-                  className="message-btn"
-                  onClick={() => navigate("/login")}
-                >
-                  <i className="far fa-envelope" /> Login to Message
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="profile-tabs-bar">
-            <div className="tabs">
-              <button
-                className={activeTab === "info" ? "active" : ""}
-                onClick={() => setActiveTab("info")}
-              >
-                Information
-              </button>
-              {showSellerFeatures && (
-                <button
-                  className={activeTab === "blog" ? "active" : ""}
-                  onClick={() => setActiveTab("blog")}
-                >
-                  Feed &amp; Updates ({blogs?.length || 0})
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="content">
-          {activeTab === "info" ? (
-            <div className="info-content">
-              <div className="about-me">
-                <div className="about-me-header">
-                  <h2>About Me</h2>
-                  {isOwnProfile && (
-                    <Link
-                      to={`/profile/edit/${currentUser._id}`}
-                      className="edit-profile-button"
+                <>
+                  {showSellerFeatures && gigs?.length > 0 && (
+                    <button
+                      type="button"
+                      className="rate-seller-shortcut-btn"
+                      onClick={scrollToRateSeller}
                     >
-                      Edit Profile
-                    </Link>
-                  )}
-                </div>
-
-                <div className="info-grid">
-                  <div className="info-item">
-                    <span>Name</span>
-                    <span>{user.username}</span>
-                  </div>
-                  <div className="info-item">
-                    <span>Country</span>
-                    <span>{user.country || "—"}</span>
-                  </div>
-                  <div className="info-item">
-                    <span>Email</span>
-                    <span>{user.email}</span>
-                  </div>
-                  <div className="info-item">
-                    <span>Member Since</span>
-                    <span>{new Date(user.createdAt).toLocaleDateString()}</span>
-                  </div>
-                  <div className="info-item">
-                    <span>Status</span>
-                    <span className={`status ${profile.status}`}>
-                      {profile.status}
-                    </span>
-                  </div>
-                  {user.isSeller && (
-                    <div className="info-item">
-                      <span>Seller Status</span>
-                      <span className="status seller">Verified Seller</span>
-                    </div>
-                  )}
-                </div>
-
-                {user.desc && <p className="description">{user.desc}</p>}
-
-                <div className="about-actions">
-                  {currentUser && currentUser._id !== id ? (
-                    <button className="message-btn" onClick={handleContact}>
-                      <i className="far fa-envelope" /> Message Me
+                      <StarRoundedIcon sx={{ fontSize: 18, color: "#f59e0b" }} />
+                      <span>Rate &amp; Review</span>
                     </button>
-                  ) : currentUser && currentUser._id === id ? (
-                    <span className="self-profile-note">
-                      This is your public profile
-                    </span>
+                  )}
+                  {currentUser ? (
+                    <button className="message-btn" onClick={handleContact}>
+                      <i className="far fa-envelope" /> Message
+                    </button>
                   ) : (
                     <button
                       className="message-btn"
@@ -445,191 +722,342 @@ const Profile = () => {
                       <i className="far fa-envelope" /> Login to Message
                     </button>
                   )}
-                </div>
-              </div>
+                </>
+              )}
+            </div>
+          </div>
 
+          <div className="profile-tabs-bar">
+            <div className="tabs">
+              <button
+                type="button"
+                className={activeTab === "overview" ? "active" : ""}
+                onClick={() => setActiveTab("overview")}
+              >
+                Overview
+              </button>
               {showSellerFeatures && (
                 <>
-                  <div className="rating-section">
-                    <h2>Rating Breakdown</h2>
-                    <div className="rating-summary">
-                      <div className="average-rating">
-                        <span className="rating-number">
-                          {validRating.toFixed(1)}
-                        </span>
-                        <div className="rating-stars">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <i
-                              key={star}
-                              className={`fas fa-star ${
-                                star <= validRating ? "filled" : ""
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <span className="total-reviews">
-                          {totalReviews} reviews
-                        </span>
-                      </div>
+                  <button
+                    type="button"
+                    className={activeTab === "services" ? "active" : ""}
+                    onClick={() => setActiveTab("services")}
+                  >
+                    Services ({gigs?.length || 0})
+                  </button>
+                  <button
+                    type="button"
+                    className={activeTab === "reviews" ? "active" : ""}
+                    onClick={() => setActiveTab("reviews")}
+                  >
+                    Reviews ({totalReviews})
+                  </button>
+                  <button
+                    type="button"
+                    className={activeTab === "blog" ? "active" : ""}
+                    onClick={() => setActiveTab("blog")}
+                  >
+                    Feed &amp; Updates ({blogs?.length || 0})
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
 
-                      <div className="rating-bars">
-                        {ratingStats.map((stat) => (
-                          <div key={stat.stars} className="rating-bar-container">
-                            <div className="rating-label">
-                              <span>{stat.stars}</span>
-                              <i className="fas fa-star" />
-                            </div>
-                            <div className="rating-bar-wrapper">
-                              <div
-                                className="rating-bar"
-                                style={{ width: `${stat.percentage}%` }}
-                              />
-                            </div>
-                            <div className="rating-count">{stat.count}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {data.rating?.reviews?.length > 0 && (
-                      <div className="recent-reviews-strip">
-                        <h3>Recent Client Feedback</h3>
-                        <div className="recent-reviews-grid">
-                          {data.rating.reviews.slice(0, 3).map((rev) => (
-                            <div key={rev._id} className="mini-review-card">
-                              <div className="mini-review-top">
-                                <div className="mini-reviewer">
-                                  <img
-                                    src={rev.userId?.img || "/img/person.jpg"}
-                                    alt={rev.userId?.username || "Buyer"}
-                                  />
-                                  <span>{rev.userId?.username || "Buyer"}</span>
-                                </div>
-                                <span className="mini-star">★ {rev.star}</span>
-                              </div>
-                              <p>{rev.desc}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="gigs-section">
-                    <div className="gigs-section-head">
-                      <h2>Published Gigs</h2>
+        <div className="content">
+          {activeTab === "overview" && (
+            <div className="overview-layout">
+              <aside className="profile-sidebar">
+                <div className="sidebar-surface">
+                  <div className="sidebar-block">
+                    <div className="block-head">
+                      <h2>About</h2>
                       {isOwnProfile && (
-                        <Link to="/add" className="add-gig-btn-sm">
-                          <i className="fas fa-plus" /> Add New Gig
+                        <Link
+                          to={`/profile/edit/${currentUser._id}`}
+                          className="inline-edit-link"
+                        >
+                          Edit
                         </Link>
                       )}
                     </div>
+                    <p className="bio-text">
+                      {user.desc ||
+                        (user.isSeller
+                          ? "Freelance service provider on SkillBazaar."
+                          : "Member on SkillBazaar.")}
+                    </p>
+                  </div>
 
-                    {gigs && gigs.length > 0 ? (
-                      <div className="gigs-grid">
-                        {gigs.map((gig) => (
-                          <div key={gig._id} className="gig-card">
-                            <Link to={`/gig/${gig._id}`} className="gig-thumb-link">
-                              <img
-                                src={gig.cover || "/img/cover-image.jpg"}
-                                alt={gig.title}
-                              />
-                              <span className="gig-cat-tag">{gig.catagory}</span>
-                            </Link>
-                            <div className="gig-card-body">
-                              <div className="gig-title-row">
-                                <Link to={`/gig/${gig._id}`} className="link">
-                                  <h3>{gig.title}</h3>
-                                </Link>
-                                <button
-                                  type="button"
-                                  className="expand-button"
-                                  onClick={(e) => toggleGigDetails(gig._id, e)}
-                                  aria-label="Toggle gig details"
-                                >
-                                  <i
-                                    className={`fas fa-${
-                                      expandedGigId === gig._id
-                                        ? "minus"
-                                        : "plus"
-                                    }`}
-                                  />
-                                </button>
-                              </div>
-
-                              <div className="gig-card-meta">
-                                <span className="gig-price">
-                                  &#x09F3;{gig.price}
-                                </span>
-                                <span className="gig-sales">
-                                  {gig.sales || 0} sales · {gig.deliveryTime}d
-                                </span>
-                              </div>
-                            </div>
-
-                            {expandedGigId === gig._id && (
-                              <div className="gig-details-popup">
-                                <p>
-                                  {gig.shortDesc ||
-                                    gig.desc?.substring(0, 120) ||
-                                    "No description available"}
-                                </p>
-                                <Link to={`/gig/${gig._id}`}>
-                                  Open Gig Page
-                                </Link>
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                  <div className="sidebar-block">
+                    <h3>Profile Details</h3>
+                    <dl className="detail-list">
+                      <div>
+                        <dt>Location</dt>
+                        <dd>{user.country || "Bangladesh"}</dd>
                       </div>
-                    ) : (
-                      <div className="empty-gigs">
-                        <p>No gigs available yet</p>
-                        {currentUser && currentUser._id === id && (
-                          <Link to="/add" className="add-gig-btn">
-                            <i className="fas fa-plus" /> Create Your First Gig
-                          </Link>
+                      <div>
+                        <dt>Member Since</dt>
+                        <dd>{new Date(user.createdAt).toLocaleDateString()}</dd>
+                      </div>
+                      <div>
+                        <dt>Account Level</dt>
+                        <dd className="cap">{profile?.status || "new"}</dd>
+                      </div>
+                      <div>
+                        <dt>Role</dt>
+                        <dd>{user.isSeller ? "Verified Seller" : "Buyer"}</dd>
+                      </div>
+                      {isOwnProfile && user.email && (
+                        <div>
+                          <dt>Email (Private)</dt>
+                          <dd>{user.email}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
+
+                  {showSellerFeatures && (
+                    <div className="sidebar-block">
+                      <div className="block-head">
+                        <h3>Rating Snapshot</h3>
+                        <button
+                          type="button"
+                          className="text-nav-btn"
+                          onClick={() => setActiveTab("reviews")}
+                        >
+                          All ({totalReviews})
+                        </button>
+                      </div>
+                      <div className="compact-rating-hero">
+                        <strong>{validRating.toFixed(1)}</strong>
+                        <div>
+                          <div className="stars-row">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <i
+                                key={s}
+                                className={`fas fa-star ${
+                                  s <= validRating ? "filled" : ""
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span>
+                            Based on {totalReviews}{" "}
+                            {totalReviews === 1 ? "review" : "reviews"}
+                          </span>
+                        </div>
+                      </div>
+                      {renderRatingBarsBlock()}
+                    </div>
+                  )}
+
+                  <div className="sidebar-block">
+                    <h3>Connect</h3>
+                    <div className="social-links">
+                      <a
+                        href={profile?.socialLinks?.facebook || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Facebook"
+                      >
+                        <i className="fab fa-facebook-f" />
+                      </a>
+                      <a
+                        href={profile?.socialLinks?.instagram || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Instagram"
+                      >
+                        <i className="fab fa-instagram" />
+                      </a>
+                      <a
+                        href={profile?.socialLinks?.linkedin || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="LinkedIn"
+                      >
+                        <i className="fab fa-linkedin-in" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+
+              <div className="profile-main">
+                {showSellerFeatures && (
+                  <>
+                    <section className="main-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Published Services</h2>
+                          <p className="panel-sub">
+                            Explore packages offered by {user.username}
+                          </p>
+                        </div>
+                        <div className="panel-header-actions">
+                          {gigs?.length > 4 && (
+                            <button
+                              type="button"
+                              className="panel-link-btn"
+                              onClick={() => setActiveTab("services")}
+                            >
+                              View all ({gigs.length})
+                            </button>
+                          )}
+                          {isOwnProfile && (
+                            <Link to="/add" className="add-gig-btn-sm">
+                              <i className="fas fa-plus" /> Add Gig
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+
+                      {gigs && gigs.length > 0 ? (
+                        <div className="showcase-gigs-grid two-col">
+                          {gigs.slice(0, 4).map(renderGigCard)}
+                        </div>
+                      ) : (
+                        <div className="empty-gigs">
+                          <p>No gigs available yet</p>
+                          {isOwnProfile && (
+                            <Link to="/add" className="add-gig-btn">
+                              <i className="fas fa-plus" /> Create Your First
+                              Gig
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </section>
+
+                    <section className="main-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Client Feedback</h2>
+                          <p className="panel-sub">
+                            Recent ratings and written reviews across all
+                            services
+                          </p>
+                        </div>
+                        {totalReviews > 4 && (
+                          <button
+                            type="button"
+                            className="panel-link-btn"
+                            onClick={() => setActiveTab("reviews")}
+                          >
+                            All {totalReviews} reviews
+                          </button>
                         )}
                       </div>
-                    )}
-                  </div>
-                </>
-              )}
 
-              <div className="contact-section">
-                <h2>Contact &amp; Social</h2>
-                <div className="social-links">
-                  <a
-                    href={profile?.socialLinks?.facebook || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook"
-                  >
-                    <i className="fab fa-facebook-f" />
-                  </a>
-                  <a
-                    href={profile?.socialLinks?.instagram || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram"
-                  >
-                    <i className="fab fa-instagram" />
-                  </a>
-                  <a
-                    href={profile?.socialLinks?.linkedin || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                  >
-                    <i className="fab fa-linkedin-in" />
-                  </a>
-                </div>
-                <a href={`mailto:${user.email}`} className="email-link">
-                  {user.email}
-                </a>
+                      {renderReviewsList(data.rating?.reviews?.slice(0, 4))}
+
+                      {renderReviewComposer()}
+                    </section>
+                  </>
+                )}
+
+                {!showSellerFeatures && (
+                  <section className="main-panel">
+                    <div className="panel-header">
+                      <div>
+                        <h2>Activity Overview</h2>
+                        <p className="panel-sub">
+                          Member profile on SkillBazaar
+                        </p>
+                      </div>
+                    </div>
+                    <p className="buyer-overview-note">
+                      {isOwnProfile
+                        ? "Browse freelance services on SkillBazaar or view your recent purchases in Orders."
+                        : `${user.username} is a buyer on SkillBazaar.`}
+                    </p>
+                  </section>
+                )}
               </div>
             </div>
-          ) : showSellerFeatures && activeTab === "blog" ? (
+          )}
+
+          {showSellerFeatures && activeTab === "services" && (
+            <section className="main-panel full-width-panel">
+              <div className="panel-header">
+                <div>
+                  <h2>All Services by {user.username}</h2>
+                  <p className="panel-sub">
+                    {gigs?.length || 0} active{" "}
+                    {(gigs?.length || 0) === 1 ? "service" : "services"}
+                  </p>
+                </div>
+                {isOwnProfile && (
+                  <Link to="/add" className="add-gig-btn-sm">
+                    <i className="fas fa-plus" /> Add New Gig
+                  </Link>
+                )}
+              </div>
+
+              {gigs && gigs.length > 0 ? (
+                <div className="showcase-gigs-grid three-col">
+                  {gigs.map(renderGigCard)}
+                </div>
+              ) : (
+                <div className="empty-gigs">
+                  <p>No gigs available yet</p>
+                  {isOwnProfile && (
+                    <Link to="/add" className="add-gig-btn">
+                      <i className="fas fa-plus" /> Create Your First Gig
+                    </Link>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
+          {showSellerFeatures && activeTab === "reviews" && (
+            <section className="main-panel full-width-panel reviews-tab-panel">
+              <div className="panel-header">
+                <div>
+                  <h2>Ratings &amp; Client Reviews</h2>
+                  <p className="panel-sub">
+                    Aggregated across {gigs?.length || 0}{" "}
+                    {(gigs?.length || 0) === 1 ? "service" : "services"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rating-summary">
+                <div className="average-rating">
+                  <span className="rating-number">
+                    {validRating.toFixed(1)}
+                  </span>
+                  <div className="rating-stars">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <i
+                        key={star}
+                        className={`fas fa-star ${
+                          star <= validRating ? "filled" : ""
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="total-reviews">
+                    {totalReviews} {totalReviews === 1 ? "review" : "reviews"}
+                  </span>
+                </div>
+
+                {renderRatingBarsBlock()}
+              </div>
+
+              {renderReviewComposer()}
+
+              <div className="reviews-tab-list-wrap">
+                <h3>All Written Reviews ({totalReviews})</h3>
+                {renderReviewsList(data.rating?.reviews)}
+              </div>
+            </section>
+          )}
+
+          {showSellerFeatures && activeTab === "blog" && (
             <div className="blog-feed-layout">
               <div className="blog-content">
                 {currentUser?._id === id && (
@@ -911,7 +1339,6 @@ const Profile = () => {
                 </div>
               </div>
 
-              {/* Sticky Creator / Seller Feed Sidebar */}
               <aside className="feed-sidebar">
                 <div className="sidebar-card">
                   <h3>About {user.username}</h3>
@@ -969,7 +1396,7 @@ const Profile = () => {
                 )}
               </aside>
             </div>
-          ) : null}
+          )}
         </div>
       </div>
 
