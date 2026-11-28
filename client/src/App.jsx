@@ -38,6 +38,21 @@ const OrdersRedirect = () => {
   return <Navigate to={`/profile/${currentUser._id}?tab=orders`} replace />;
 };
 
+const RequireAuth = ({ children }) => {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  const location = useLocation();
+  if (!currentUser?._id) {
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: `${location.pathname}${location.search}` }}
+        replace
+      />
+    );
+  }
+  return children;
+};
+
 const App = () => {
   const queryClient = new QueryClient();
 
@@ -80,19 +95,35 @@ const App = () => {
         },
         {
           path: "/mygigs",
-          element: <MyGigs />,
+          element: (
+            <RequireAuth>
+              <MyGigs />
+            </RequireAuth>
+          ),
         },
         {
           path: "/add",
-          element: <Add />,
+          element: (
+            <RequireAuth>
+              <Add />
+            </RequireAuth>
+          ),
         },
         {
           path: "/message/:id",
-          element: <Message />,
+          element: (
+            <RequireAuth>
+              <Message />
+            </RequireAuth>
+          ),
         },
         {
           path: "/messages",
-          element: <Message />,
+          element: (
+            <RequireAuth>
+              <Message />
+            </RequireAuth>
+          ),
         },
         {
           path: "/login",
@@ -104,7 +135,11 @@ const App = () => {
         },
         {
           path: "/pay/:id",
-          element: <Pay />,
+          element: (
+            <RequireAuth>
+              <Pay />
+            </RequireAuth>
+          ),
         },
         {
           path: "/paymentsuccess/:tranId",
@@ -116,11 +151,19 @@ const App = () => {
         },
         {
           path: "/profile/edit/:id",
-          element: <EditProfile />,
+          element: (
+            <RequireAuth>
+              <EditProfile />
+            </RequireAuth>
+          ),
         },
         {
           path: "/favourites",
-          element: <Favourites />,
+          element: (
+            <RequireAuth>
+              <Favourites />
+            </RequireAuth>
+          ),
         },
       ],
     },

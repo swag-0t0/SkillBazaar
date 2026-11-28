@@ -30,10 +30,20 @@ const connect = async () => {
 
 }
 
+const allowedOrigins = Array.from(
+    new Set(
+        [
+            "http://localhost:5173",
+            "https://skillbazaar-client.onrender.com",
+            process.env.CLIENT_URL,
+        ].filter(Boolean)
+    )
+);
+
 app.use(express.json())
 app.use(cookieParser());
 app.use(cors({
-    origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"],
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization", "Accept"],
@@ -73,7 +83,7 @@ const server = app.listen(PORT, () => {
 
 const io = new Server(server, {
     cors: {
-        origin: ["http://localhost:5173", "https://skillbazaar-client.onrender.com"],
+        origin: allowedOrigins,
         methods: ["GET", "POST", "PUT", "DELETE"],
     },
 });

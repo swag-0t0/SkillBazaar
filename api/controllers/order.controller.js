@@ -2,6 +2,7 @@ import createError from "../utils/createError.js"
 import Order from "../models/order.model.js"
 import Gig from "../models/gig.model.js"
 import Payment from "../models/payment.model.js";
+import Review from "../models/review.model.js";
 import dotenv from 'dotenv';
 dotenv.config();
 import SSLCommerzPayment from 'sslcommerz-lts';
@@ -279,7 +280,27 @@ export const getOrder = async (req, res, next) => {
       isCompleted: true,
     }).sort({ createdAt: -1 });
 
-    res.status(200).send(orders);
+    const buyerGigIds = orders
+      .filter((o) => o.buyerId === req.userId)
+      .map((o) => o.gigId);
+
+    let reviewedGigSet = new Set();
+    if (buyerGigIds.length > 0) {
+      const existingReviews = await Review.find({
+        userId: req.userId,
+        gigId: { $in: buyerGigIds },
+      }).select("gigId");
+      reviewedGigSet = new Set(existingReviews.map((r) => r.gigId.toString()));
+    }
+
+    const ordersWithReviewState = orders.map((order) => ({
+      ...order._doc,
+      hasReviewed:
+        order.buyerId === req.userId &&
+        reviewedGigSet.has(order.gigId.toString()),
+    }));
+
+    res.status(200).send(ordersWithReviewState);
   } catch (err) {
     next(err);
   }

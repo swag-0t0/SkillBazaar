@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import "./myGigs.scss";
 import { Link, useNavigate } from "react-router-dom";
 import getCurrentUser from "../utils/getCurrentUser.js";
@@ -9,11 +9,13 @@ import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 const MyGigs = () => {
   const currentUser = getCurrentUser();
   const navigate = useNavigate();
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const { isLoading, error, data } = useQuery({
-    queryKey: ["mygigs"],
+    queryKey: ["mygigs", currentUser?._id],
     queryFn: () =>
       newRequst.get(`/gigs?userId=${currentUser._id}`).then((res) => res.data),
+    enabled: !!currentUser?._id,
   });
 
   const queryClient = useQueryClient();
@@ -21,16 +23,28 @@ const MyGigs = () => {
   const mutation = useMutation({
     mutationFn: (id) => newRequst.delete(`/gigs/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries(["mygigs"]);
+      setConfirmDeleteId(null);
+      queryClient.invalidateQueries(["mygigs", currentUser?._id]);
+      queryClient.invalidateQueries(["profile", currentUser?._id]);
     },
     onError: (err) => {
       console.error("Delete failed", err);
     },
   });
 
-  const handleDelete = (e, id) => {
+  const handleRequestDelete = (e, id) => {
+    e.stopPropagation();
+    setConfirmDeleteId(id);
+  };
+
+  const handleConfirmDelete = (e, id) => {
     e.stopPropagation();
     mutation.mutate(id);
+  };
+
+  const handleCancelDelete = (e) => {
+    e.stopPropagation();
+    setConfirmDeleteId(null);
   };
 
   const handleRowClick = (id) => {
@@ -43,7 +57,7 @@ const MyGigs = () => {
         <div className="title">
           <div>
             <h1>My Gigs</h1>
-            <p className="subtitle">Manage your published services and track sales</p>
+            <p className="subtitle">Manage your published services and confirmed orders</p>
           </div>
           <Link to="/add" className="link">
             <button type="button">Add New Gig</button>
@@ -66,7 +80,7 @@ const MyGigs = () => {
                   <th>Image</th>
                   <th>Title</th>
                   <th>Price</th>
-                  <th>Sales</th>
+                  <th>Confirmed Orders</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -93,14 +107,38 @@ const MyGigs = () => {
                       <span className="sales-badge">{gig.sales}</span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className="delete-btn"
-                        onClick={(e) => handleDelete(e, gig._id)}
-                        title="Delete Gig"
-                      >
-                        <img className="delete" src="/img/delete.png" alt="Delete" />
-                      </button>
+                      {confirmDeleteId === gig._id ? (
+                        <div
+                          className="confirm-delete-actions"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            className="confirm-yes-btn"
+                            onClick={(e) => handleConfirmDelete(e, gig._id)}
+                            disabled={mutation.isPending}
+                          >
+                            {mutation.isPending ? "..." : "Delete"}
+                          </button>
+                          <button
+                            type="button"
+                            className="confirm-no-btn"
+                            onClick={handleCancelDelete}
+                            disabled={mutation.isPending}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="delete-btn"
+                          onClick={(e) => handleRequestDelete(e, gig._id)}
+                          title="Delete Gig"
+                        >
+                          <img className="delete" src="/img/delete.png" alt="Delete" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

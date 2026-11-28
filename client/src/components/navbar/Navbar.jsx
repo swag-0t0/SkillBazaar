@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import "./Navbar.scss";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import newRequst from "../../pages/utils/newRequst";
@@ -8,11 +8,13 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import PersonIcon from "@mui/icons-material/Person";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import ListAltIcon from "@mui/icons-material/ListAlt";
 import EmailIcon from "@mui/icons-material/Email";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import SellIcon from "@mui/icons-material/Sell";
 import CategoryIcon from "@mui/icons-material/Category";
@@ -21,16 +23,14 @@ import Badge from "@mui/material/Badge";
 
 const Navbar = () => {
   const [active, setActive] = useState(false);
-  const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarUserOpen, setSidebarUserOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const { pathname } = useLocation();
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
 
   const navigate = useNavigate();
-  const userOptionsRef = useRef(null);
 
   const { data: favCountData } = useQuery({
     queryKey: ["favouriteCount", currentUser?._id],
@@ -57,13 +57,6 @@ const Navbar = () => {
 
     const handleClickOutside = (e) => {
       if (
-        userOptionsRef.current &&
-        !userOptionsRef.current.contains(e.target) &&
-        e.target.closest(".user") === null
-      ) {
-        setOpen(false);
-      }
-      if (
         menuOpen &&
         e.target.closest(".sidebar") === null &&
         e.target.closest(".hamburger") === null
@@ -87,7 +80,6 @@ const Navbar = () => {
       localStorage.removeItem("token");
       navigate("/");
       setMenuOpen(false);
-      setOpen(false);
     } catch (err) {
       console.log(err);
     }
@@ -113,71 +105,78 @@ const Navbar = () => {
               Explore
             </Link>
 
-            {!currentUser?.isSeller && currentUser && (
-              <div
-                className="navbar-fav-icon"
-                onClick={() => navigate("/favourites")}
-                title="Favourites"
-              >
-                <Badge
-                  badgeContent={favCountData || 0}
-                  color="error"
-                  overlap="circular"
-                >
-                  <FavoriteBorderOutlinedIcon />
-                </Badge>
-              </div>
-            )}
-
             {currentUser ? (
-              <div
-                className="user"
-                onClick={() => setOpen(!open)}
-                ref={userOptionsRef}
-              >
-                <img src={currentUser.img || "/img/person.jpg"} alt="User" />
-
-                <div className="username-area">
-                  <span>{currentUser?.username}</span>
-                  {open ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
-                </div>
-
-                {open && (
-                  <div className="options">
-                    {currentUser?.isSeller && (
-                      <>
-                        <Link to="/mygigs" className="link">
-                          <ShoppingBagIcon fontSize="small" />
-                          <span>My Gigs</span>
-                        </Link>
-                        <Link to="/add" className="link">
-                          <AddCircleOutlineIcon fontSize="small" />
-                          <span>Add New Gig</span>
-                        </Link>
-                      </>
-                    )}
+              <div className="nav-icon-actions">
+                {currentUser.isSeller && (
+                  <>
                     <Link
-                      to={`/profile/${currentUser._id}?tab=orders`}
-                      className="link"
+                      to="/mygigs"
+                      className="navbar-icon-btn"
+                      title="My Gigs"
+                      aria-label="My Gigs"
                     >
-                      <ListAltIcon fontSize="small" />
-                      <span>Orders</span>
+                      <ShoppingBagOutlinedIcon fontSize="small" />
                     </Link>
-                    <Link to="/messages" className="link">
-                      <EmailIcon fontSize="small" />
-                      <span>Messages</span>
+                    <Link
+                      to="/add"
+                      className="navbar-icon-btn"
+                      title="Add New Gig"
+                      aria-label="Add New Gig"
+                    >
+                      <AddCircleOutlineIcon fontSize="small" />
                     </Link>
-                    <Link to={`/profile/${currentUser._id}`} className="link">
-                      <PersonIcon fontSize="small" />
-                      <span>Profile</span>
-                    </Link>
-                    <div className="options-divider" />
-                    <Link to="/" className="link logout-link" onClick={handleLogout}>
-                      <ExitToAppIcon fontSize="small" />
-                      <span>Log Out</span>
-                    </Link>
-                  </div>
+                  </>
                 )}
+
+                {!currentUser.isSeller && (
+                  <button
+                    type="button"
+                    className="navbar-icon-btn"
+                    onClick={() => navigate("/favourites")}
+                    title="Favourites"
+                    aria-label="Favourites"
+                  >
+                    <Badge
+                      badgeContent={favCountData || 0}
+                      color="error"
+                      overlap="circular"
+                    >
+                      <FavoriteBorderOutlinedIcon fontSize="small" />
+                    </Badge>
+                  </button>
+                )}
+
+                <Link
+                  to="/messages"
+                  className="navbar-icon-btn"
+                  title="Messages"
+                  aria-label="Messages"
+                >
+                  <MailOutlineIcon fontSize="small" />
+                </Link>
+
+                <Link
+                  to={`/profile/${currentUser._id}`}
+                  className="navbar-icon-btn navbar-profile-btn"
+                  title={`Profile (${currentUser.username})`}
+                  aria-label="Profile"
+                >
+                  {currentUser.img ? (
+                    <img src={currentUser.img} alt={currentUser.username} />
+                  ) : (
+                    <PersonOutlineIcon fontSize="small" />
+                  )}
+                </Link>
+
+                <button
+                  type="button"
+                  className="navbar-icon-btn logout-btn"
+                  onClick={handleLogout}
+                  title="Log Out"
+                  aria-label="Log Out"
+                >
+                  <ExitToAppIcon fontSize="small" />
+                </button>
               </div>
             ) : (
               <>
@@ -249,14 +248,6 @@ const Navbar = () => {
                   </>
                 )}
                 <Link
-                  to={`/profile/${currentUser._id}?tab=orders`}
-                  className="sidebar-link"
-                  onClick={handleNavigation}
-                >
-                  <ListAltIcon />
-                  <span>Orders</span>
-                </Link>
-                <Link
                   to="/messages"
                   className="sidebar-link"
                   onClick={handleNavigation}
@@ -264,14 +255,16 @@ const Navbar = () => {
                   <EmailIcon />
                   <span>Messages</span>
                 </Link>
-                <Link
-                  to="/favourites"
-                  className="sidebar-link"
-                  onClick={handleNavigation}
-                >
-                  <FavoriteBorderOutlinedIcon />
-                  <span>Favourites</span>
-                </Link>
+                {!currentUser.isSeller && (
+                  <Link
+                    to="/favourites"
+                    className="sidebar-link"
+                    onClick={handleNavigation}
+                  >
+                    <FavoriteBorderOutlinedIcon />
+                    <span>Favourites</span>
+                  </Link>
+                )}
                 <Link
                   to={`/profile/${currentUser._id}`}
                   className="sidebar-link"

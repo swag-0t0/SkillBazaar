@@ -80,110 +80,50 @@
         }
       }
 
-      .navbar-fav-icon {
+      .nav-icon-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .navbar-icon-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 40px;
         height: 40px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.16);
         border-radius: var(--sb-radius-pill);
+        background: rgba(255, 255, 255, 0.08);
         color: #f8fafc;
+        text-decoration: none;
         cursor: pointer;
-        transition: background-color var(--sb-transition), transform var(--sb-transition);
+        transition: background-color var(--sb-transition), border-color var(--sb-transition), color var(--sb-transition), transform var(--sb-transition);
 
         &:hover {
-          background-color: rgba(255, 255, 255, 0.12);
+          background-color: rgba(255, 255, 255, 0.18);
+          border-color: rgba(255, 255, 255, 0.32);
+          color: var(--sb-accent-bright);
           transform: translateY(-1px);
         }
-      }
 
-      .user {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 5px 12px 5px 6px;
-        border-radius: var(--sb-radius-pill);
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        color: #ffffff;
-        cursor: pointer;
-        transition: all var(--sb-transition);
+        &.navbar-profile-btn {
+          overflow: hidden;
+          border-color: var(--sb-accent-bright);
 
-        &:hover {
-          background: rgba(255, 255, 255, 0.2);
-        }
-
-        img {
-          width: 32px;
-          height: 32px;
-          border-radius: 50%;
-          object-fit: cover;
-          border: 2px solid var(--sb-accent-bright);
-        }
-
-        .username-area {
-          display: flex;
-          align-items: center;
-          gap: 2px;
-          font-size: 0.9rem;
-          font-weight: 600;
-        }
-
-        .options {
-          position: absolute;
-          top: calc(100% + 10px);
-          right: 0;
-          min-width: 210px;
-          padding: 8px;
-          background-color: var(--sb-surface);
-          border: 1px solid var(--sb-border);
-          border-radius: var(--sb-radius-md);
-          box-shadow: var(--sb-shadow-lg);
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          z-index: 1000;
-
-          .link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: var(--sb-radius-sm);
-            color: var(--sb-slate-700);
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: background-color var(--sb-transition), color var(--sb-transition);
-
-            svg {
-              color: var(--sb-slate-500);
-            }
-
-            &:hover {
-              background-color: var(--sb-slate-100);
-              color: var(--sb-slate-900);
-
-              svg {
-                color: var(--sb-accent-hover);
-              }
-            }
-
-            &.logout-link:hover {
-              background-color: var(--sb-danger-soft);
-              color: var(--sb-danger-dark);
-
-              svg {
-                color: var(--sb-danger-dark);
-              }
-            }
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
           }
+        }
 
-          .options-divider {
-            height: 1px;
-            background-color: var(--sb-border);
-            margin: 4px 0;
-          }
+        &.logout-btn:hover {
+          background-color: rgba(239, 68, 68, 0.2);
+          border-color: rgba(239, 68, 68, 0.45);
+          color: #fecaca;
         }
       }
 
@@ -226,22 +166,25 @@
           }
         }
 
-        .navbar-fav-icon {
+        .navbar-icon-btn {
+          background-color: var(--sb-slate-100);
+          border-color: var(--sb-border);
           color: var(--sb-slate-700);
 
           &:hover {
-            background-color: var(--sb-slate-100);
+            background-color: var(--sb-slate-200);
+            border-color: var(--sb-border-strong);
             color: var(--sb-slate-950);
           }
-        }
 
-        .user {
-          background: var(--sb-slate-100);
-          border-color: var(--sb-border);
-          color: var(--sb-slate-900);
+          &.navbar-profile-btn {
+            border-color: var(--sb-accent);
+          }
 
-          &:hover {
-            background: var(--sb-slate-200);
+          &.logout-btn:hover {
+            background-color: var(--sb-danger-soft);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: var(--sb-danger-dark);
           }
         }
 

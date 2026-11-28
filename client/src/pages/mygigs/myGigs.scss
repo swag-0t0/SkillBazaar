@@ -154,6 +154,42 @@
               object-fit: contain;
             }
           }
+
+          .confirm-delete-actions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+
+            button {
+              padding: 5px 11px;
+              border-radius: var(--sb-radius-pill);
+              font-size: 0.76rem;
+              font-weight: 700;
+              cursor: pointer;
+              transition: all var(--sb-transition);
+            }
+
+            .confirm-yes-btn {
+              background: var(--sb-danger);
+              color: #ffffff;
+              border: 1px solid var(--sb-danger);
+
+              &:hover:not(:disabled) {
+                background: var(--sb-danger-dark);
+              }
+            }
+
+            .confirm-no-btn {
+              background: var(--sb-surface);
+              color: var(--sb-slate-700);
+              border: 1px solid var(--sb-border-strong);
+
+              &:hover:not(:disabled) {
+                background: var(--sb-slate-100);
+              }
+            }
+          }
         }
       }
     }

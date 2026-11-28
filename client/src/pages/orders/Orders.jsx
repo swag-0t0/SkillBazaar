@@ -53,6 +53,7 @@ const Orders = ({ embedded = false }) => {
       queryClient.invalidateQueries(["reviews", variables.gigId]);
       queryClient.invalidateQueries(["gig", variables.gigId]);
       queryClient.invalidateQueries(["profile"]);
+      queryClient.invalidateQueries(["orders", currentUser?._id]);
     },
     onError: (err) => {
       const msg =
@@ -253,7 +254,9 @@ const Orders = ({ embedded = false }) => {
               <tbody>
                 {filteredOrders.map((order) => {
                   const isBuyerOfOrder = currentUser?._id === order.buyerId;
-                  const alreadyReviewed = reviewedGigs[order.gigId];
+                  const alreadyReviewed = Boolean(
+                    order.hasReviewed || reviewedGigs[order.gigId]
+                  );
 
                   return (
                     <tr key={order._id}>

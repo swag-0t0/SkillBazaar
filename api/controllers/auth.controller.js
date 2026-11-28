@@ -9,6 +9,16 @@ dotenv.config();
 
 const googleClient = new OAuth2Client(process.env.VITE_GOOGLE_CLIENT_ID);
 
+const getCookieOptions = () => {
+    const isHttpsClient = Boolean(process.env.CLIENT_URL?.startsWith("https://"));
+    return {
+        httpOnly: true,
+        secure: isHttpsClient,
+        sameSite: isHttpsClient ? "none" : "lax",
+        maxAge: 2 * 60 * 60 * 1000,
+    };
+};
+
 // Helper function to validate email format
 const isValidEmail = (email) => {
     const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9-]+\.(com|net|org|edu|gov)$/;
@@ -71,14 +81,10 @@ export const login = async (req, res, next) => {
         );
 
         const { password, ...info } = user._doc;
-        
-        // Set cookie with better security options
-        res.cookie("accessToken", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production', // Only use HTTPS in production
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Provides some CSRF protection
-            maxAge: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
-        }).status(200).send({ ...info, token }); // Add token to response body
+
+        res.cookie("accessToken", token, getCookieOptions())
+            .status(200)
+            .send({ ...info, token }); // Add token to response body
     } catch (err) {
         next(createError(500, "Something went wrong"));
     }
@@ -155,16 +161,10 @@ export const googleAuth = async (req, res, next) => {
         
        
         const { password, ...info } = user._doc;
-        
-        // console.log("Google auth token being sent:", token); // Debug log
-        // console.log("Google auth response data:", { ...info, token }); // Debug log
 
-        res.cookie("accessToken", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production', 
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', 
-            maxAge: 2 * 60 * 60 * 1000, 
-        }).status(200).send({ ...info, token }); 
+        res.cookie("accessToken", token, getCookieOptions())
+            .status(200)
+            .send({ ...info, token });
         
     } catch (err) {
         console.error("Google auth error:", err);
@@ -172,12 +172,10 @@ export const googleAuth = async (req, res, next) => {
     }
 };
 
-export const logout = async (req, res) => {
+export const logout = async (req, res, next) => {
     try {
-        res.clearCookie("accessToken", {
-            sameSite: "none",
-            secure: true,
-        }).status(200).send("Logged Out");
+        const { maxAge, ...clearOpts } = getCookieOptions();
+        res.clearCookie("accessToken", clearOpts).status(200).send("Logged Out");
     } catch (err) {
         next(createError(500, "Something went wrong"));
     }
