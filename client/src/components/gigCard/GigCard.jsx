@@ -122,6 +122,14 @@ const GigCard = ({ item }) => {
             <p className="desc">
               {item.desc.split(" ").slice(0, 15).join(" ")}...
             </p>
+            <div className="order-proof-row">
+              <span className="proof-pill">
+                ✓ {data?.totalConfirmedOrders ?? item.sales ?? 0} seller confirmed
+              </span>
+              <span className="delivery-tag">
+                {item.deliveryTime || 1}d delivery
+              </span>
+            </div>
           </>
         )}
       </div>

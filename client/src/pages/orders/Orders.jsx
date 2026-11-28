@@ -7,6 +7,8 @@ import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import StarBorderRoundedIcon from "@mui/icons-material/StarBorderRounded";
 import CloseIcon from "@mui/icons-material/Close";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner.jsx";
 
 const STAR_LABELS = {
@@ -17,11 +19,12 @@ const STAR_LABELS = {
   5: "Excellent",
 };
 
-const Orders = () => {
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+const Orders = ({ embedded = false }) => {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const [orderFilter, setOrderFilter] = useState("all");
   const [reviewOrder, setReviewOrder] = useState(null);
   const [star, setStar] = useState(5);
   const [hoverStar, setHoverStar] = useState(0);
@@ -31,13 +34,14 @@ const Orders = () => {
   const [reviewedGigs, setReviewedGigs] = useState({});
 
   const { isLoading, error, data } = useQuery({
-    queryKey: ["orders"],
+    queryKey: ["orders", currentUser?._id],
     queryFn: () =>
       newRequst.get(`/orders`).then((res) => {
         return res.data.sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
       }),
+    enabled: !!currentUser?._id,
   });
 
   const reviewMutation = useMutation({
@@ -48,6 +52,7 @@ const Orders = () => {
       setReviewedGigs((prev) => ({ ...prev, [variables.gigId]: true }));
       queryClient.invalidateQueries(["reviews", variables.gigId]);
       queryClient.invalidateQueries(["gig", variables.gigId]);
+      queryClient.invalidateQueries(["profile"]);
     },
     onError: (err) => {
       const msg =
@@ -79,7 +84,8 @@ const Orders = () => {
     const buyerId = order.buyerId;
     const id = sellerId + buyerId;
 
-    const otherUserId = currentUser.isSeller ? buyerId : sellerId;
+    const isBuyerOfOrder = currentUser?._id === buyerId;
+    const otherUserId = isBuyerOfOrder ? sellerId : buyerId;
 
     try {
       const otherUser = await fetchUser(otherUserId);
@@ -160,17 +166,64 @@ const Orders = () => {
   };
 
   const activeStar = hoverStar || star;
+  const purchaseOrders = Array.isArray(data)
+    ? data.filter((o) => o.buyerId === currentUser?._id)
+    : [];
+  const salesOrders = Array.isArray(data)
+    ? data.filter((o) => o.sellerId === currentUser?._id)
+    : [];
+  const hasMixedOrders = purchaseOrders.length > 0 && salesOrders.length > 0;
+
+  const filteredOrders = Array.isArray(data)
+    ? orderFilter === "purchases"
+      ? purchaseOrders
+      : orderFilter === "sales"
+      ? salesOrders
+      : data
+    : [];
 
   return (
-    <div className="orders">
+    <div className={embedded ? "orders orders-embedded" : "orders"}>
       <div className="container">
         <div className="title">
           <div>
-            <h1>Orders</h1>
+            <div className="orders-head-row">
+              <h1>My Orders</h1>
+              <span className="private-lock-pill">
+                <LockOutlinedIcon sx={{ fontSize: 13 }} />
+                <span>Only visible to you</span>
+              </span>
+            </div>
             <p className="subtitle">
-              Track your purchases, download receipts, and rate sellers
+              Track your confirmed orders, download receipts, message clients or sellers, and leave reviews
             </p>
           </div>
+
+          {hasMixedOrders && (
+            <div className="orders-filter-pills">
+              <button
+                type="button"
+                className={orderFilter === "all" ? "active" : ""}
+                onClick={() => setOrderFilter("all")}
+              >
+                All ({data.length})
+              </button>
+              <button
+                type="button"
+                className={orderFilter === "sales" ? "active" : ""}
+                onClick={() => setOrderFilter("sales")}
+              >
+                Client Orders ({salesOrders.length})
+              </button>
+              <button
+                type="button"
+                className={orderFilter === "purchases" ? "active" : ""}
+                onClick={() => setOrderFilter("purchases")}
+              >
+                My Purchases ({purchaseOrders.length})
+              </button>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
@@ -179,9 +232,9 @@ const Orders = () => {
           <div className="orders-state error">
             Something went wrong loading your orders.
           </div>
-        ) : !data?.length ? (
+        ) : !filteredOrders.length ? (
           <div className="orders-state empty">
-            You have no completed orders yet.
+            You have no confirmed orders yet.
           </div>
         ) : (
           <div className="table-scroll">
@@ -191,13 +244,14 @@ const Orders = () => {
                   <th>Image</th>
                   <th>Title</th>
                   <th>Price</th>
+                  <th>Type</th>
                   <th>Contact</th>
                   <th>Paycheque</th>
-                  {!currentUser?.isSeller && <th>Review</th>}
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {data.map((order) => {
+                {filteredOrders.map((order) => {
                   const isBuyerOfOrder = currentUser?._id === order.buyerId;
                   const alreadyReviewed = reviewedGigs[order.gigId];
 
@@ -225,11 +279,20 @@ const Orders = () => {
                       </td>
                       <td className="order-price">&#x09F3;{order.price}</td>
                       <td>
+                        <span
+                          className={`order-role-pill ${
+                            isBuyerOfOrder ? "purchase" : "sale"
+                          }`}
+                        >
+                          {isBuyerOfOrder ? "Purchase" : "Client Order"}
+                        </span>
+                      </td>
+                      <td>
                         <button
                           type="button"
                           className="contact-icon-btn"
                           onClick={() => handleContact(order)}
-                          title="Message"
+                          title={isBuyerOfOrder ? "Message seller" : "Message buyer"}
                         >
                           <img
                             className="delete"
@@ -253,31 +316,32 @@ const Orders = () => {
                           <span className="no-receipt">No Receipt</span>
                         )}
                       </td>
-                      {!currentUser?.isSeller && (
-                        <td>
-                          {isBuyerOfOrder ? (
-                            alreadyReviewed ? (
-                              <Link
-                                to={`/gig/${order.gigId}#reviews-section`}
-                                className="reviewed-link-pill"
-                              >
-                                Reviewed · View
-                              </Link>
-                            ) : (
-                              <button
-                                type="button"
-                                className="review-btn"
-                                onClick={() => openReviewModal(order)}
-                              >
-                                <StarRoundedIcon sx={{ fontSize: 16 }} />
-                                <span>Rate &amp; Review</span>
-                              </button>
-                            )
+                      <td>
+                        {isBuyerOfOrder ? (
+                          alreadyReviewed ? (
+                            <Link
+                              to={`/gig/${order.gigId}#reviews-section`}
+                              className="reviewed-link-pill"
+                            >
+                              Reviewed · View
+                            </Link>
                           ) : (
-                            <span className="no-receipt">—</span>
-                          )}
-                        </td>
-                      )}
+                            <button
+                              type="button"
+                              className="review-btn"
+                              onClick={() => openReviewModal(order)}
+                            >
+                              <StarRoundedIcon sx={{ fontSize: 16 }} />
+                              <span>Rate &amp; Review</span>
+                            </button>
+                          )
+                        ) : (
+                          <span className="confirmed-order-pill">
+                            <CheckCircleOutlineIcon sx={{ fontSize: 14 }} />
+                            <span>Confirmed</span>
+                          </span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}

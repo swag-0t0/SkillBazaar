@@ -95,7 +95,7 @@ const ProjectCard = ({ seller }) => {
 
         <div className="stats">
           <div className="stat-pill">
-            <span className="stat-label">Total Sales</span>
+            <span className="stat-label">Confirmed Orders</span>
             <span className="stat-val">{seller.totalSales || 0}</span>
           </div>
           <div className="stat-pill">

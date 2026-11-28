@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
-import Gig from "../models/gig.model.js"; 
+import Gig from "../models/gig.model.js";
+import Order from "../models/order.model.js";
 import jwt from "jsonwebtoken";
 import createError from "../utils/createError.js";
 import bcrypt from "bcrypt";
@@ -38,7 +39,19 @@ export const getUser = async (req,res,next) => {
       if (!user) {
         return res.status(404).send("User not found");
       }
-      res.status(200).json(user);
+
+      let totalConfirmedOrders = 0;
+      if (user.isSeller) {
+        const [sellerGigs, confirmedOrderCount] = await Promise.all([
+          Gig.find({ userId: user._id.toString() }).select("sales"),
+          Order.countDocuments({ sellerId: user._id.toString(), isCompleted: true }),
+        ]);
+        const gigSales = sellerGigs.reduce((sum, g) => sum + (g.sales || 0), 0);
+        totalConfirmedOrders = Math.max(confirmedOrderCount, gigSales);
+      }
+
+      const { password, ...info } = user._doc;
+      res.status(200).json({ ...info, totalConfirmedOrders });
     } catch (err) {
       next(err);
     }
@@ -126,19 +139,23 @@ export const getTopRatedSellers = async (req, res) => {
     // Get detailed user information
     const sellerDetails = await Promise.all(
       topSellers.map(async (seller) => {
-        const user = await User.findById(seller._id);
+        const [user, confirmedOrderCount] = await Promise.all([
+          User.findById(seller._id),
+          Order.countDocuments({ sellerId: seller._id.toString(), isCompleted: true }),
+        ]);
         if (!user) {
           console.log(`No user found for ID: ${seller._id}`);
           return null;
         }
+        const totalSales = Math.max(confirmedOrderCount, seller.totalSales || 0);
         return {
           id: user._id,
           username: user.username,
           avatar: user.img,
           rating: seller.avgRating.toFixed(1),
           reviewCount: seller.totalReviews,
-          totalSales: seller.totalSales,
-          successRate: ((seller.totalSales / (seller.totalSales + 1)) * 100).toFixed(0),
+          totalSales,
+          successRate: ((totalSales / (totalSales + 1)) * 100).toFixed(0),
           gigCount: seller.gigCount
         };
       })

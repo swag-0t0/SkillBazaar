@@ -3,6 +3,7 @@ import Profile from "../models/profile.model.js";
 import Blog from "../models/blog.model.js";
 import Gig from "../models/gig.model.js";
 import Review from "../models/review.model.js";
+import Order from "../models/order.model.js";
 import createError from "../utils/createError.js";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
@@ -67,11 +68,21 @@ export const getProfile = async (req, res, next) => {
       }
     });
 
+    const confirmedOrderDocs = await Order.countDocuments({
+      sellerId: user._id.toString(),
+      isCompleted: true,
+    });
+    const gigSalesTotal = gigs.reduce((sum, gig) => sum + (gig.sales || 0), 0);
+    const totalConfirmedOrders = Math.max(confirmedOrderDocs, gigSalesTotal);
+
+    const { password, ...safeUser } = user._doc;
+
     res.status(200).json({
-      user,
+      user: safeUser,
       profile,
       gigs: gigsWithReviews,
       blogs,
+      confirmedOrders: totalConfirmedOrders,
       rating: {
         average: validRating.toFixed(1),
         total: ratingCount,

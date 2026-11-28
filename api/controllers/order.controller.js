@@ -137,26 +137,29 @@ export const handlePaymentSuccess = async (req, res, next) => {
       return res.redirect(`${process.env.CLIENT_URL}/gig/${gigId}?payment_status=error`);
     }
 
-    // Find and update the order
-    const updatedOrder = await Order.findOneAndUpdate(
-      { payment_intent: tranId },
+    // Transition order to completed only once to avoid double-counting sales on refresh
+    let updatedOrder = await Order.findOneAndUpdate(
+      { payment_intent: tranId, isCompleted: { $ne: true } },
       { $set: { isCompleted: true } },
       { new: true }
     );
 
-    // Update gig sales count
-    await Gig.findByIdAndUpdate(
-      updatedOrder.gigId,
-      { $inc: { sales: 1 } },
-      { new: true }
-    );
-
-    console.log("Order updated successfully:");
+    if (updatedOrder) {
+      await Gig.findByIdAndUpdate(
+        updatedOrder.gigId,
+        { $inc: { sales: 1 } },
+        { new: true }
+      );
+    } else {
+      updatedOrder = await Order.findOne({ payment_intent: tranId });
+    }
 
     if (!updatedOrder) {
       console.error("Order not found for transaction:", tranId);
       return res.redirect(`${process.env.CLIENT_URL}/gig/${gigId}?payment_status=error`);
     }
+
+    console.log("Order updated successfully:");
 
     // Generate and store receipt URL
     const receiptUrl = await generateReceipt(updatedOrder);
@@ -218,9 +221,9 @@ export const handlePaymentIPN = async (req, res) => {
 
     // Validate the payment status
     if (status === "VALID" || status === "VALIDATED") {
-      // Payment is successful
-      const updatedOrder = await Order.findOneAndUpdate(
-        { payment_intent: tran_id },
+      // Payment is successful; only increment gig sales if transitioning to completed
+      let updatedOrder = await Order.findOneAndUpdate(
+        { payment_intent: tran_id, isCompleted: { $ne: true } },
         {
           $set: {
             isCompleted: true,
@@ -230,6 +233,21 @@ export const handlePaymentIPN = async (req, res) => {
         },
         { new: true }
       );
+
+      if (updatedOrder) {
+        await Gig.findByIdAndUpdate(updatedOrder.gigId, { $inc: { sales: 1 } });
+      } else {
+        updatedOrder = await Order.findOneAndUpdate(
+          { payment_intent: tran_id },
+          {
+            $set: {
+              riskLevel: risk_level || 'normal',
+              riskTitle: risk_title || 'none'
+            }
+          },
+          { new: true }
+        );
+      }
 
       if (!updatedOrder) {
         console.error("Order not found for transaction:", tran_id);
@@ -257,9 +275,9 @@ export const handlePaymentIPN = async (req, res) => {
 export const getOrder = async (req, res, next) => {
   try {
     const orders = await Order.find({
-      ...(req.isSeller ? { sellerId: req.userId } : { buyerId: req.userId }),
+      $or: [{ sellerId: req.userId }, { buyerId: req.userId }],
       isCompleted: true,
-    });
+    }).sort({ createdAt: -1 });
 
     res.status(200).send(orders);
   } catch (err) {

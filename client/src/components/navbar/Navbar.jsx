@@ -156,7 +156,10 @@ const Navbar = () => {
                         </Link>
                       </>
                     )}
-                    <Link to="/orders" className="link">
+                    <Link
+                      to={`/profile/${currentUser._id}?tab=orders`}
+                      className="link"
+                    >
                       <ListAltIcon fontSize="small" />
                       <span>Orders</span>
                     </Link>
@@ -246,7 +249,7 @@ const Navbar = () => {
                   </>
                 )}
                 <Link
-                  to="/orders"
+                  to={`/profile/${currentUser._id}?tab=orders`}
                   className="sidebar-link"
                   onClick={handleNavigation}
                 >

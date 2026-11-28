@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import SendIcon from "@mui/icons-material/Send";
@@ -12,11 +12,14 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import StarBorderRoundedIcon from "@mui/icons-material/StarBorderRounded";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import "./Profile.scss";
 import newRequst from "../utils/newRequst";
 import profileupload from "../utils/profileupload";
 import getCurrentUser from "../utils/getCurrentUser";
 import LoadingSpinner from "../../components/loadingspinner/LoadingSpinner";
+import Orders from "../orders/Orders.jsx";
 
 const STAR_LABELS = {
   1: "Poor",
@@ -29,7 +32,18 @@ const STAR_LABELS = {
 const Profile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentUser = getCurrentUser();
+  const isOwnProfile = currentUser?._id === id;
+
+  const requestedTab = searchParams.get("tab");
+  const getSafeTab = (tab) => {
+    if (tab === "orders") return isOwnProfile ? "orders" : "overview";
+    if (["services", "reviews", "blog"].includes(tab)) return tab;
+    return "overview";
+  };
+
+  const [activeTab, setActiveTab] = useState(() => getSafeTab(requestedTab));
   const [newBlogPost, setNewBlogPost] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -45,7 +59,6 @@ const Profile = () => {
   ]);
 
   const queryClient = useQueryClient();
-  const currentUser = getCurrentUser();
 
   const [activeReplyPostId, setActiveReplyPostId] = useState(null);
   const [replyText, setReplyText] = useState("");
@@ -85,8 +98,18 @@ const Profile = () => {
   });
 
   useEffect(() => {
-    setActiveTab("overview");
-  }, [id]);
+    setActiveTab(getSafeTab(searchParams.get("tab")));
+  }, [id, searchParams, isOwnProfile]);
+
+  const selectTab = (tab) => {
+    const safeTab = getSafeTab(tab);
+    setActiveTab(safeTab);
+    if (safeTab === "overview") {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab: safeTab }, { replace: true });
+    }
+  };
 
   useEffect(() => {
     if (Array.isArray(data?.gigs) && data.gigs.length > 0) {
@@ -158,9 +181,10 @@ const Profile = () => {
   const totalSales = Array.isArray(gigs)
     ? gigs.reduce((sum, gig) => sum + (gig.sales || 0), 0)
     : 0;
+  const confirmedOrders =
+    typeof data.confirmedOrders === "number" ? data.confirmedOrders : totalSales;
 
   const showSellerFeatures = user.isSeller;
-  const isOwnProfile = currentUser?._id === id;
 
   const handleVote = async (blogId, type) => {
     if (!currentUser) {
@@ -321,7 +345,7 @@ const Profile = () => {
   };
 
   const scrollToRateSeller = () => {
-    setActiveTab("reviews");
+    selectTab("reviews");
     setTimeout(() => {
       const el = document.getElementById("profile-rate-seller");
       if (el) {
@@ -418,7 +442,8 @@ const Profile = () => {
           <div className="gig-card-meta">
             <span className="gig-price">&#x09F3;{gig.price}</span>
             <span className="gig-sales">
-              {gig.sales || 0} sales · {gig.deliveryTime}d delivery
+              {gig.sales || 0} {(gig.sales || 0) === 1 ? "order" : "orders"} ·{" "}
+              {gig.deliveryTime}d delivery
             </span>
           </div>
         </div>
@@ -681,9 +706,12 @@ const Profile = () => {
                       {(gigs?.length || 0) === 1 ? "gig" : "gigs"}
                     </span>
                     <span className="stat-dot">·</span>
-                    <span>
-                      <strong>{totalSales}</strong>{" "}
-                      {totalSales === 1 ? "sale" : "sales"}
+                    <span className="confirmed-orders-badge">
+                      <VerifiedOutlinedIcon sx={{ fontSize: 15 }} />
+                      <strong>{confirmedOrders}</strong>{" "}
+                      {confirmedOrders === 1
+                        ? "confirmed order"
+                        : "confirmed orders"}
                     </span>
                   </div>
                 )}
@@ -732,7 +760,7 @@ const Profile = () => {
               <button
                 type="button"
                 className={activeTab === "overview" ? "active" : ""}
-                onClick={() => setActiveTab("overview")}
+                onClick={() => selectTab("overview")}
               >
                 Overview
               </button>
@@ -741,25 +769,37 @@ const Profile = () => {
                   <button
                     type="button"
                     className={activeTab === "services" ? "active" : ""}
-                    onClick={() => setActiveTab("services")}
+                    onClick={() => selectTab("services")}
                   >
                     Services ({gigs?.length || 0})
                   </button>
                   <button
                     type="button"
                     className={activeTab === "reviews" ? "active" : ""}
-                    onClick={() => setActiveTab("reviews")}
+                    onClick={() => selectTab("reviews")}
                   >
                     Reviews ({totalReviews})
                   </button>
                   <button
                     type="button"
                     className={activeTab === "blog" ? "active" : ""}
-                    onClick={() => setActiveTab("blog")}
+                    onClick={() => selectTab("blog")}
                   >
                     Feed &amp; Updates ({blogs?.length || 0})
                   </button>
                 </>
+              )}
+              {isOwnProfile && (
+                <button
+                  type="button"
+                  className={`orders-tab-btn ${
+                    activeTab === "orders" ? "active" : ""
+                  }`}
+                  onClick={() => selectTab("orders")}
+                >
+                  <LockOutlinedIcon sx={{ fontSize: 14 }} />
+                  <span>My Orders</span>
+                </button>
               )}
             </div>
           </div>
@@ -809,6 +849,14 @@ const Profile = () => {
                         <dt>Role</dt>
                         <dd>{user.isSeller ? "Verified Seller" : "Buyer"}</dd>
                       </div>
+                      {showSellerFeatures && (
+                        <div>
+                          <dt>Confirmed Orders</dt>
+                          <dd className="confirmed-orders-val">
+                            {confirmedOrders} completed
+                          </dd>
+                        </div>
+                      )}
                       {isOwnProfile && user.email && (
                         <div>
                           <dt>Email (Private)</dt>
@@ -825,7 +873,7 @@ const Profile = () => {
                         <button
                           type="button"
                           className="text-nav-btn"
-                          onClick={() => setActiveTab("reviews")}
+                          onClick={() => selectTab("reviews")}
                         >
                           All ({totalReviews})
                         </button>
@@ -901,7 +949,7 @@ const Profile = () => {
                             <button
                               type="button"
                               className="panel-link-btn"
-                              onClick={() => setActiveTab("services")}
+                              onClick={() => selectTab("services")}
                             >
                               View all ({gigs.length})
                             </button>
@@ -944,7 +992,7 @@ const Profile = () => {
                           <button
                             type="button"
                             className="panel-link-btn"
-                            onClick={() => setActiveTab("reviews")}
+                            onClick={() => selectTab("reviews")}
                           >
                             All {totalReviews} reviews
                           </button>
@@ -968,11 +1016,25 @@ const Profile = () => {
                         </p>
                       </div>
                     </div>
-                    <p className="buyer-overview-note">
-                      {isOwnProfile
-                        ? "Browse freelance services on SkillBazaar or view your recent purchases in Orders."
-                        : `${user.username} is a buyer on SkillBazaar.`}
-                    </p>
+                    {isOwnProfile ? (
+                      <div className="buyer-orders-cta">
+                        <p className="buyer-overview-note">
+                          Manage your purchases, download payment receipts, and review completed services directly from your private Orders tab.
+                        </p>
+                        <button
+                          type="button"
+                          className="open-orders-btn"
+                          onClick={() => selectTab("orders")}
+                        >
+                          <LockOutlinedIcon sx={{ fontSize: 16 }} />
+                          <span>Open My Orders</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="buyer-overview-note">
+                        {`${user.username} is a buyer on SkillBazaar.`}
+                      </p>
+                    )}
                   </section>
                 )}
               </div>
@@ -1351,8 +1413,8 @@ const Profile = () => {
                       <span>Rating</span>
                     </div>
                     <div>
-                      <strong>{totalSales}</strong>
-                      <span>Sales</span>
+                      <strong>{confirmedOrders}</strong>
+                      <span>Confirmed</span>
                     </div>
                     <div>
                       <strong>{gigs?.length || 0}</strong>
@@ -1396,6 +1458,12 @@ const Profile = () => {
                 )}
               </aside>
             </div>
+          )}
+
+          {isOwnProfile && activeTab === "orders" && (
+            <section className="main-panel full-width-panel orders-tab-panel">
+              <Orders embedded />
+            </section>
           )}
         </div>
       </div>

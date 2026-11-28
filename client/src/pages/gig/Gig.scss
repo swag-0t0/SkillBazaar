@@ -133,6 +133,17 @@
           strong {
             color: var(--sb-slate-900);
           }
+
+          &.seller-confirmed-highlight {
+            background: var(--sb-success-soft);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--sb-success-dark);
+            font-weight: 600;
+
+            strong {
+              color: var(--sb-success-dark);
+            }
+          }
         }
       }
 
@@ -399,6 +410,10 @@
                 font-size: 0.95rem;
                 font-weight: 700;
                 color: var(--sb-slate-900);
+
+                &.confirmed-highlight {
+                  color: var(--sb-success-dark);
+                }
               }
             }
           }

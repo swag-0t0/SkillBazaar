@@ -11,6 +11,10 @@ const Success = () => {
   const gigId = params.get("gigId");
   const receiptUrl = params.get("receipt");
   const [isDownloading, setIsDownloading] = useState(false);
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  const ordersPath = currentUser?._id
+    ? `/profile/${currentUser._id}?tab=orders`
+    : "/login";
 
   useEffect(() => {}, [receiptUrl]);
 
@@ -64,7 +68,7 @@ const Success = () => {
         )}
 
         <div className="button-group">
-          <button className="primary-btn" onClick={() => navigate("/orders")}>
+          <button className="primary-btn" onClick={() => navigate(ordersPath)}>
             View Orders
           </button>
           <button

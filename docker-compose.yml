@@ -1,23 +1,23 @@
 services:
   client:
+    image: swagoto/skillbazaar-client:latest
     build:
       context: ./client
       dockerfile: Dockerfile
+      args:
+        - VITE_SERVER_URL=${VITE_SERVER_URL:-http://localhost:8800}
+        - VITE_UPLOAD_LINK=${VITE_UPLOAD_LINK}
+        - VITE_PDF_UPLOAD_LINK=${VITE_PDF_UPLOAD_LINK}
+        - VITE_CLOUDINARY_CLOUD_NAME=${VITE_CLOUDINARY_CLOUD_NAME}
+        - VITE_CLOUDINARY_UPLOAD_PRESET=${VITE_CLOUDINARY_UPLOAD_PRESET}
+        - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
     ports:
-      - "5173:5173"
-    environment:
-      - VITE_UPLOAD_LINK=${VITE_UPLOAD_LINK}
-      - VITE_PDF_UPLOAD_LINK=${VITE_PDF_UPLOAD_LINK}
-      - VITE_CLOUDINARY_CLOUD_NAME=${VITE_CLOUDINARY_CLOUD_NAME}
-      - VITE_CLOUDINARY_UPLOAD_PRESET=${VITE_CLOUDINARY_UPLOAD_PRESET}
-      - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
-    volumes:
-      - ./client:/app
-      - /app/node_modules
+      - "5173:80"
     depends_on:
       - api
 
   api:
+    image: swagoto/skillbazaar-api:latest
     build:
       context: ./api
       dockerfile: Dockerfile
@@ -29,8 +29,5 @@ services:
       - JWT_KEY=${JWT_KEY}
       - SSLCOMMERZ_STORE_ID=${SSLCOMMERZ_STORE_ID}
       - SSLCOMMERZ_STORE_PASSWORD=${SSLCOMMERZ_STORE_PASSWORD}
-      - CLIENT_URL=http://localhost:5173
-      - SERVER_URL=http://localhost:8800
-    volumes:
-      - ./api:/app
-      - /app/node_modules
+      - CLIENT_URL=${CLIENT_URL:-http://localhost:5173}
+      - SERVER_URL=${SERVER_URL:-http://localhost:8800}

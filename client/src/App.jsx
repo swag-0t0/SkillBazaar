@@ -5,7 +5,6 @@ import Home from "./pages/home/Home";
 import Gigs from "./pages/gigs/Gigs";
 import Gig from "./pages/gig/Gig";
 import Add from "./pages/add/Add";
-import Orders from "./pages/orders/Orders";
 import Message from "./pages/message/Message";
 import MyGigs from "./pages/mygigs/myGigs";
 import Login from "./pages/login/Login.jsx";
@@ -25,10 +24,19 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./app.scss";
 import {
   createBrowserRouter,
+  Navigate,
   Outlet,
   RouterProvider,
   useLocation,
 } from "react-router-dom";
+
+const OrdersRedirect = () => {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!currentUser?._id) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Navigate to={`/profile/${currentUser._id}?tab=orders`} replace />;
+};
 
 const App = () => {
   const queryClient = new QueryClient();
@@ -68,7 +76,7 @@ const App = () => {
         },
         {
           path: "/orders",
-          element: <Orders />,
+          element: <OrdersRedirect />,
         },
         {
           path: "/mygigs",

@@ -151,6 +151,23 @@
           strong {
             color: var(--sb-slate-900);
           }
+
+          .confirmed-orders-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: var(--sb-radius-pill);
+            background: var(--sb-success-soft);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--sb-success-dark);
+            font-weight: 600;
+            font-size: 0.82rem;
+
+            strong {
+              color: var(--sb-success-dark);
+            }
+          }
         }
       }
 
@@ -223,6 +240,9 @@
           font-weight: 600;
           cursor: pointer;
           transition: all var(--sb-transition);
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
 
           &.active {
             background: var(--sb-slate-900);
@@ -350,6 +370,11 @@
 
                 &.cap {
                   text-transform: capitalize;
+                }
+
+                &.confirmed-orders-val {
+                  color: var(--sb-success-dark);
+                  font-weight: 700;
                 }
               }
             }
@@ -1019,6 +1044,30 @@
           color: var(--sb-slate-900);
           margin-bottom: 6px;
         }
+      }
+    }
+
+    .buyer-orders-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+
+      .buyer-overview-note {
+        flex: 1;
+        min-width: 220px;
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--sb-slate-600);
+        line-height: 1.55;
+      }
+
+      .open-orders-btn {
+        @include sb-btn-primary;
+        padding: 9px 18px;
+        font-size: 0.85rem;
+        border-radius: var(--sb-radius-pill);
       }
     }
 

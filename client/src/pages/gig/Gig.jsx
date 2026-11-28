@@ -248,9 +248,15 @@ const Gig = () => {
               )}
 
               <div className="gig-quick-pills">
-                <span className="meta-pill">
-                  <strong>{data.sales || 0}</strong> orders completed
+                <span className="meta-pill orders-highlight">
+                  <strong>{data.sales || 0}</strong> gig{" "}
+                  {(data.sales || 0) === 1 ? "order" : "orders"}
                 </span>
+                {typeof dataUser?.totalConfirmedOrders === "number" && (
+                  <span className="meta-pill seller-confirmed-highlight">
+                    ✓ <strong>{dataUser.totalConfirmedOrders}</strong> seller confirmed
+                  </span>
+                )}
                 <span className="meta-pill">
                   <strong>{data.deliveryTime}d</strong> delivery
                 </span>
@@ -419,8 +425,13 @@ const Gig = () => {
                         <span className="desc">Bangla / English</span>
                       </div>
                       <div className="item">
-                        <span className="title">Total Sales</span>
-                        <span className="desc">{data.sales || 0} orders</span>
+                        <span className="title">Seller Confirmed Orders</span>
+                        <span className="desc confirmed-highlight">
+                          {dataUser?.totalConfirmedOrders ?? data.sales ?? 0}{" "}
+                          {(dataUser?.totalConfirmedOrders ?? data.sales ?? 0) === 1
+                            ? "order completed"
+                            : "orders completed"}
+                        </span>
                       </div>
                     </div>
                     {dataUser?.desc && (

@@ -5,6 +5,21 @@
   padding: 36px 0 64px;
   min-height: calc(100vh - 76px);
 
+  &.orders-embedded {
+    background-color: transparent;
+    padding: 0;
+    min-height: auto;
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+  }
+
   .container {
     @include sb-container(1200px);
     @include sb-card(28px, var(--sb-radius-xl));
@@ -14,9 +29,60 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
       margin-bottom: 24px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--sb-border);
+
+      .orders-head-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .private-lock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: var(--sb-radius-pill);
+        background: var(--sb-slate-100);
+        border: 1px solid var(--sb-border);
+        color: var(--sb-slate-600);
+        font-size: 0.74rem;
+        font-weight: 600;
+      }
+
+      .orders-filter-pills {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        button {
+          padding: 6px 13px;
+          border-radius: var(--sb-radius-pill);
+          border: 1px solid var(--sb-border);
+          background: var(--sb-surface);
+          color: var(--sb-slate-700);
+          font-size: 0.78rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all var(--sb-transition);
+
+          &.active {
+            background: var(--sb-slate-900);
+            border-color: var(--sb-slate-900);
+            color: var(--sb-accent-bright);
+          }
+
+          &:hover:not(.active) {
+            background: var(--sb-slate-100);
+          }
+        }
+      }
 
       h1 {
         font-size: clamp(1.5rem, 2.5vw, 1.9rem);
@@ -63,7 +129,8 @@
 
         &:nth-child(4),
         &:nth-child(5),
-        &:nth-child(6) {
+        &:nth-child(6),
+        &:nth-child(7) {
           text-align: center;
         }
       }
@@ -184,6 +251,38 @@
           .no-receipt {
             color: var(--sb-slate-400);
             font-size: 0.82rem;
+          }
+
+          .order-role-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: var(--sb-radius-pill);
+            font-size: 0.74rem;
+            font-weight: 700;
+
+            &.purchase {
+              background: var(--sb-info-soft);
+              color: #1d4ed8;
+            }
+
+            &.sale {
+              background: var(--sb-accent-soft);
+              color: var(--sb-accent-hover);
+            }
+          }
+
+          .confirmed-order-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 11px;
+            border-radius: var(--sb-radius-pill);
+            background: var(--sb-success-soft);
+            color: var(--sb-success-dark);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            font-size: 0.76rem;
+            font-weight: 700;
           }
         }
       }
